@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Colors for Default theme
+  ~ Orpheus Manga adaptation of the Material 3 palette
+  ~
+  ~ Key colors:
+  ~ Primary #DC143C
+  ~ Secondary #DC143C
+  ~ Tertiary #47A84A
+  ~ Neutral #5E5E62
+-->
+<resources>
+    <color name="tachiyomi_primary">#B20F3C</color>
+    <color name="tachiyomi_onPrimary">#FFFFFF</color>
+    <color name="tachiyomi_primaryContainer">#FFD9E1</color>
+    <color name="tachiyomi_onPrimaryContainer">#410015</color>
+    <color name="tachiyomi_inversePrimary">#FF809C</color>
+    <color name="tachiyomi_secondary">#B20F3C</color>
+    <color name="tachiyomi_onSecondary">#FFFFFF</color>
+    <color name="tachiyomi_secondaryContainer">#FFD9E1</color>
+    <color name="tachiyomi_onSecondaryContainer">#410015</color>
+    <color name="tachiyomi_tertiary">#006E1B</color>
+    <color name="tachiyomi_onTertiary">#FFFFFF</color>
+    <color name="tachiyomi_tertiaryContainer">#95F990</color>
+    <color name="tachiyomi_onTertiaryContainer">#002203</color>
+    <color name="tachiyomi_background">#FFFAFB</color>
+    <color name="tachiyomi_onBackground">#160F14</color>
+    <color name="tachiyomi_surface">#FFFAFB</color>
+    <color name="tachiyomi_onSurface">#160F14</color>
+    <color name="tachiyomi_surfaceVariant">#FCECF0</color>
+    <color name="tachiyomi_onSurfaceVariant">#574048</color>
+    <color name="tachiyomi_surfaceTint">#B20F3C</color>
+    <color name="tachiyomi_inverseSurface">#37262C</color>
+    <color name="tachiyomi_inverseOnSurface">#FFF0F4</color>
+    <color name="tachiyomi_error">#BA1A1A</color>
+    <color name="tachiyomi_onError">#FFFFFF</color>
+    <color name="tachiyomi_errorContainer">#FFDAD6</color>
+    <color name="tachiyomi_onErrorContainer">#410002</color>
+    <color name="tachiyomi_outline">#876D77</color>
+    <color name="tachiyomi_outlineVariant">#DCC0CB</color>
+    <color name="tachiyomi_surfaceContainerLowest">#FFF5F7</color>
+    <color name="tachiyomi_surfaceContainerLow">#FFF1F4</color>
+    <color name="tachiyomi_surfaceContainer">#FCECF0</color>
+    <color name="tachiyomi_surfaceContainerHigh">#F8E5EB</color>
+    <color name="tachiyomi_surfaceContainerHighest">#F8E5EB</color>
+</resources>

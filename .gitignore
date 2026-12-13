@@ -1,0 +1,29 @@
+# Build files
+.gradle
+.kotlin
+build
+
+# IDE files
+*.iml
+.idea/*
+!.idea/icon.svg
+/captures
+
+# Configuration files
+local.properties
+
+# macOS specific files
+.DS_Store
+
+# Keep credentials and build artifacts outside source control
+*.p12
+*.keystore
+*.jks
+*.pem
+*.key
+*.apk
+*.aab
+*.pfx
+.env*
+*Recovery-Password*
+app/google-services.json

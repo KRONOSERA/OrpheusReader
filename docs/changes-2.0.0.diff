@@ -1,0 +1,2001 @@
+--- /dev/null
++++ b/Orpheus/RELEASE-2.0.0.md
+@@ -0,0 +1,58 @@
++# Orpheus Manga 2.0.0
++
++**13 December 2026 · ARM64 · Android 8.0 or newer**
++
++Package `com.kronosera.orpheusmanga`, version code `20000`. This release targets Android 17 (API 37) and uses a new signing certificate. Orpheus Manga is an independent fork of Mihon 0.19.9. The upstream updater and automatic publishing workflows remain disabled.
++
++## Before installing
++
++- On a OnePlus 13, use **OrpheusManga-2.0.0-arm64-v8a.apk**. The APK alone installs the app. The source and signing backup are for development.
++- **Keep your 0.2.x installation and data safe.** The tested 0.2.3 package uses the same application ID and a different debug certificate. Android will reject an in-place update. The two codebases have different databases. Orpheus 2.0 cannot import the old 0.2.x database. Uninstalling an existing copy can erase its private data. Preserve original comics, document reading positions and use any export tools available before replacing it. Use a spare device for a first trial if the older copy contains important data.
++- For a self-built 1.x fork, check the package and signing certificate. Save a verified backup from Data and storage and keep the comics directory separately. Install only over a matching certificate. A debug build with the .dev suffix may remain alongside the release.
++- Choose a storage folder you control. Keep it separate from any other installed reader. Android can ask for access again after a restore.
++- No sources or extension repositories are bundled. Use **Home → Local manga** for your files or **Explore → Extensions** to review a trusted extension and its origin. Open **Explore → Sites** to enable and test an installed source. Find a site matches known domains. A pasted address by itself does not install a parser. Only add sources you have permission to use.
++- The app blocks cleartext traffic through its Android network security configuration. Extensions that require HTTP or a user-installed certificate may fail. Use trusted HTTPS services. The manifest includes package visibility and install permissions for extension management. Review each installation request. No silent third-party installations were added.
++
++## What changed since 1.5.0
++
++### Reader
++
++Open a chapter, tap the page and open the book icon. Choose a pace from 5 to 60 seconds. Paged reading advances by one page and shows a time estimate based on that pace. Webtoon and continuous reading scroll by screen height, with fractional motion carried between frames. The reader stops on touch, when it loses focus, at a break reminder or at the end of the chapter. It waits while a page loads. Private reading skips pace persistence.
++
++The per-title reading mode and saved pace work alongside the existing tap zones, split spreads, zoom, orientation and display profiles. Full screen, volume keys and optional edge sharpening are quick controls. Sharpening uses a hardware effect on Android 13 or newer. It is off by default. Page files stay unchanged.
++
++### Discovery and sources
++
++Filter installed sites by Arabic, enabled or disabled status, Latest support or repeated domain in the same language. The Arabic search action uses enabled Arabic catalogues and respects the existing pinned filter. Test catalogue runs on request through the selected extension and reports the number of titles and response time, empty response, timeout or failure. Check extension updates in Explore. No server is contacted for the local duplicate check.
++
++### Library, downloads and storage
++
++- Open **Home → Smart shelves** to find titles in progress, untouched titles, caught-up titles, bookmarked chapters, titles with up to five unread chapters remaining and possible duplicates. Search by title, author or genre. Duplicate matching normalizes spelling and punctuation. It cannot determine whether two translations are equivalent. Review a migration manually. No automatic merge or deletion occurs.
++- **Downloads** shows per-chapter transfer rates for active network transfers. The remaining time estimate appears after sufficient progress. Large or uneven pages can cause it to change. Previously cached pages do not contribute to network speed.
++- **Schedule downloads** pauses the current queue and requests one future start in local time. Picking a time that has passed schedules tomorrow. Wi-Fi only follows the live setting. WorkManager retries a deferred start when the required network is unavailable. Android may delay execution. Resume starts immediately. Cancel schedule keeps the queue.
++- Use **Storage and cleanup** for the existing storage dashboard, download directory and cache controls. Failures can be retried from the queue. The new queue checks prevent repeated chapter IDs.
++
++### Reading insights and personalization
++
++**Home menu → Customize Home** controls the updates, popular sources, recent additions and recommendation rows. Recommendations rank unread titles by genre overlap with up to five recent titles. Scoring runs locally and excludes private sources. This version uses no remote AI, accounts or API keys for recommendations.
++
++**More → Statistics** adds a rolling 30-day summary with active days, longest streak, average time per active day, goals reached, comparison between the two most recent seven-day periods and milestones. Active days require at least one minute. Achievement counts use your current goal. Export saves a CSV with dates, durations and goal values. It contains no manga titles, page marks, source names or URLs. The existing opt-out and clear controls apply.
++
++## دليل سريع
++
++- **قبل التثبيت**، إذا كنت تستخدم الإصدار 0.2.3 فاحتفظ ببياناتك أولًا. يختلف توقيع الإصدار الجديد وقاعدة بياناته عن الإصدار القديم، لذلك لا يمكن تثبيته كتحديث مباشر. حذف التطبيق القديم قد يمحو بياناته.
++- **المصادر**، افتح «استكشاف» ثم «الإضافات» لإضافة مصدر موثوق. من «المواقع» اختر «العربية» للبحث في المصادر العربية المفعّلة. اختبار الفهرس يرسل طلبًا عبر الإضافة التي تختارها.
++- **القراءة التلقائية**، اضغط على الصفحة ثم على رمز الكتاب. حدّد الوقت لكل صفحة أو شاشة، واضغط على زر البدء. المس الصفحة لإيقاف التمرير.
++- **التنزيلات**، حدّد وقت البدء وفعّل خيار الواي فاي فقط عند الحاجة. يمكنك إلغاء الجدولة مع الاحتفاظ بالفصول في قائمة الانتظار.
++- **الرفوف الذكية والإحصاءات**، افتح قائمة الرئيسية لتخصيص الرفوف. من الإحصاءات يمكنك تصدير ملخّص آخر 30 يومًا.
++- **مفتاح التوقيع**، لا تحتاج إلى المفتاح أو كلمة المرور لتثبيت التطبيق. احتفظ بالمفتاح في مكان آمن وبكلمة المرور في مدير كلمات مرور منفصل. لا تنشر أيًّا منهما.
++
++## Signing and maintenance
++
++The certificate SHA-256 fingerprint is `937f5e2f7eac4b6ad7e7cc027d55c5647c93e73cb1b68571d659f9d4f8f6afef`. Future in-place updates require the same signing key, package and a higher version code. The encrypted PKCS#12 keystore has alias `orpheus`. The one-line recovery file contains the password for both the store and the key. Save it in a password manager separate from the keystore. Never commit either file, share this conversation publicly, or include the credentials with an APK. Use private temporary copies for signing. Keep an independent offline backup of the encrypted key.
++
++## Verification and limits
++
++The host ran 109 release unit tests with zero failures or skips and verified SQLDelight debug and release migrations. Tests cover reader timing, source matching, Arabic normalization, scheduling, transfer estimates, smart shelves, reports, reading backup compatibility, repeat restoration and existing theme behavior. Release checks cover APK signature, identity, ABI, native segment alignment, packaged network policy and archive integrity.
++
++No phone or Android emulator was attached. Full installation, upgrade, notification behavior, runtime shader performance, live extensions, device backup and restore, TalkBack, and on-device frame times remain unverified. The build uses Android Gradle Plugin 8.13.2 with compile SDK 37, beyond its recommended API 36. The compiler reported optional AndroidX Window extension classes and a Glance widget stack-trace mapping warning. Verify widgets and device-specific window behavior before distributing publicly.
+--- /dev/null
++++ b/Orpheus/app/src/main/java/eu/kanade/presentation/more/stats/MonthlySummary.kt
+@@ -0,0 +1,56 @@
++package eu.kanade.presentation.more.stats
++
++import androidx.activity.compose.rememberLauncherForActivityResult
++import androidx.activity.result.contract.ActivityResultContracts
++import androidx.compose.foundation.layout.*
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.platform.LocalContext
++import androidx.compose.ui.unit.dp
++import eu.kanade.tachiyomi.ui.reader.ReadingJournal
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.launch
++import kotlinx.coroutines.withContext
++import tachiyomi.i18n.MR
++import tachiyomi.presentation.core.i18n.stringResource
++
++@Composable
++internal fun MonthlySummary(goal: Int, revision: Int) {
++    val context = LocalContext.current
++    val report = remember(goal, revision) { ReadingJournal.month(context, goal) }
++    if (report.minutes < 1) return
++    val scope = rememberCoroutineScope()
++    var saved by remember { mutableStateOf<Boolean?>(null) }
++    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
++        if (uri != null && uri.scheme == "content") scope.launch {
++            saved = withContext(Dispatchers.IO) {
++                runCatching {
++                    checkNotNull(context.contentResolver.openOutputStream(uri, "wt")).use {
++                        it.write(report.csv().encodeToByteArray())
++                    }
++                }.isSuccess
++            }
++        }
++    }
++    HorizontalDivider()
++    Text(stringResource(MR.strings.o2_monthly), style = MaterialTheme.typography.titleMedium)
++    Text(stringResource(MR.strings.o2_activity, report.active, report.minutes.toInt()))
++    Text(stringResource(MR.strings.o2_habit, report.average.toInt(), report.reached))
++    Text(stringResource(MR.strings.o2_best, report.best))
++    val delta = if (report.difference > 0) "+" + report.difference else report.difference.toString()
++    Text(stringResource(MR.strings.o2_delta, delta))
++    listOfNotNull(
++        MR.strings.o2_badge_week.takeIf { report.best >= 7 },
++        MR.strings.o2_badge_hours.takeIf { report.minutes >= 600 },
++        MR.strings.o2_badge_goal.takeIf { report.reached >= 10 },
++    ).forEach { title ->
++        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) {
++            Text("★  " + stringResource(title), Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
++        }
++    }
++    OutlinedButton(onClick = {
++        try { export.launch("Orpheus-${report.days.last().date}.csv") } catch (_: Exception) { saved = false }
++    }) { Text(stringResource(MR.strings.o2_report)) }
++    saved?.let { Text(stringResource(if (it) MR.strings.o2_report_ok else MR.strings.o2_report_failed)) }
++}
+--- /dev/null
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/data/download/TransferStats.kt
+@@ -0,0 +1,20 @@
++package eu.kanade.tachiyomi.data.download
++
++import java.time.ZonedDateTime
++import kotlin.math.ceil
++
++internal fun nextDownload(now: ZonedDateTime, hour: Int, minute: Int): ZonedDateTime {
++    val target = now.toLocalDate().atTime(hour, minute)
++    return target.atZone(now.zone).takeIf { it.isAfter(now) } ?: target.plusDays(1).atZone(now.zone)
++}
++
++internal data class TransferStats(val bytesPerSecond: Long, val secondsLeft: Int?)
++
++internal fun transferStats(bytes: Long, millis: Long, startPercent: Int, percent: Int): TransferStats {
++    if (millis <= 0 || bytes <= 0) return TransferStats(0, null)
++    val rate = (bytes.toDouble() * 1000 / millis).toLong()
++    val eta = if (percent in 1..99 && startPercent in 0 until percent && millis >= 2000) {
++        ceil((100 - percent) * millis / (1000.0 * (percent - startPercent))).toInt()
++    } else null
++    return TransferStats(rate, eta)
++}
+--- /dev/null
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/browse/SiteCheck.kt
+@@ -0,0 +1,80 @@
++package eu.kanade.tachiyomi.ui.browse
++
++import android.os.SystemClock
++import androidx.compose.foundation.layout.*
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.unit.dp
++import eu.kanade.tachiyomi.source.CatalogueSource
++import kotlinx.coroutines.CancellationException
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.TimeoutCancellationException
++import kotlinx.coroutines.launch
++import kotlinx.coroutines.withContext
++import kotlinx.coroutines.withTimeout
++import tachiyomi.domain.source.service.SourceManager
++import tachiyomi.i18n.MR
++import tachiyomi.presentation.core.i18n.stringResource
++import uy.kohesive.injekt.Injekt
++import uy.kohesive.injekt.api.get
++
++internal fun duplicateHosts(entries: List<Pair<String?, String>>) =
++    entries.filterNot { it.first.isNullOrBlank() }.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
++
++@Composable
++internal fun SiteCheck(site: SiteEntry) {
++    val scope = rememberCoroutineScope()
++    var open by remember(site.id) { mutableStateOf(false) }
++    var running by remember { mutableStateOf(false) }
++    var count by remember { mutableIntStateOf(-1) }
++    var elapsed by remember { mutableIntStateOf(0) }
++    TextButton(onClick = { open = true }, modifier = Modifier.padding(start = 8.dp)) {
++        Text(stringResource(MR.strings.o2_check))
++    }
++    if (!open) return
++    AlertDialog(
++        onDismissRequest = { open = false },
++        title = { Text(site.source.visualName) },
++        text = {
++            if (running) LinearProgressIndicator(Modifier.fillMaxWidth())
++            else Text(when (count) {
++                -1 -> stringResource(MR.strings.o2_checkhint)
++                -2 -> stringResource(MR.strings.o2_checkfail)
++                -3 -> stringResource(MR.strings.o2_checktimeout)
++                0 -> stringResource(MR.strings.o2_checkempty)
++                else -> stringResource(MR.strings.o2_checkok, count, elapsed)
++            })
++        },
++        confirmButton = {
++            TextButton(enabled = !running, onClick = {
++                running = true
++                scope.launch {
++                    val start = SystemClock.elapsedRealtime()
++                    try {
++                        count = withTimeout(15_000) {
++                            withContext(Dispatchers.IO) {
++                                val source = Injekt.get<SourceManager>().get(site.id) as CatalogueSource
++                                source.getPopularManga(1).mangas.size
++                            }
++                        }
++                        elapsed = (SystemClock.elapsedRealtime() - start).toInt()
++                    } catch (_: TimeoutCancellationException) {
++                        count = -3
++                    } catch (cancel: CancellationException) {
++                        throw cancel
++                    } catch (_: Exception) {
++                        count = -2
++                    } catch (_: LinkageError) {
++                        count = -2
++                    } finally {
++                        running = false
++                    }
++                }
++            }) { Text(stringResource(MR.strings.o2_check)) }
++        },
++        dismissButton = {
++            TextButton(onClick = { open = false }) { Text(stringResource(MR.strings.action_close)) }
++        },
++    )
++}
+--- /dev/null
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/download/QueuePlanner.kt
+@@ -0,0 +1,110 @@
++package eu.kanade.tachiyomi.ui.download
++
++import android.app.TimePickerDialog
++import android.os.SystemClock
++import android.text.format.DateFormat
++import android.text.format.Formatter
++import androidx.compose.foundation.horizontalScroll
++import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.platform.LocalContext
++import androidx.compose.ui.unit.dp
++import cafe.adriel.voyager.navigator.LocalNavigator
++import cafe.adriel.voyager.navigator.currentOrThrow
++import eu.kanade.tachiyomi.data.download.*
++import eu.kanade.tachiyomi.data.download.model.Download
++import eu.kanade.tachiyomi.ui.setting.SettingsScreen
++import kotlinx.coroutines.CancellationException
++import kotlinx.coroutines.delay
++import kotlinx.coroutines.launch
++import tachiyomi.domain.download.service.DownloadPreferences
++import tachiyomi.i18n.MR
++import tachiyomi.presentation.core.i18n.stringResource
++import tachiyomi.presentation.core.util.collectAsState
++import uy.kohesive.injekt.Injekt
++import uy.kohesive.injekt.api.get
++import java.time.ZonedDateTime
++import java.util.Date
++
++@Composable
++internal fun QueuePlanner(manager: DownloadManager, hasItems: Boolean) {
++    val context = LocalContext.current
++    val nav = LocalNavigator.currentOrThrow
++    val scope = rememberCoroutineScope()
++    val preference = remember { Injekt.get<DownloadPreferences>().downloadOnlyOverWifi }
++    val wifi by preference.collectAsState()
++    val time by remember(context) { DownloadJob.scheduledAt(context) }.collectAsState(initial = null)
++    var plan by remember { mutableStateOf(false) }
++    var failed by remember { mutableStateOf(false) }
++    var choosing by remember { mutableStateOf(false) }
++    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
++        FilterChip(wifi, { preference.set(!wifi) }, { Text(stringResource(MR.strings.o2_wifi)) })
++        if (hasItems) AssistChip({ plan = true }, { Text(stringResource(MR.strings.o2_later)) })
++        AssistChip({ nav.push(SettingsScreen(SettingsScreen.Destination.DataAndStorage)) },
++            { Text(stringResource(MR.strings.o2_disk)) })
++    }
++    time?.let { at ->
++        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
++            val date = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT)
++            Text(stringResource(MR.strings.o2_planned, date.format(Date(at))), Modifier.weight(1f))
++            TextButton(onClick = { DownloadJob.stop(context) }) { Text(stringResource(MR.strings.o2_cancelplan)) }
++        }
++    }
++    if (failed) Text(stringResource(MR.strings.o2_schedule_error), color = MaterialTheme.colorScheme.error)
++    if (plan) AlertDialog(
++        onDismissRequest = { plan = false },
++        title = { Text(stringResource(MR.strings.o2_later)) },
++        text = { Text(stringResource(MR.strings.o2_laterhint)) },
++        confirmButton = { TextButton(onClick = { plan = false; choosing = true }) { Text(stringResource(MR.strings.o2_later)) } },
++        dismissButton = { TextButton(onClick = { plan = false }) { Text(stringResource(MR.strings.action_cancel)) } },
++    )
++    if (choosing) DisposableEffect(context) {
++        val initial = ZonedDateTime.now().plusHours(1)
++        val dialog = TimePickerDialog(context, { _, hour, minute ->
++            val at = nextDownload(ZonedDateTime.now(), hour, minute)
++            failed = false
++            if (manager.queueState.value.isNotEmpty()) scope.launch {
++                try {
++                    if (manager.isRunning) manager.pauseDownloads()
++                    DownloadJob.schedule(context.applicationContext, at.toInstant().toEpochMilli())
++                } catch (cancel: CancellationException) {
++                    throw cancel
++                } catch (_: Exception) {
++                    failed = true
++                }
++            }
++        }, initial.hour, initial.minute, DateFormat.is24HourFormat(context))
++        dialog.setOnDismissListener { choosing = false }
++        dialog.show()
++        onDispose { dialog.setOnDismissListener(null); dialog.dismiss() }
++    }
++}
++
++@Composable
++internal fun RateLabel(item: Download) {
++    val context = LocalContext.current
++    val stats by produceState(TransferStats(0, null), item) {
++        val started = SystemClock.elapsedRealtime()
++        val baseline = item.progress
++        var mark = started
++        var bytes = item.receivedBytes.get()
++        while (true) {
++            delay(1000)
++            val now = SystemClock.elapsedRealtime()
++            val current = item.receivedBytes.get()
++            val speed = transferStats(current - bytes, now - mark, 0, 0)
++            val eta = transferStats(current, now - started, baseline, item.progress)
++            value = speed.copy(secondsLeft = eta.secondsLeft)
++            mark = now
++            bytes = current
++        }
++    }
++    if (stats.bytesPerSecond > 0) {
++        val rate = stringResource(MR.strings.o2_rate, Formatter.formatShortFileSize(context, stats.bytesPerSecond))
++        val suffix = stats.secondsLeft?.let { " · " + stringResource(MR.strings.o2_eta, it) }.orEmpty()
++        Text(rate + suffix, style = MaterialTheme.typography.bodySmall)
++    }
++}
+--- /dev/null
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/home/SmartShelves.kt
+@@ -0,0 +1,168 @@
++package eu.kanade.tachiyomi.ui.home
++
++import androidx.compose.foundation.horizontalScroll
++import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.lazy.LazyColumn
++import androidx.compose.foundation.lazy.items
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.foundation.verticalScroll
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.unit.dp
++import cafe.adriel.voyager.navigator.LocalNavigator
++import cafe.adriel.voyager.navigator.currentOrThrow
++import eu.kanade.domain.base.BasePreferences
++import eu.kanade.presentation.components.AppBar
++import eu.kanade.presentation.manga.components.MangaCover
++import eu.kanade.presentation.util.Screen
++import eu.kanade.tachiyomi.data.download.DownloadManager
++import eu.kanade.tachiyomi.ui.browse.migration.search.MigrateSearchScreen
++import eu.kanade.tachiyomi.ui.manga.MangaScreen
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.flow.*
++import tachiyomi.domain.library.model.LibraryManga
++import tachiyomi.domain.manga.interactor.GetLibraryManga
++import tachiyomi.domain.manga.model.asMangaCover
++import tachiyomi.domain.source.service.SourceManager
++import tachiyomi.i18n.MR
++import tachiyomi.presentation.core.components.material.Scaffold
++import tachiyomi.presentation.core.i18n.stringResource
++import tachiyomi.source.local.isLocal
++import uy.kohesive.injekt.Injekt
++import uy.kohesive.injekt.api.get
++import java.text.Normalizer
++
++private val punctuation = Regex("[^\\p{L}\\p{N}]+")
++internal fun titleKey(title: String) =
++    Normalizer.normalize(title, Normalizer.Form.NFKD).lowercase().replace("ـ", "").replace(punctuation, "")
++
++internal fun shelfItems(data: List<LibraryManga>, filter: Int, query: String): List<LibraryManga> {
++    val all = data.distinctBy { it.id }
++    val duplicates = if (filter == 6) all.groupingBy { titleKey(it.manga.title) }.eachCount() else emptyMap()
++    val search = titleKey(query)
++    val keys = all.associate { it.id to titleKey(it.manga.title) }
++    val matches = all.filter { entry ->
++        val manga = entry.manga
++        val key = keys.getValue(entry.id)
++        val inShelf = when (filter) {
++            1 -> (entry.hasStarted || entry.lastRead > 0) && entry.unreadCount > 0
++            2 -> !entry.hasStarted && entry.lastRead == 0L
++            3 -> entry.totalChapters > 0 && entry.unreadCount == 0L
++            4 -> entry.hasBookmarks
++            5 -> entry.hasStarted && entry.unreadCount in 1L..5L
++            6 -> key.isNotEmpty() && (duplicates[key] ?: 0) > 1
++            else -> true
++        }
++        inShelf && (search.isEmpty() || key.contains(search) || titleKey(manga.author.orEmpty()).contains(search) ||
++            manga.genre.orEmpty().any { titleKey(it).contains(search) })
++    }
++    return when (filter) {
++        1 -> matches.sortedByDescending { it.lastRead }
++        5 -> matches.sortedBy { it.unreadCount }
++        else -> matches.sortedBy { keys.getValue(it.id) }
++    }
++}
++
++private data class ShelfResult(val items: List<LibraryManga>, val failed: Boolean = false)
++
++internal class SmartShelves(private val initial: Int = 0) : Screen() {
++    @Composable
++    override fun Content() {
++        val nav = LocalNavigator.currentOrThrow
++        val sources = remember { Injekt.get<SourceManager>() }
++        val offlinePref = remember { Injekt.get<BasePreferences>().downloadedOnly }
++        val offline by remember { offlinePref.changes() }.collectAsState(offlinePref.get())
++        var attempt by remember { mutableIntStateOf(0) }
++        var filter by rememberSaveable { mutableIntStateOf(initial) }
++        var query by rememberSaveable { mutableStateOf("") }
++        val indices = listOf(MR.strings.omf_all, MR.strings.o2_reading, MR.strings.o2_unopened,
++            MR.strings.o2_caught, MR.strings.o2_saved, MR.strings.o2_near, MR.strings.o2_duplicates)
++        val library = remember(attempt, offline) {
++            val manager = Injekt.get<DownloadManager>()
++            Injekt.get<GetLibraryManga>().subscribe().map { entries ->
++                if (offline) entries.filter { it.manga.isLocal() || manager.getDownloadCount(it.manga) > 0 } else entries
++            }.flowOn(Dispatchers.IO)
++        }
++        val state = rememberLazyShelf(library, filter, query)
++        Scaffold(topBar = {
++            AppBar(title = stringResource(MR.strings.o2_collections), navigateUp = nav::pop, scrollBehavior = it)
++        }) { padding ->
++            Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
++                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
++                    label = { Text(stringResource(MR.strings.o2_library_filter)) })
++                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
++                    indices.forEachIndexed { i, label ->
++                        FilterChip(filter == i, { filter = i }, { Text(stringResource(label)) })
++                    }
++                }
++                if (filter == 6) Text(stringResource(MR.strings.o2_duplicate_hint), style = MaterialTheme.typography.bodySmall)
++                when {
++                    state == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
++                    state.failed -> Button(onClick = { attempt++ }) { Text(stringResource(MR.strings.action_retry)) }
++                    state.items.isEmpty() -> Text(stringResource(MR.strings.o2_empty))
++                    else -> key(filter, query) {
++                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
++                            items(state.items, key = { it.id }) { entry ->
++                                Surface(onClick = { nav.push(MangaScreen(entry.id)) }, shape = MaterialTheme.shapes.large,
++                                    color = MaterialTheme.colorScheme.surfaceContainer) {
++                                    Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically,
++                                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
++                                        MangaCover.Book(data = entry.manga.asMangaCover(), modifier = Modifier.width(66.dp))
++                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
++                                            Text(entry.manga.title, style = MaterialTheme.typography.titleMedium)
++                                            Text(sources.getOrStub(entry.manga.source).name, style = MaterialTheme.typography.bodySmall)
++                                            Text(stringResource(MR.strings.o2_unread, entry.unreadCount.toInt()),
++                                                style = MaterialTheme.typography.labelMedium)
++                                            if (!offline && filter == 6 && !entry.manga.isLocal()) {
++                                                TextButton(onClick = { nav.push(MigrateSearchScreen(entry.id)) }) {
++                                                    Text(stringResource(MR.strings.o2_migrate))
++                                                }
++                                            }
++                                        }
++                                    }
++                                }
++                            }
++                        }
++                    }
++                }
++            }
++        }
++    }
++}
++
++@Composable
++private fun rememberLazyShelf(library: Flow<List<LibraryManga>>, filter: Int, query: String): ShelfResult? {
++    val currentFilter by rememberUpdatedState(filter)
++    val input by rememberUpdatedState(query)
++    return key(library) {
++        remember(library) {
++            combine(library, snapshotFlow { currentFilter to input }) { entries, options ->
++                ShelfResult(shelfItems(entries, options.first, options.second))
++            }.flowOn(Dispatchers.Default).catch { emit(ShelfResult(emptyList(), true)) }
++        }.collectAsState(initial = null).value
++    }
++}
++
++@Composable
++internal fun CustomizeHome(hidden: Set<String>, change: (Set<String>) -> Unit, close: () -> Unit) {
++    val choices = listOf("updated" to MR.strings.orpheus_updated, "sites" to MR.strings.orpheus_popular,
++        "added" to MR.strings.orpheus_added, "suggestions" to MR.strings.orpheus_suggested)
++    AlertDialog(onDismissRequest = close, title = { Text(stringResource(MR.strings.o2_personal)) },
++        text = {
++            Column(Modifier.verticalScroll(rememberScrollState())) {
++                choices.forEach { (id, name) ->
++                    Surface(onClick = { change(if (id in hidden) hidden - id else hidden + id) }) {
++                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
++                            Text(stringResource(name), Modifier.weight(1f))
++                            Switch(id !in hidden, onCheckedChange = null)
++                        }
++                    }
++                }
++            }
++        },
++        confirmButton = { TextButton(onClick = close) { Text(stringResource(MR.strings.action_close)) } },
++    )
++}
+--- /dev/null
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/reader/AutoReading.kt
+@@ -0,0 +1,47 @@
++package eu.kanade.tachiyomi.ui.reader
++
++import android.os.Build
++import android.view.View
++import androidx.annotation.RequiresApi
++import kotlin.math.ceil
++
++/** Integrate fractions so 60, 90 and 120 Hz displays travel at the same rate. */
++internal class ReadingPace(val seconds: Int) {
++    init { require(seconds in 3..120) }
++    private var remainder = 0.0
++    fun pixels(height: Int, deltaNanos: Long): Int {
++        if (height <= 0 || deltaNanos <= 0) return 0
++        remainder += height.toDouble() * deltaNanos.coerceAtMost(100_000_000L) / (seconds * 1e9)
++        return remainder.toInt().also { remainder -= it }
++    }
++    fun minutes(current: Int, total: Int) =
++        ceil((total - current + 1).coerceAtLeast(0) * seconds.toDouble() / 60).toInt()
++
++    companion object {
++        val choices = listOf(5, 10, 15, 20, 30, 45, 60)
++    }
++}
++
++@RequiresApi(Build.VERSION_CODES.TIRAMISU)
++internal object PageDetail {
++    private const val KERNEL = """
++        uniform shader page;
++        half4 main(float2 p) {
++            half4 c = page.eval(p);
++            half3 ring = page.eval(p + float2(1, 0)).rgb + page.eval(p - float2(1, 0)).rgb
++                       + page.eval(p + float2(0, 1)).rgb + page.eval(p - float2(0, 1)).rgb;
++            return half4(clamp(c.rgb + (c.rgb * 4.0 - ring) * 0.13, half3(0.0), half3(c.a)), c.a);
++        }
++    """
++
++    fun apply(view: View, enabled: Boolean) {
++        if (!enabled) {
++            view.setRenderEffect(null)
++            return
++        }
++        val effect = runCatching {
++            android.graphics.RenderEffect.createRuntimeShaderEffect(android.graphics.RuntimeShader(KERNEL), "page")
++        }.getOrNull()
++        view.setRenderEffect(effect)
++    }
++}
+--- /dev/null
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/reader/MonthlyReport.kt
+@@ -0,0 +1,29 @@
++package eu.kanade.tachiyomi.ui.reader
++
++import java.time.LocalDate
++
++internal data class MonthlyReport(val days: List<DayTotal>, val goal: Int) {
++    val minutes = days.sumOf { it.millis } / MINUTE_MS
++    val active = days.count { it.millis >= MINUTE_MS }
++    val average = days.filter { it.millis >= MINUTE_MS }.sumOf { it.millis } / MINUTE_MS / active.coerceAtLeast(1)
++    val reached = days.count { it.millis >= goal * MINUTE_MS }
++    val difference = (days.takeLast(7).sumOf { it.millis } - days.takeLast(14).take(7).sumOf { it.millis }) / MINUTE_MS
++    val best = run {
++        var run = 0
++        days.maxOfOrNull {
++            run = if (it.millis >= MINUTE_MS) run + 1 else 0
++            run
++        } ?: 0
++    }
++    fun csv() = buildString {
++        appendLine("date,active_seconds,current_goal_minutes")
++        days.forEach { appendLine("${it.date},${it.millis / 1000},$goal") }
++    }
++}
++
++internal fun monthlyReport(today: LocalDate, totals: Map<LocalDate, Long>, goal: Int) = MonthlyReport(
++    (29 downTo 0).map {
++        val day = today.minusDays(it.toLong())
++        DayTotal(day, (totals[day] ?: 0L).coerceIn(0L, 25 * 60 * MINUTE_MS))
++    }, goal.coerceIn(1, 120),
++)
+--- /dev/null
++++ b/Orpheus/app/src/test/java/eu/kanade/tachiyomi/OrpheusReleaseTest.kt
+@@ -0,0 +1,152 @@
++package eu.kanade.tachiyomi
++
++import eu.kanade.tachiyomi.data.backup.models.ReadingBackup
++import eu.kanade.tachiyomi.data.backup.models.ReadingDay
++import eu.kanade.tachiyomi.data.download.nextDownload
++import eu.kanade.tachiyomi.data.download.transferStats
++import eu.kanade.tachiyomi.ui.browse.duplicateHosts
++import eu.kanade.tachiyomi.ui.home.buildShelf
++import eu.kanade.tachiyomi.ui.home.shelfItems
++import eu.kanade.tachiyomi.ui.home.titleKey
++import eu.kanade.tachiyomi.ui.reader.MINUTE_MS
++import eu.kanade.tachiyomi.ui.reader.ReadingPace
++import eu.kanade.tachiyomi.ui.reader.monthlyReport
++import org.junit.jupiter.api.Assertions.*
++import org.junit.jupiter.api.Test
++import tachiyomi.domain.library.model.LibraryManga
++import tachiyomi.domain.manga.model.Manga
++import java.time.LocalDate
++import java.time.ZonedDateTime
++
++class OrpheusReleaseTest {
++    private fun book(id: Long, title: String, read: Long = 0, genre: String = "Drama") = LibraryManga(
++        Manga.create().copy(id = id, title = title, genre = listOf(genre), author = "Writer $id"),
++        listOf(1L), 6L, read, 0L, 0L, 0L, 0L,
++    )
++    private val today = LocalDate.of(2026, 12, 13)
++
++    @Test
++    fun frameRateIndependentScroll() {
++        for (hz in listOf(60, 90, 120)) {
++            val pace = ReadingPace(10)
++            val travelled = (0 until 10 * hz).sumOf { pace.pixels(2400, 1_000_000_000L / hz) }
++            assertTrue(travelled in 2399..2400)
++        }
++    }
++
++    @Test
++    fun stallCannotSkipAnEntireScreen() {
++        val pace = ReadingPace(5)
++        assertEquals(0, pace.pixels(1440, -1))
++        assertTrue(pace.pixels(1440, 15_000_000_000L) in 28..29)
++        assertThrows(IllegalArgumentException::class.java) { ReadingPace(0) }
++    }
++
++    @Test
++    fun estimateRoundsUpAndIncludesCurrentPage() {
++        assertEquals(2, ReadingPace(15).minutes(2, 6))
++        assertEquals(1, ReadingPace(60).minutes(6, 6))
++    }
++
++    @Test
++    fun directoryChecksCompareOnlyMatchingLanguages() {
++        val rows = listOf("a" to "ar", "a" to "en", null to "en", null to "en")
++        assertTrue(duplicateHosts(rows).isEmpty())
++        assertEquals(setOf("a" to "ar"), duplicateHosts(rows + ("a" to "ar")))
++    }
++
++    @Test
++    fun scheduleUsesNextLocalTime() {
++        val now = ZonedDateTime.parse("2026-12-13T23:58:40+01:00[Africa/Casablanca]")
++        assertEquals(14, nextDownload(now, 2, 0).dayOfMonth)
++        assertEquals(13, nextDownload(now, 23, 59).dayOfMonth)
++        assertEquals(14, nextDownload(now, 23, 58).dayOfMonth)
++    }
++
++    @Test
++    fun scheduleSurvivesDstGap() {
++        val now = ZonedDateTime.parse("2026-03-08T01:40:00-05:00[America/New_York]")
++        val next = nextDownload(now, 2, 30)
++        assertTrue(next.isAfter(now))
++        assertEquals(3, next.hour)
++    }
++
++    @Test
++    fun transferRateAndPartialResume() {
++        val stats = transferStats(2000, 4000, 40, 60)
++        assertEquals(500L, stats.bytesPerSecond)
++        assertEquals(8, stats.secondsLeft)
++    }
++
++    @Test
++    fun noEtaFromMissingOrStaleData() {
++        assertNull(transferStats(1, 0, 0, 45).secondsLeft)
++        assertNull(transferStats(1, 3000, 50, 30).secondsLeft)
++        assertNull(transferStats(1, 3000, 20, 100).secondsLeft)
++        assertNull(transferStats(0, 3000, 20, 40).secondsLeft)
++    }
++
++    @Test
++    fun arabicDiacriticsAndPresentationFormsAreSearchable() {
++        assertEquals(titleKey("أبطال الليل"), titleKey("ابطـال اللَّيل"))
++        assertEquals(1, shelfItems(listOf(book(1, "سُيُوف")), 0, "سيوف").size)
++        assertEquals(titleKey("The Book"), titleKey("THE—BOOK"))
++    }
++
++    @Test
++    fun duplicateShelfDoesNotMatchTwoCategoriesOfTheSameBook() {
++        val row = book(1, "One")
++        val empty = book(2, "!")
++        assertTrue(shelfItems(listOf(row, row, empty, book(3, "?")), 6, "").isEmpty())
++        assertEquals(2, shelfItems(listOf(row, book(4, "ONE")), 6, "").size)
++    }
++
++    @Test
++    fun shelvesAreDisjointForReadingProgressAndSupportMetadataSearch() {
++        val entries = listOf(book(1, "one"), book(2, "two", 2), book(3, "three", 6).copy(bookmarkCount = 1))
++        for (id in 1..3) {
++            val expected = listOf(2L, 1L, 3L)[id - 1]
++            assertEquals(expected, shelfItems(entries, id, "").single().id)
++        }
++        assertEquals(3L, shelfItems(entries, 4, "Writer 3").single().id)
++        assertEquals(2L, shelfItems(entries, 5, "Drama").single().id)
++    }
++
++    @Test
++    fun recommendationsWeightRecentGenresAndCollapseRepeatedTitles() {
++        val rows = listOf(book(1, "read", 2), book(2, "older", 4, "Sci-fi"),
++            book(3, "Space", genre = "sci fi"), book(4, "Stage"), book(5, "stage"))
++        assertEquals(listOf(4L, 3L), buildShelf(rows, null, null, listOf(1, 2)).suggestions.map { it.id })
++    }
++
++    @Test
++    fun rollingReportHasExactWindowAndCountsGoals() {
++        val totals = (0..34).associate { today.minusDays(it.toLong()) to 20 * MINUTE_MS }
++        val report = monthlyReport(today, totals, 20)
++        assertEquals(30, report.days.size)
++        assertEquals(30, report.active)
++        assertEquals(30, report.reached)
++        assertEquals(30, report.best)
++        assertEquals(600L, report.minutes)
++        assertEquals(0L, report.difference)
++        assertEquals(31, report.csv().trim().lines().size)
++    }
++
++    @Test
++    fun inactiveDaysBreakStreakAndFutureDataIsIgnored() {
++        val report = monthlyReport(today, mapOf(today to MINUTE_MS, today.minusDays(2) to MINUTE_MS,
++            today.plusDays(1) to 10 * MINUTE_MS, today.minusDays(8) to 5 * MINUTE_MS), 10)
++        assertEquals(1, report.best)
++        assertEquals(-3L, report.difference)
++        assertEquals(0, report.reached)
++    }
++
++    @Test
++    fun repeatingOldBackupKeepsInsightsIdempotent() {
++        val old = ReadingBackup(days = listOf(ReadingDay(today.toString(), 12 * MINUTE_MS)))
++        val local = ReadingBackup(days = listOf(ReadingDay(today.toString(), 30 * MINUTE_MS)))
++        val restored = old.mergeInto(local, today)
++        assertEquals(restored, old.mergeInto(restored, today))
++        assertEquals(30 * MINUTE_MS, restored.days.single().millis)
++    }
++}
+--- /dev/null
++++ b/Orpheus/tools/verify_release.py
+@@ -0,0 +1,79 @@
++"""Verify the signed Orpheus Manga 2.0.0 ARM64 package. No signing secrets needed."""
++import argparse
++import hashlib
++import os
++from pathlib import Path
++import re
++import struct
++import subprocess
++import zipfile
++
++EXPECTED = "937f5e2f7eac4b6ad7e7cc027d55c5647c93e73cb1b68571d659f9d4f8f6afef"
++
++def require(condition, message):
++    if not condition:
++        raise SystemExit("Verification failed: " + message)
++
++def check_library(image, name):
++    require(image[:6] == b"\x7fELF\x02\x01" and struct.unpack_from("<H", image, 18)[0] == 183, name)
++    offset = struct.unpack_from("<Q", image, 32)[0]
++    size, count = struct.unpack_from("<HH", image, 54)
++    loads = 0
++    for i in range(count):
++        kind, flags, pos, address, physical, disk, memory, alignment = struct.unpack_from(
++            "<IIQQQQQQ", image, offset + size * i
++        )
++        if kind == 1:
++            loads += 1
++            require(alignment >= 16384 and (pos - address) % 16384 == 0, name + " ELF alignment")
++    require(loads > 0, name + " has no loadable segments")
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("apk", type=Path)
++    parser.add_argument("--tools", type=Path, default=Path(os.environ.get("ANDROID_HOME", ".")) / "build-tools/36.0.0")
++    parser.add_argument("--certificate", default=EXPECTED, help="Expected SHA-256 fingerprint, for owner-signed forks")
++    args = parser.parse_args()
++    apk = str(args.apk.resolve())
++
++    def run(tool, *argv):
++        return subprocess.check_output([str(args.tools / tool), *argv], text=True)
++
++    verification = run("apksigner", "verify", "--verbose", "--print-certs", apk)
++    digest = args.certificate.lower().replace(":", "")
++    require("Signer #1 certificate SHA-256 digest: " + digest in verification, "wrong signer")
++    require("Number of signers: 1" in verification and "Verified using v2 scheme (APK Signature Scheme v2): true" in verification, "signature")
++    run("zipalign", "-c", "-P", "16", "4", apk)
++    info = run("aapt2", "dump", "badging", apk)
++    for fragment in (
++        "name='com.kronosera.orpheusmanga' versionCode='20000' versionName='2.0.0'",
++        "minSdkVersion:'26'", "targetSdkVersion:'37'", "native-code: 'arm64-v8a'",
++        "application-label:'Orpheus Manga'", "application-label-ar:'Orpheus Manga'",
++        "launchable-activity: name='eu.kanade.tachiyomi.ui.main.MainActivity'",
++    ):
++        require(fragment in info, fragment)
++    require("application-debuggable" not in info, "debug build")
++    manifest = run("aapt2", "dump", "xmltree", apk, "--file", "AndroidManifest.xml")
++    require(re.search(r"supportsRtl\(.*?\)=true", manifest), "RTL support")
++    require(re.search(r"allowBackup\(.*?\)=false", manifest), "system backup")
++    resources = run("aapt2", "dump", "resources", apk)
++    entry = re.search(r"resource (0x[0-9a-f]+) (?:\S+:)?xml/network_security_config[^\n]*\n\s+.*?\(file\) ([^\s]+)", resources)
++    require(entry is not None and "@" + entry.group(1) in manifest, "network config reference")
++    config = run("aapt2", "dump", "xmltree", apk, "--file", entry.group(2))
++    require("cleartextTrafficPermitted=false" in config and "cleartextTrafficPermitted=true" not in config, "cleartext")
++    with zipfile.ZipFile(apk) as package:
++        require(package.testzip() is None and "classes.dex" in package.namelist(), "archive integrity")
++        libs = sorted(path for path in package.namelist() if path.endswith(".so"))
++        require(any(lib.endswith("libimagedecoder.so") for lib in libs), "missing image decoder")
++        for lib in libs:
++            require(lib.startswith("lib/arm64-v8a/"), "unexpected ABI")
++            check_library(package.read(lib), lib)
++        for name in package.namelist():
++            require(not name.lower().endswith((".p12", ".jks", ".keystore", ".key")), "private file")
++    print(info.splitlines()[0])
++    print("Verified signer SHA-256", digest)
++    print("Verified 16 KiB alignment for", len(libs), "ARM64 native libraries")
++    print("APK SHA-256", hashlib.sha256(args.apk.read_bytes()).hexdigest())
++
++if __name__ == "__main__":
++    main()
+--- a/Orpheus/CHANGELOG.md
++++ b/Orpheus/CHANGELOG.md
+@@ -11,6 +11,17 @@
+ - `Other` - for technical stuff.
+ 
+ ## [Unreleased]
++
++## Orpheus Manga 2.0.0 · 2026-12-13
++
++- Added hands-free paged and webtoon reading, title-specific pacing and optional edge sharpening.
++- Added Arabic catalogue search, site diagnostics and duplicate-domain checks.
++- Added deferred downloads, transfer rates, time estimates, smart shelves and manual duplicate review.
++- Added customizable Home rows, local recommendations and a 30-day report with CSV export.
++- Updated the native decoder for 16 KiB pages, targeted SDK 37 and disabled cleartext traffic.
++- See [installation notes and verification](RELEASE-2.0.0.md) before upgrading.
++
++## Upstream Mihon changelog
+ 
+ ## [v0.19.9] - 2026-04-11
+ ### Fixed
+--- a/Orpheus/README.md
++++ b/Orpheus/README.md
+@@ -1,17 +1,44 @@
+-# Orpheus Manga 1.5.0
+-
+-Development source milestone built from the supplied Mihon 0.19.9 archive. Orpheus is an independent fork. The original project and its contributors are credited in [MIHON-README.md](MIHON-README.md) and [LICENSE](LICENSE).
+-
+-**Distribution is on hold through the entire 1.x series.** The upstream release and website workflows are disabled, CI only publishes test failure reports, and the upstream app updater is off. Version 2.0.0 is the earliest milestone eligible for APK distribution.
+-
+-## Theme studio · Phases 2–4
++# Orpheus Manga 2.0.0
++
++**13 December 2026 · ARM64 · Android 8.0 or newer**
++
++Package `com.kronosera.orpheusmanga`, version code `20000`. This release targets Android 17 (API 37) and uses a new signing certificate. Orpheus Manga is an independent fork of Mihon 0.19.9. The upstream updater and automatic publishing workflows remain disabled.
++
++[Release notes, installation and upgrade advice](RELEASE-2.0.0.md) · [License](LICENSE) · [Mihon credits](MIHON-README.md)
++
++## What changed since 1.5.0
++
++### Reader
++
++Open a chapter, tap the page and open the book icon. Choose a pace from 5 to 60 seconds. Paged reading advances by one page and shows a time estimate based on that pace. Webtoon and continuous reading scroll by screen height, with fractional motion carried between frames. The reader stops on touch, when it loses focus, at a break reminder or at the end of the chapter. It waits while a page loads. Private reading skips pace persistence.
++
++The per-title reading mode and saved pace work alongside the existing tap zones, split spreads, zoom, orientation and display profiles. Full screen, volume keys and optional edge sharpening are quick controls. Sharpening uses a hardware effect on Android 13 or newer. It is off by default. Page files stay unchanged.
++
++### Discovery and sources
++
++Filter installed sites by Arabic, enabled or disabled status, Latest support or repeated domain in the same language. The Arabic search action uses enabled Arabic catalogues and respects the existing pinned filter. Test catalogue runs on request through the selected extension and reports the number of titles and response time, empty response, timeout or failure. Check extension updates in Explore. No server is contacted for the local duplicate check.
++
++### Library, downloads and storage
++
++- Open **Home → Smart shelves** to find titles in progress, untouched titles, caught-up titles, bookmarked chapters, titles with up to five unread chapters remaining and possible duplicates. Search by title, author or genre. Duplicate matching normalizes spelling and punctuation. It cannot determine whether two translations are equivalent. Review a migration manually. No automatic merge or deletion occurs.
++- **Downloads** shows per-chapter transfer rates for active network transfers. The remaining time estimate appears after sufficient progress. Large or uneven pages can cause it to change. Previously cached pages do not contribute to network speed.
++- **Schedule downloads** pauses the current queue and requests one future start in local time. Picking a time that has passed schedules tomorrow. Wi-Fi only follows the live setting. WorkManager retries a deferred start when the required network is unavailable. Android may delay execution. Resume starts immediately. Cancel schedule keeps the queue.
++- Use **Storage and cleanup** for the existing storage dashboard, download directory and cache controls. Failures can be retried from the queue. The new queue checks prevent repeated chapter IDs.
++
++### Reading insights and personalization
++
++**Home menu → Customize Home** controls the updates, popular sources, recent additions and recommendation rows. Recommendations rank unread titles by genre overlap with up to five recent titles. Scoring runs locally and excludes private sources. This version uses no remote AI, accounts or API keys for recommendations.
++
++**More → Statistics** adds a rolling 30-day summary with active days, longest streak, average time per active day, goals reached, comparison between the two most recent seven-day periods and milestones. Active days require at least one minute. Achievement counts use your current goal. Export saves a CSV with dates, durations and goal values. It contains no manga titles, page marks, source names or URLs. The existing opt-out and clear controls apply.
++
++## Theme studio · 1.5.0
+ 
+ Open **More → Settings → Appearance → Theme studio**. For a first look, turn off pure black, search for Sakura Night and choose a card. Use the star to save it. Choose Animated to compare all six effects. Re-enable pure black whenever you prefer a black canvas.
+ 
+ ### Catalog and appearance
+ 
+ - The lazy grid has 26 palettes, each with light and dark variants. Dynamic adds a wallpaper-based option on Android 12 and newer. The Dark and Light filters preview the corresponding variant. Choosing a card under either filter also selects that mode. All preserves the existing mode. Favorites and recently used appear above the unfiltered list.
+-- A card previews a miniature library. Animated headers follow the same global settings as the app. Android Studio can render both variants through the parameterized `CatalogPreview`. The companion HTML file displays the computed static colors without AMOLED. Its illustrations are schematic. Dynamic requires the phone.
++- A card previews a miniature library. Animated headers follow the same global settings as the app. Android Studio can render both variants through the parameterized `CatalogPreview`. The Dynamic palette requires a supported phone.
+ - The registry preserves the supplied source swatches. Where no light pair was provided, Orpheus supplies one. Derived Material roles use foreground contrast correction. For example, the Solarized source values stay in the export while the effective text color may change. High Contrast targets 7:1 for tested text pairs. Yin & Yang uses black and white.
+ - Appearance retains System, Light, Dark, Schedule and AMOLED. Schedule initially uses 07:00 and 19:00 local time, handles overnight intervals and rechecks time on foregrounding. A fresh profile starts in dark AMOLED. The existing preference keys survive the upgrade. Older names map to stable IDs. Monochrome maps to Yin & Yang. An unavailable ID resolves to Default without deleting the stored ID.
+ - The existing Material 3 Expressive UI, Injekt and SharedPreferences-backed PreferenceStore remain in place. Compose initializes from saved preferences. Android still controls the neutral launch splash. With motion enabled, palette roles blend over 220 ms within a single navigation tree. A real night-mode configuration change can recreate activities. Legacy XML views receive built-in colors on inflation. Runtime custom themes use the default XML style in legacy dialogs.
+@@ -131,7 +158,7 @@
+ 
+ ## Development
+ 
+-Use the included Gradle 9.4.1 wrapper with JDK 17, Android platform 36 and build tools 36.0.0. The app targets SDK 36 and requires Android 8.0 or newer. A source ZIP works without Git history.
++Use the included Gradle 9.4.1 wrapper with JDK 17, Android platform 37 and build tools 36.0.0. The app targets SDK 37 and requires Android 8.0 or newer. A source ZIP works without Git history.
+ 
+ ```sh
+ ./gradlew :app:testDebugUnitTest :data:verifySqlDelightMigration
+@@ -139,15 +166,33 @@
+ 
+ The download queue uses [FlexibleAdapter](https://github.com/arkon/FlexibleAdapter/tree/c80135339bcff5f7f8c2c2380329dfc155b26232) at the same commit as the upstream dependency. The library sources are included under `flexible-adapter/` with their Apache 2.0 license. The module uses a modern Gradle configuration and declares its namespace in Gradle.
+ 
+-## Verification for this source milestone
+-
+-Gradle compiled debug Kotlin, Java and Android resources. All 94 app unit tests passed with zero errors, failures or skipped tests. SQLDelight passed both debug and release migration verification. On a restricted JVM that disallows dynamic attachment, start the Gradle test worker with the Byte Buddy agent resolved by MockK. The agent is used only for tests.
+-
+-Automated checks include all 48 Material colors, extra tokens, readable color pairs, AMOLED, parity of the generated XML styles, legacy ID handling, seed repeatability, file round trips, malformed data, public address filtering, Base16 and Base24 fixtures, motion policies, overlay limits and shared particle quotas. All 106 English and Arabic studio string pairs have matching format arguments. The companion preview was structurally checked for both variants of all 26 palettes.
+-
+-This is a source milestone. No Android device or emulator was attached. No live remote scheme retrieval, TalkBack pass, browser rendering test or on-device frame profiling was performed. The 2 ms drawing budget, allocation behavior and screen-level contrast during motion require device validation. Third-party extensions and live download services were outside this test run.
++### Release build and verification
++
++Run from the project root with JDK 17 and ANDROID_HOME configured. The Android build produces unsigned release archives. Use an owner-controlled signing key in a private directory outside the repository. Enter the password at the prompt. On hosts that restrict Java agent attachment, configure the Gradle test worker to preload the Byte Buddy agent resolved by MockK.
++
++```sh
++./gradlew :app:testReleaseUnitTest :data:verifySqlDelightMigration
++./gradlew --max-workers=2 --no-parallel --no-daemon :app:assembleRelease
++"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ORPHEUS_KEYSTORE" --ks-key-alias orpheus --out OrpheusManga-2.0.0-arm64-v8a.apk app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
++python3 tools/verify_release.py OrpheusManga-2.0.0-arm64-v8a.apk
++```
++
++The verification script expects the public 2.0.0 certificate. For an independently signed fork use its own certificate fingerprint with `--certificate`. The script reads the packaged manifest and network config, checks the signed artifact, and verifies the alignment of every native ARM64 library. It needs Python 3 and Android build tools 36.0.0.
++
++## Verification and limits
++
++The host ran 109 release unit tests with zero failures or skips and verified SQLDelight debug and release migrations. Tests cover reader timing, source matching, Arabic normalization, scheduling, transfer estimates, smart shelves, reports, reading backup compatibility, repeat restoration and existing theme behavior. Release checks cover APK signature, identity, ABI, native segment alignment, packaged network policy and archive integrity.
++
++No phone or Android emulator was attached. Full installation, upgrade, notification behavior, runtime shader performance, live extensions, device backup and restore, TalkBack, and on-device frame times remain unverified. The build uses Android Gradle Plugin 8.13.2 with compile SDK 37, beyond its recommended API 36. The compiler reported optional AndroidX Window extension classes and a Glance widget stack-trace mapping warning. Verify widgets and device-specific window behavior before distributing publicly.
+ 
+ ## Device checks before distribution
++
++- Test automatic page turns and scrolling at different speeds and refresh rates. Touch the page, press a volume key, background the app, rotate and test the end of a chapter with seamless preloading enabled.
++- Compare sharpness on and off on Android 13 or newer. Check that the switch is absent on older versions. Turn on sepia and dimming independently.
++- Try the Arabic catalogue filter with no matching sites, one language disabled and a working authorized source. Check failure, empty, timeout and retry paths.
++- Schedule a paused queue, turn Wi-Fi off and on, check the scheduled retry, and verify that canceling a schedule leaves queued chapters intact. Retry twice to check duplicate handling.
++- Look for possible duplicates across translations. Try opening a match and canceling migration. Check Home customization and local recommendations with privacy controls enabled.
++- Export the 30-day summary and inspect its header and 30 dated rows. Clear the reading journal only in a disposable profile. Confirm the old report disappears.
+ 
+ 1. Choose Arabic, check RTL navigation, type scaling, dark and light modes. Repeat in English.
+ 2. Import a local title, read several pages, restart and resume. Verify the history entry and unread count.
+--- a/Orpheus/app/build.gradle.kts
++++ b/Orpheus/app/build.gradle.kts
+@@ -26,8 +26,8 @@
+     defaultConfig {
+         applicationId = "com.kronosera.orpheusmanga"
+ 
+-        versionCode = 10500
+-        versionName = "1.5.0"
++        versionCode = 20000
++        versionName = "2.0.0"
+ 
+         buildConfigField("String", "COMMIT_COUNT", "\"${getLatestCommitCount()}\"")
+         buildConfigField("String", "COMMIT_SHA", "\"${getLatestCommitSha()}\"")
+@@ -236,6 +236,8 @@
+ 
+     // HTML parser
+     implementation(libs.jsoup)
++    // Include the optional JSoup regex engine when extensions request it.
++    implementation("com.google.re2j:re2j:1.8")
+ 
+     // Disk
+     implementation(libs.diskLruCache)
+--- a/Orpheus/app/src/main/java/eu/kanade/domain/ui/UiPreferences.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/domain/ui/UiPreferences.kt
+@@ -30,6 +30,7 @@
+ 
+     val themeDarkAmoled: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_dark_amoled_key", true)
+ 
++    val hiddenShelves = preferenceStore.getStringSet("orpheus_hidden_shelves", emptySet())
+     val customThemes = preferenceStore.getString("orpheus_themes_v1", "[]")
+     val themeFavorites = preferenceStore.getString("orpheus_theme_favorites", "")
+     val recentThemes = preferenceStore.getString("orpheus_recent_themes", "")
+--- a/Orpheus/app/src/main/java/eu/kanade/presentation/more/stats/ReadingWeekCard.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/presentation/more/stats/ReadingWeekCard.kt
+@@ -48,6 +48,7 @@
+     var week by remember { mutableStateOf(ReadingJournal.week(context)) }
+     var goal by remember { mutableIntStateOf(ReadingJournal.goal(context)) }
+     var enabled by remember { mutableStateOf(ReadingJournal.enabled(context)) }
++    var revision by remember { mutableIntStateOf(0) }
+     var confirm by remember { mutableStateOf(false) }
+     val recordLabel = stringResource(MR.strings.omr_record)
+     SectionCard(MR.strings.omr_week) {
+@@ -102,6 +103,7 @@
+                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                 style = MaterialTheme.typography.bodySmall,
+             )
++            MonthlySummary(goal, revision)
+             TextButton(onClick = { confirm = true }) { Text(stringResource(MR.strings.omr_clear)) }
+         }
+     }
+@@ -113,6 +115,7 @@
+             confirmButton = {
+                 TextButton(onClick = {
+                     ReadingJournal.clear(context)
++                    revision++
+                     week = ReadingJournal.week(context)
+                     confirm = false
+                 }) { Text(stringResource(MR.strings.action_delete)) }
+--- a/Orpheus/app/src/main/java/eu/kanade/presentation/theme/ThemeTransfer.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/presentation/theme/ThemeTransfer.kt
+@@ -124,7 +124,7 @@
+         require(raw.length <= 2048)
+         val uri = raw.toHttpUrl()
+         require(uri.isHttps && uri.port == 443 && uri.username.isEmpty() && uri.password.isEmpty())
+-        val request = Request.Builder().url(uri).header("User-Agent", "OrpheusManga/1.5 theme import").build()
++        val request = Request.Builder().url(uri).header("User-Agent", "OrpheusManga/2.0 theme import").build()
+         return client.newCall(request).awaitSuccess().use { response ->
+             require(response.body.contentLength() <= LIMIT)
+             parse(read(response.body.byteStream()))
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/data/download/DownloadJob.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/data/download/DownloadJob.kt
+@@ -20,10 +20,10 @@
+ import eu.kanade.tachiyomi.util.system.setForegroundSafely
+ import kotlinx.coroutines.coroutineScope
+ import kotlinx.coroutines.flow.Flow
+-import kotlinx.coroutines.flow.combineTransform
+-import kotlinx.coroutines.flow.launchIn
++import kotlinx.coroutines.flow.combine
++import kotlinx.coroutines.launch
+ import kotlinx.coroutines.flow.map
+-import kotlinx.coroutines.flow.onEach
++import kotlinx.coroutines.flow.first
+ import tachiyomi.domain.download.service.DownloadPreferences
+ import uy.kohesive.injekt.Injekt
+ import uy.kohesive.injekt.api.get
+@@ -54,34 +54,35 @@
+     }
+ 
+     override suspend fun doWork(): Result {
+-        var networkCheck = checkNetworkState(
+-            applicationContext.activeNetworkState(),
+-            downloadPreferences.downloadOnlyOverWifi.get(),
+-        )
+-        var active = networkCheck && downloadManager.downloaderStart()
+-
+-        if (!active) {
+-            return Result.failure()
++        val scheduled = inputData.getBoolean("deferred", false)
++        val state = applicationContext.activeNetworkState()
++        val wifi = downloadPreferences.downloadOnlyOverWifi.get()
++        if (scheduled && (!state.isOnline || (wifi && !state.isWifi))) return Result.retry()
++        if (!checkNetworkState(state, wifi) || !downloadManager.downloaderStart()) return Result.failure()
++        setForegroundSafely()
++        return coroutineScope {
++            val networkLost = kotlinx.coroutines.CompletableDeferred<Boolean>()
++            val monitor = launch {
++                combine(applicationContext.networkStateFlow(), downloadPreferences.downloadOnlyOverWifi.changes()) {
++                    current, wifiOnly -> current to wifiOnly
++                }.first { (current, wifiOnly) ->
++                    if (current.isOnline && (!wifiOnly || current.isWifi)) false else {
++                        networkLost.complete(true)
++                        checkNetworkState(current, wifiOnly)
++                        true
++                    }
++                }
++            }
++            try {
++                while (!isStopped && downloadManager.isRunning && !networkLost.isCompleted) {
++                    kotlinx.coroutines.delay(500)
++                }
++                if (networkLost.isCompleted && scheduled) Result.retry() else Result.success()
++            } finally {
++                monitor.cancel()
++                networkLost.cancel()
++            }
+         }
+-
+-        setForegroundSafely()
+-
+-        coroutineScope {
+-            combineTransform(
+-                applicationContext.networkStateFlow(),
+-                downloadPreferences.downloadOnlyOverWifi.changes(),
+-                transform = { a, b -> emit(checkNetworkState(a, b)) },
+-            )
+-                .onEach { networkCheck = it }
+-                .launchIn(this)
+-        }
+-
+-        // Keep the worker running when needed
+-        while (active) {
+-            active = !isStopped && downloadManager.isRunning && networkCheck
+-        }
+-
+-        return Result.success()
+     }
+ 
+     private fun checkNetworkState(state: NetworkState, requireWifi: Boolean): Boolean {
+@@ -101,6 +102,23 @@
+ 
+     companion object {
+         private const val TAG = "Downloader"
++
++        fun scheduledAt(context: Context): Flow<Long?> = WorkManager.getInstance(context)
++            .getWorkInfosForUniqueWorkLiveData(TAG).asFlow().map { infos ->
++                infos.firstOrNull { it.state == WorkInfo.State.ENQUEUED && it.tags.any { tag -> tag.startsWith("at:") } }
++                    ?.tags?.firstOrNull { it.startsWith("at:") }?.removePrefix("at:")?.toLongOrNull()
++            }
++
++        suspend fun schedule(context: Context, time: Long) {
++            val request = OneTimeWorkRequestBuilder<DownloadJob>()
++                .setInputData(androidx.work.workDataOf("deferred" to true))
++                .setInitialDelay((time - System.currentTimeMillis()).coerceAtLeast(0L), java.util.concurrent.TimeUnit.MILLISECONDS)
++                .setBackoffCriteria(androidx.work.BackoffPolicy.LINEAR, 5L, java.util.concurrent.TimeUnit.MINUTES)
++                .addTag(TAG).addTag("at:$time").build()
++            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
++                WorkManager.getInstance(context).enqueueUniqueWork(TAG, ExistingWorkPolicy.REPLACE, request).result.get()
++            }
++        }
+ 
+         fun start(context: Context) {
+             val request = OneTimeWorkRequestBuilder<DownloadJob>()
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/data/download/Downloader.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/data/download/Downloader.kt
+@@ -319,7 +319,7 @@
+ 
+         val source = sourceManager.get(manga.source) as? HttpSource ?: return
+         val wasEmpty = queueState.value.isEmpty()
+-        val chaptersToQueue = chapters.asSequence()
++        val chaptersToQueue = chapters.asSequence().distinctBy { it.id }
+             // Filter out those already downloaded.
+             .filter { provider.findChapterDir(it.name, it.scanlator, it.url, manga.title, source) == null }
+             // Add chapters to queue from the start.
+@@ -509,7 +509,7 @@
+                 chapterCache.isImageInCache(
+                     page.imageUrl!!,
+                 ) -> copyImageFromCache(chapterCache.getImageFile(page.imageUrl!!), tmpDir, filename)
+-                else -> downloadImage(page, download.source, tmpDir, filename)
++                else -> downloadImage(page, download, tmpDir, filename)
+             }
+ 
+             // When the page is ready, set page path, progress (just in case) and status
+@@ -535,14 +535,23 @@
+      * @param tmpDir the temporary directory of the download.
+      * @param filename the filename of the image.
+      */
+-    private suspend fun downloadImage(page: Page, source: HttpSource, tmpDir: UniFile, filename: String): UniFile {
++    private suspend fun downloadImage(page: Page, download: Download, tmpDir: UniFile, filename: String): UniFile {
+         page.status = Page.State.DownloadImage
+         page.progress = 0
+         return flow {
+-            val response = source.getImage(page)
++            val response = download.source.getImage(page)
+             val file = tmpDir.createFile("$filename.tmp")!!
+             try {
+-                response.body.source().saveTo(file.openOutputStream())
++                response.body.source().saveTo(object : java.io.FilterOutputStream(file.openOutputStream()) {
++                    override fun write(bytes: ByteArray, offset: Int, length: Int) {
++                        out.write(bytes, offset, length)
++                        download.receivedBytes.addAndGet(length.toLong())
++                    }
++                    override fun write(value: Int) {
++                        out.write(value)
++                        download.receivedBytes.incrementAndGet()
++                    }
++                })
+                 val extension = getImageExtension(response, file)
+                 file.renameTo("$filename.$extension")
+             } catch (e: Exception) {
+@@ -710,12 +719,14 @@
+     }
+ 
+     private fun addAllToQueue(downloads: List<Download>) {
+-        _queueState.update {
+-            downloads.forEach { download ->
++        _queueState.update { existing ->
++            val ids = existing.mapTo(mutableSetOf()) { it.chapter.id }
++            val additions = downloads.filter { ids.add(it.chapter.id) }
++            additions.forEach { download ->
+                 download.status = if (download.failure != null) Download.State.ERROR else Download.State.QUEUE
+             }
+-            store.addAll(downloads)
+-            it + downloads
++            store.addAll(additions)
++            existing + additions
+         }
+     }
+ 
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/data/download/model/Download.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/data/download/model/Download.kt
+@@ -27,6 +27,8 @@
+     @Volatile
+     internal var failure: FailureCode? = null
+ 
++    internal val receivedBytes = java.util.concurrent.atomic.AtomicLong()
++    @Volatile
+     var pages: List<Page>? = null
+ 
+     val totalProgress: Int
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/browse/ManageSitesTab.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/browse/ManageSitesTab.kt
+@@ -147,6 +147,23 @@
+         singleLine = true,
+         label = { Text(stringResource(MR.strings.om_search_sites)) },
+     )
++    var filter by rememberSaveable { mutableIntStateOf(0) }
++    val repeated = remember(sites) { duplicateHosts(sites.map { it.host to it.source.lang }) }
++    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
++        val filters = listOf(MR.strings.omf_all, MR.strings.o2_ar, MR.strings.o2_enabled,
++            MR.strings.o2_disabled, MR.strings.latest, MR.strings.o2_overlap)
++        items(filters.size) { index ->
++            androidx.compose.material3.FilterChip(filter == index, { filter = index },
++                { Text(stringResource(filters[index])) })
++        }
++    }
++    if (filter == 1) {
++        if (sites.any { it.enabled && it.source.lang == "ar" }) {
++            TextButton(onClick = { nav.push(eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen(language = "ar")) }) {
++                Text(stringResource(MR.strings.o2_arsearch))
++            }
++        } else Text(stringResource(MR.strings.o2_noar))
++    }
+     val list = rememberLazyListState()
+     val ids = remember(sites) { sites.map { it.id } }
+     var draft by remember(ids) { mutableStateOf(ids) }
+@@ -156,9 +173,18 @@
+     LaunchedEffect(reorder.isAnyItemDragging, draft) {
+         if (!reorder.isAnyItemDragging && draft != ids) directory.saveOrder(draft)
+     }
+-    val rows = remember(sites, draft, input) {
++    val rows = remember(sites, draft, input, filter) {
+         val ranks = sourceRanks(draft)
+-        sites.filter { it.matches(input) }.sortedBy { ranks[it.id] }
++        sites.filter { site ->
++            site.matches(input) && when (filter) {
++                1 -> site.source.lang == "ar"
++                2 -> site.enabled
++                3 -> !site.enabled
++                4 -> site.source.supportsLatest
++                5 -> (site.host to site.source.lang) in repeated
++                else -> true
++            }
++        }.sortedBy { ranks[it.id] }
+     }
+     val up = stringResource(MR.strings.om_up)
+     val down = stringResource(MR.strings.om_down)
+@@ -171,57 +197,60 @@
+                     color = if (dragging) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                     shadowElevation = if (dragging) 6.dp else 0.dp,
+                 ) {
+-                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+-                        if (input.isBlank()) {
+-                            Icon(
+-                                Icons.Outlined.DragHandle,
+-                                stringResource(MR.strings.om_reorder) + " " + site.source.visualName,
+-                                Modifier.size(48.dp).longPressDraggableHandle().semantics {
+-                                    customActions = buildList {
+-                                        if (index > 0) add(CustomAccessibilityAction(up) {
+-                                            draft = moveSite(draft, site.id, rows[index - 1].id)
+-                                            true
+-                                        })
+-                                        if (index < rows.lastIndex) add(CustomAccessibilityAction(down) {
+-                                            draft = moveSite(draft, site.id, rows[index + 1].id)
+-                                            true
+-                                        })
+-                                    }
+-                                }.padding(12.dp),
++                    Column {
++                        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
++                            if (input.isBlank() && filter == 0) {
++                                Icon(
++                                    Icons.Outlined.DragHandle,
++                                    stringResource(MR.strings.om_reorder) + " " + site.source.visualName,
++                                    Modifier.size(48.dp).longPressDraggableHandle().semantics {
++                                        customActions = buildList {
++                                            if (index > 0) add(CustomAccessibilityAction(up) {
++                                                draft = moveSite(draft, site.id, rows[index - 1].id)
++                                                true
++                                            })
++                                            if (index < rows.lastIndex) add(CustomAccessibilityAction(down) {
++                                                draft = moveSite(draft, site.id, rows[index + 1].id)
++                                                true
++                                            })
++                                        }
++                                    }.padding(12.dp),
++                                )
++                            }
++                            Row(
++                                Modifier.weight(1f).clickable(enabled = site.enabled) {
++                                    nav.push(BrowseSourceScreen(site.id, Listing.Popular.query))
++                                }.padding(vertical = 8.dp),
++                                verticalAlignment = Alignment.CenterVertically,
++                                horizontalArrangement = Arrangement.spacedBy(8.dp),
++                            ) {
++                                SourceIcon(site.source)
++                                Column(Modifier.weight(1f)) {
++                                    Text(site.source.visualName, style = MaterialTheme.typography.titleSmall)
++                                    Text(
++                                        site.host ?: stringResource(MR.strings.om_no_host),
++                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
++                                        style = MaterialTheme.typography.bodySmall,
++                                    )
++                                }
++                            }
++                            IconButton(onClick = { directory.togglePin(site) }) {
++                                Icon(
++                                    if (site.pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
++                                    stringResource(if (site.pinned) MR.strings.action_unpin else MR.strings.action_pin) +
++                                        " " + site.source.visualName,
++                                    tint = if (site.pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
++                                )
++                            }
++                            Switch(
++                                checked = site.enabled,
++                                onCheckedChange = { enabled ->
++                                    if (enabled && site.languageOff) pendingId = site.id else directory.setEnabled(site, enabled)
++                                },
++                                modifier = Modifier.padding(end = 10.dp).semantics { contentDescription = site.source.visualName },
+                             )
+                         }
+-                        Row(
+-                            Modifier.weight(1f).clickable(enabled = site.enabled) {
+-                                nav.push(BrowseSourceScreen(site.id, Listing.Popular.query))
+-                            }.padding(vertical = 8.dp),
+-                            verticalAlignment = Alignment.CenterVertically,
+-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+-                        ) {
+-                            SourceIcon(site.source)
+-                            Column(Modifier.weight(1f)) {
+-                                Text(site.source.visualName, style = MaterialTheme.typography.titleSmall)
+-                                Text(
+-                                    site.host ?: stringResource(MR.strings.om_no_host),
+-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+-                                    style = MaterialTheme.typography.bodySmall,
+-                                )
+-                            }
+-                        }
+-                        IconButton(onClick = { directory.togglePin(site) }) {
+-                            Icon(
+-                                if (site.pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+-                                stringResource(if (site.pinned) MR.strings.action_unpin else MR.strings.action_pin) +
+-                                    " " + site.source.visualName,
+-                                tint = if (site.pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+-                            )
+-                        }
+-                        Switch(
+-                            checked = site.enabled,
+-                            onCheckedChange = { enabled ->
+-                                if (enabled && site.languageOff) pendingId = site.id else directory.setEnabled(site, enabled)
+-                            },
+-                            modifier = Modifier.padding(end = 10.dp).semantics { contentDescription = site.source.visualName },
+-                        )
++                        if (site.enabled) SiteCheck(site)
+                     }
+                 }
+             }
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/globalsearch/GlobalSearchScreen.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/globalsearch/GlobalSearchScreen.kt
+@@ -20,6 +20,7 @@
+ class GlobalSearchScreen(
+     val searchQuery: String = "",
+     private val extensionFilter: String? = null,
++    private val language: String? = null,
+ ) : Screen() {
+ 
+     @Composable
+@@ -35,6 +36,7 @@
+             GlobalSearchScreenModel(
+                 initialQuery = searchQuery,
+                 initialExtensionFilter = extensionFilter,
++                language = language,
+             )
+         }
+         val state by screenModel.state.collectAsState()
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/globalsearch/GlobalSearchScreenModel.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/globalsearch/GlobalSearchScreenModel.kt
+@@ -5,6 +5,7 @@
+ class GlobalSearchScreenModel(
+     initialQuery: String = "",
+     initialExtensionFilter: String? = null,
++    private val language: String? = null,
+ ) : SearchScreenModel(State(searchQuery = initialQuery)) {
+ 
+     init {
+@@ -20,6 +21,7 @@
+ 
+     override fun getEnabledSources(): List<CatalogueSource> {
+         return super.getEnabledSources()
++            .filter { language == null || it.lang == language }
+             .filter { state.value.sourceFilter != SourceFilter.PinnedOnly || "${it.id}" in pinnedSources }
+     }
+ }
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/download/DownloadHub.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/download/DownloadHub.kt
+@@ -133,6 +133,7 @@
+             LinearProgressIndicator(Modifier.fillMaxWidth())
+             return@Column
+         }
++        QueuePlanner(manager, snapshot.isNotEmpty())
+         val groups = remember(snapshot) {
+             QueueGroup.entries.associateWith { filter -> snapshot.filter { filter.includes(it.state) } }
+         }
+@@ -221,6 +222,7 @@
+                             stringResource(MR.strings.om_active) + " · " + percent.coerceIn(0, 100) + "%",
+                             style = MaterialTheme.typography.labelMedium,
+                         )
++                        RateLabel(item)
+                         LinearProgressIndicator(
+                             progress = { percent.coerceIn(0, 100) / 100f },
+                             modifier = Modifier.fillMaxWidth(),
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/home/OrpheusTab.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/home/OrpheusTab.kt
+@@ -161,6 +161,10 @@
+     val online = remember(sources) { sources.filterNot { it.isLocal() || it.isStub }.distinctBy { it.id } }
+     var picker by remember { mutableStateOf(false) }
+     if (picker) SitePicker { picker = false }
++    var customize by remember { mutableStateOf(false) }
++    val settings = remember { Injekt.get<eu.kanade.domain.ui.UiPreferences>().hiddenShelves }
++    val hidden by remember { settings.changes() }.collectAsState(settings.get())
++    if (customize) CustomizeHome(hidden, settings::set) { customize = false }
+     val drawer = rememberDrawerState(DrawerValue.Closed)
+     val scope = rememberCoroutineScope()
+     ModalNavigationDrawer(
+@@ -176,6 +180,14 @@
+                 } else {
+                     Spacer(Modifier.height(122.dp))
+                 }
++                NavigationDrawerItem(
++                    label = { Text(stringResource(MR.strings.o2_collections)) }, selected = false,
++                    onClick = { scope.launch { drawer.close(); nav.push(SmartShelves()) } },
++                )
++                NavigationDrawerItem(
++                    label = { Text(stringResource(MR.strings.o2_personal)) }, selected = false,
++                    onClick = { scope.launch { drawer.close(); customize = true } },
++                )
+                 val destinations = listOf(LibraryTab, BrowseTab, DownloadsTab, HistoryTab, UpdatesTab)
+                 destinations.forEach { tab ->
+                     NavigationDrawerItem(
+@@ -194,7 +206,7 @@
+             }
+         },
+     ) {
+-        HomeList(shelf, offline, masked, retry, nav, tabs, queue, online, { picker = true }) {
++        HomeList(shelf, offline, masked, retry, nav, tabs, queue, online, hidden, { picker = true }) {
+             scope.launch { drawer.open() }
+         }
+     }
+@@ -207,6 +219,7 @@
+     tabs: cafe.adriel.voyager.navigator.tab.TabNavigator,
+     queue: List<eu.kanade.tachiyomi.data.download.model.Download>,
+     online: List<tachiyomi.domain.source.model.Source>,
++    hidden: Set<String>,
+     find: () -> Unit,
+     openDrawer: () -> Unit,
+ ) {
+@@ -279,6 +292,15 @@
+                 }
+             }
+         }
++        if (!masked && shelf != null && shelf.added.isNotEmpty()) {
++            item("smart") {
++                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
++                    item { AssistChip(onClick = { nav.push(SmartShelves()) }, label = { Text(stringResource(MR.strings.o2_collections)) }) }
++                    item { AssistChip(onClick = { nav.push(SmartShelves(1)) }, label = { Text(stringResource(MR.strings.o2_reading)) }) }
++                    item { AssistChip(onClick = { nav.push(SmartShelves(5)) }, label = { Text(stringResource(MR.strings.o2_near)) }) }
++                }
++            }
++        }
+         if (!offline) {
+             item("sources") {
+                 LazyRow(
+@@ -325,10 +347,10 @@
+                 }
+             }
+         }
+-        if (shelf != null && shelf.updated.isNotEmpty() && !offline) {
++        if ("updated" !in hidden && shelf != null && shelf.updated.isNotEmpty() && !offline) {
+             item("updated") { CoverRow(stringResource(MR.strings.orpheus_updated), shelf.updated) }
+         }
+-        if (!masked && online.isNotEmpty() && !offline) {
++        if ("sites" !in hidden && !masked && online.isNotEmpty() && !offline) {
+             item("catalogues") {
+                 SectionTitle(stringResource(MR.strings.orpheus_popular))
+                 LazyRow(
+@@ -344,12 +366,12 @@
+                 }
+             }
+         }
+-        if (shelf != null && shelf.added.isNotEmpty()) {
++        if ("added" !in hidden && shelf != null && shelf.added.isNotEmpty()) {
+             item("added") {
+                 CoverRow(stringResource(if (offline) MR.strings.orpheus_offline else MR.strings.orpheus_added), shelf.added)
+             }
+         }
+-        if (shelf != null && shelf.suggestions.isNotEmpty()) {
++        if ("suggestions" !in hidden && shelf != null && shelf.suggestions.isNotEmpty()) {
+             item("related") { CoverRow(stringResource(MR.strings.orpheus_suggested), shelf.suggestions) }
+         }
+     }
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/home/ReadingShelf.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/home/ReadingShelf.kt
+@@ -41,20 +41,23 @@
+ ) {
+     fun observe(offline: Boolean): Flow<ReadingShelf> {
+         val recent = preferences.incognitoMode.changes().flatMapLatest { incognito ->
+-            if (incognito || offline) flowOf(null) else history.subscribe("").map { it.firstOrNull() }
++            if (incognito || offline) flowOf(emptyList()) else history.subscribe("").map { rows ->
++                rows.asSequence().filterNot { privacy.await(it.coverData.sourceId) }.distinctBy { it.mangaId }.take(5).toList()
++            }
+         }
+         return combine(
+             library.subscribe().onEmpty { error("Library unavailable") },
+             recent.distinctUntilChanged(),
+             downloads.queueState.map { it.size }.distinctUntilChanged(),
+         ) { entries, latest, _ ->
++            val permitted = mutableMapOf<Long, Boolean>()
+             val visible = entries.distinctBy { it.id }.filter {
+-                !offline || it.manga.isLocal() || downloads.getDownloadCount(it.manga) > 0
++                permitted.getOrPut(it.manga.source) { !privacy.await(it.manga.source) } &&
++                    (!offline || it.manga.isLocal() || downloads.getDownloadCount(it.manga) > 0)
+             }
+-            val lastTitle = visible.firstOrNull { it.id == latest?.mangaId }
+-            val last = latest?.takeUnless { privacy.await(lastTitle?.manga?.source) }
++            val last = latest.firstOrNull()
+             val resumeId = last?.let { next.await(it.mangaId, it.chapterId, onlyUnread = false).firstOrNull()?.id }
+-            buildShelf(visible, last, resumeId)
++            buildShelf(visible, last, resumeId, latest.map { it.mangaId })
+         }.flowOn(Dispatchers.IO).catch { emit(ReadingShelf(failed = true)) }
+     }
+ }
+@@ -63,21 +66,25 @@
+     entries: List<LibraryManga>,
+     last: HistoryWithRelations?,
+     resumeId: Long?,
++    recentlyRead: List<Long> = listOfNotNull(last?.mangaId),
+ ): ReadingShelf {
+-    val genres = last?.let { history -> entries.find { it.id == history.mangaId } }
+-        ?.manga?.genre.orEmpty().toSet()
+-    val suggestions = if (genres.isEmpty()) {
+-        emptyList()
+-    } else {
+-        entries.asSequence()
+-            .filter { it.id != last?.mangaId && it.lastRead == 0L && it.readCount == 0L && it.unreadCount > 0 }
+-            .map { entry -> entry to entry.manga.genre.orEmpty().count { it in genres } }
+-            .filter { it.second > 0 }
+-            .sortedByDescending { it.second }
+-            .take(10)
+-            .map { it.first }
+-            .toList()
++    val byId = entries.associateBy { it.id }
++    val recent = recentlyRead.distinct().take(5)
++    val weights = mutableMapOf<String, Int>()
++    recent.forEachIndexed { index, id ->
++        byId[id]?.manga?.genre.orEmpty().map(::titleKey).filter(String::isNotBlank).distinct().forEach { tag ->
++            weights[tag] = (weights[tag] ?: 0) + (5 - index)
++        }
+     }
++    val suggestions = if (weights.isEmpty()) emptyList() else entries.asSequence()
++        .filter { it.id !in recent && it.lastRead == 0L && it.readCount == 0L && it.unreadCount > 0 }
++        .map { entry -> entry to entry.manga.genre.orEmpty().map(::titleKey).distinct().sumOf { weights[it] ?: 0 } }
++        .filter { it.second > 0 }
++        .sortedByDescending { it.second }
++        .distinctBy { titleKey(it.first.manga.title).ifEmpty { "#${it.first.id}" } }
++        .take(10)
++        .map { it.first }
++        .toList()
+     return ReadingShelf(
+         last = last,
+         resumeId = resumeId,
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/reader/ReaderActivity.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/reader/ReaderActivity.kt
+@@ -130,6 +130,64 @@
+ 
+     val viewModel by viewModels<ReaderViewModel>()
+     private var sessionTicker: Job? = null
++    private var autoReading: Job? = null
++
++    private fun startAutoReading(seconds: Int) {
++        autoReading?.cancel()
++        val initial = viewModel.state.value
++        val viewer = initial.viewer ?: return
++        val chapter = initial.currentChapter ?: return
++        viewModel.closeDialog()
++        setMenuVisibility(false)
++        autoReading = lifecycleScope.launch {
++            // Allow the dialog window to detach before checking focus.
++            delay(350)
++            val pace = ReadingPace(seconds)
++            var previous = 0L
++            var elapsed = 0L
++            var index = -1
++            while (isActive && hasWindowFocus()) {
++                val now = android.os.SystemClock.elapsedRealtimeNanos()
++                val data = viewModel.state.value
++                if (data.currentChapter !== chapter || data.viewer !== viewer || data.isLoadingAdjacentChapter ||
++                    data.menuVisible || data.dialog != null || viewModel.session.due.value
++                ) break
++                val page = chapter.pages?.getOrNull(data.currentPage - 1) ?: break
++                if (page.status is eu.kanade.tachiyomi.source.model.Page.State.Error) break
++                if (page.status != eu.kanade.tachiyomi.source.model.Page.State.Ready) {
++                    previous = 0L
++                    delay(150)
++                    continue
++                }
++                viewModel.session.interact()
++                if (viewer is eu.kanade.tachiyomi.ui.reader.viewer.webtoon.WebtoonViewer) {
++                    val list = viewer.recycler
++                    if (!list.canScrollVertically(1)) break
++                    if (previous != 0L) {
++                        val dy = pace.pixels(list.height, now - previous)
++                        if (dy > 0 && !viewer.advanceWithinChapter(dy)) break
++                    }
++                    previous = now
++                    kotlinx.coroutines.android.awaitFrame()
++                } else {
++                    if (data.currentPage == data.totalPages) break
++                    if (index != data.currentPage) {
++                        elapsed = 0L
++                        previous = now
++                        index = data.currentPage
++                    }
++                    if (previous != 0L) elapsed += (now - previous).coerceAtMost(500_000_000L)
++                    previous = now
++                    if (elapsed >= seconds * 1_000_000_000L) {
++                        moveToPageIndex(index)
++                        elapsed = 0L
++                        previous = 0L
++                    }
++                    delay(120)
++                }
++            }
++        }
++    }
+     private var assistUrl: String? = null
+ 
+     /**
+@@ -303,6 +361,13 @@
+             ReaderViewModel.Dialog.ReaderTools -> ReaderToolsDialog(
+                 state = state,
+                 session = viewModel.session,
++                preferences = readerPreferences,
++                mode = ReadingMode.fromPreference(viewModel.getMangaReadingMode()),
++                onMode = {
++                    viewModel.closeDialog()
++                    viewModel.setMangaReadingMode(it)
++                },
++                start = ::startAutoReading,
+                 privateReading = viewModel.privateReading,
+                 dismiss = onDismissRequest,
+                 jump = { index ->
+@@ -365,11 +430,13 @@
+     }
+ 
+     override fun onUserInteraction() {
++        autoReading?.cancel()
+         super.onUserInteraction()
+         viewModel.session.interact()
+     }
+ 
+     override fun onPause() {
++        autoReading?.cancel()
+         sessionTicker?.cancel()
+         viewModel.session.pause(this)
+         lifecycleScope.launchNonCancellable {
+@@ -401,6 +468,7 @@
+      */
+     override fun onWindowFocusChanged(hasFocus: Boolean) {
+         super.onWindowFocusChanged(hasFocus)
++        if (!hasFocus) autoReading?.cancel()
+         if (hasFocus) {
+             setMenuVisibility(viewModel.state.value.menuVisible)
+         }
+@@ -907,6 +975,11 @@
+                 }
+                 .launchIn(lifecycleScope)
+ 
++            if (android.os.Build.VERSION.SDK_INT >= 33) {
++                readerPreferences.sharpen.changes()
++                    .onEach { PageDetail.apply(binding.viewerContainer, it) }
++                    .launchIn(lifecycleScope)
++            }
+             preferences.displayProfile.changes()
+                 .onEach { setDisplayProfile(it) }
+                 .launchIn(lifecycleScope)
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/reader/ReaderToolsDialog.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/reader/ReaderToolsDialog.kt
+@@ -28,6 +28,11 @@
+ import androidx.compose.ui.text.input.ImeAction
+ import androidx.compose.ui.text.input.KeyboardType
+ import androidx.compose.ui.unit.dp
++import androidx.compose.material3.FilterChip
++import androidx.compose.runtime.mutableIntStateOf
++import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
++import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
++import tachiyomi.presentation.core.util.collectAsState
+ import tachiyomi.i18n.MR
+ import tachiyomi.presentation.core.i18n.stringResource
+ 
+@@ -35,6 +40,10 @@
+ internal fun ReaderToolsDialog(
+     state: ReaderViewModel.State,
+     session: ReaderSession,
++    preferences: ReaderPreferences,
++    mode: ReadingMode,
++    onMode: (ReadingMode) -> Unit,
++    start: (Int) -> Unit,
+     privateReading: Boolean,
+     dismiss: () -> Unit,
+     jump: (Int) -> Unit,
+@@ -82,6 +91,45 @@
+                         onClick = { index?.let(jump) },
+                         modifier = Modifier.fillMaxWidth(),
+                     ) { Text(stringResource(MR.strings.omr_jump)) }
++                    val paceStore = remember { context.getSharedPreferences("orpheus_pace", 0) }
++                    val key = "pace-${manga.id}"
++                    var seconds by remember(key, privateReading) {
++                        mutableIntStateOf(if (privateReading) 15 else paceStore.getInt(key, 15)
++                            .takeIf { it in ReadingPace.choices } ?: 15)
++                    }
++                    val scrolling = state.viewer is eu.kanade.tachiyomi.ui.reader.viewer.webtoon.WebtoonViewer
++                    Text(stringResource(MR.strings.o2_pace), style = MaterialTheme.typography.titleMedium)
++                    Text(stringResource(if (scrolling) MR.strings.o2_hint_scroll else MR.strings.o2_hint_page))
++                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
++                        ReadingPace.choices.forEach { value ->
++                            FilterChip(value == seconds, { seconds = value },
++                                { Text(stringResource(MR.strings.o2_seconds, value)) })
++                        }
++                    }
++                    if (!scrolling) {
++                        Text(stringResource(MR.strings.o2_estimate, ReadingPace(seconds).minutes(current, total)))
++                    }
++                    Text(stringResource(MR.strings.o2_end), style = MaterialTheme.typography.bodySmall)
++                    Button(onClick = {
++                        if (!privateReading) paceStore.edit().putInt(key, seconds).apply()
++                        start(seconds)
++                    }, enabled = scrolling || current < total) { Text(stringResource(MR.strings.o2_start)) }
++                    Text(stringResource(MR.strings.o2_profile), style = MaterialTheme.typography.titleSmall)
++                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
++                        ReadingMode.entries.filterNot { it == ReadingMode.DEFAULT }.forEach { choice ->
++                            FilterChip(mode == choice, { onMode(choice) }, { Text(stringResource(choice.stringRes)) })
++                        }
++                    }
++                    val full by preferences.fullscreen.collectAsState()
++                    val volume by preferences.readWithVolumeKeys.collectAsState()
++                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
++                        FilterChip(full, { preferences.fullscreen.set(!full) }, { Text(stringResource(MR.strings.o2_immersive)) })
++                        FilterChip(volume, { preferences.readWithVolumeKeys.set(!volume) }, { Text(stringResource(MR.strings.o2_volume)) })
++                        if (android.os.Build.VERSION.SDK_INT >= 33) {
++                            val sharp by preferences.sharpen.collectAsState()
++                            FilterChip(sharp, { preferences.sharpen.set(!sharp) }, { Text(stringResource(MR.strings.o2_sharp)) })
++                        }
++                    }
+                     if (privateReading) {
+                         Text(stringResource(MR.strings.omr_private), style = MaterialTheme.typography.bodySmall)
+                     } else {
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/reader/ReadingJournal.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/reader/ReadingJournal.kt
+@@ -44,13 +44,18 @@
+         }
+     }
+ 
+-    fun week(context: Context): ReadingWeek {
++    fun week(context: Context): ReadingWeek = readingWeek(LocalDate.now(), totals(context))
++
++    @Synchronized
++    fun month(context: Context, goal: Int): MonthlyReport = monthlyReport(LocalDate.now(), totals(context), goal)
++
++    private fun totals(context: Context): Map<LocalDate, Long> {
+         val totals = journal(context).all.mapNotNull { (key, value) ->
+             if (!key.startsWith("date:") || value !is Long) return@mapNotNull null
+             val date = runCatching { LocalDate.parse(key.removePrefix("date:")) }.getOrNull() ?: return@mapNotNull null
+             date to value
+         }.toMap()
+-        return readingWeek(LocalDate.now(), totals)
++        return totals
+     }
+ 
+     @Synchronized
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/reader/setting/ReaderPreferences.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/reader/setting/ReaderPreferences.kt
+@@ -57,6 +57,7 @@
+ 
+     val readerTheme: Preference<Int> = preferenceStore.getInt("pref_reader_theme_key", 4)
+ 
++    val sharpen = preferenceStore.getBoolean("orpheus_sharpen", false)
+     val sepia = preferenceStore.getBoolean("orpheus_reader_sepia", false)
+     val nightDim = preferenceStore.getInt("orpheus_reader_dim", 0)
+ 
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/reader/viewer/webtoon/WebtoonViewer.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/reader/viewer/webtoon/WebtoonViewer.kt
+@@ -279,9 +279,22 @@
+         }
+     }
+ 
+-    /**
+-     * Scrolls up by [scrollDistance].
+-     */
++    /** Keep automatic scrolling within the active chapter even with seamless preloading. */
++    internal fun advanceWithinChapter(dy: Int): Boolean {
++        val chapter = adapter.currentChapter ?: return false
++        if (!recycler.canScrollVertically(1)) return false
++        val last = layoutManager.findLastVisibleItemPosition()
++        val page = adapter.items.getOrNull(last) as? ReaderPage ?: return false
++        if (page.chapter !== chapter) return false
++        val distance = if (page === chapter.pages?.lastOrNull()) {
++            val end = layoutManager.findViewByPosition(last)?.bottom ?: return false
++            min(dy, end - recycler.height + recycler.paddingBottom)
++        } else dy
++        if (distance <= 0) return false
++        recycler.scrollBy(0, distance)
++        return true
++    }
++
+     private fun scrollUp() {
+         if (config.usePageTransitions) {
+             recycler.smoothScrollBy(0, -scrollDistance)
+--- a/Orpheus/app/src/main/res/xml/network_security_config.xml
++++ b/Orpheus/app/src/main/res/xml/network_security_config.xml
+@@ -1,17 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<network-security-config xmlns:tools="http://schemas.android.com/tools">
+-    <!-- Need to allow cleartext traffic for some sources -->
+-    <base-config
+-        cleartextTrafficPermitted="true"
+-        tools:ignore="InsecureBaseConfiguration">
++<network-security-config>
++    <base-config cleartextTrafficPermitted="false">
+         <trust-anchors>
+-            <!-- Trust preinstalled CAs -->
+             <certificates src="system" />
+-
+-            <!-- Additionally trust user added CAs -->
+-            <certificates
+-                src="user"
+-                tools:ignore="AcceptsUserCertificates" />
+         </trust-anchors>
+     </base-config>
+ </network-security-config>
+--- a/Orpheus/gradle/libs.versions.toml
++++ b/Orpheus/gradle/libs.versions.toml
+@@ -36,7 +36,7 @@
+ firebase-bom = "34.12.0"
+ firebase-crashlytics = "3.0.7"
+ google-services = "4.4.4"
+-image-decoder = "41c059e540"
++image-decoder = "e03b81e18a"
+ injekt = "91edab2317"
+ jsoup = "1.22.1"
+ junit = "6.0.3"
+@@ -125,7 +125,7 @@
+ firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+ firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
+ firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
+-image-decoder = { module = "com.github.tachiyomiorg:image-decoder", version.ref = "image-decoder" }
++image-decoder = { module = "com.github.mihonapp:image-decoder", version.ref = "image-decoder" }
+ injekt = { module = "com.github.mihonapp:injekt", version.ref = "injekt" }
+ jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+ junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
+--- a/Orpheus/gradle/mihon.versions.toml
++++ b/Orpheus/gradle/mihon.versions.toml
+@@ -1,8 +1,8 @@
+ [versions]
+ # Used in [/gradle/build-config/src/main/kotlin/PluginKotlinMultiplatform.kt]
+ android-sdk-min = "26"
+-android-sdk-compile = "36"
+-android-sdk-target = "36"
++android-sdk-compile = "37"
++android-sdk-target = "37"
+ android-ndk = "29.0.14206865"
+ java = "17"
+ 
+--- a/Orpheus/i18n/src/commonMain/moko-resources/ar/strings.xml
++++ b/Orpheus/i18n/src/commonMain/moko-resources/ar/strings.xml
+@@ -1166,4 +1166,60 @@
+     <string name="omf_pal_majorelle_blue">أزرق ماجوريل</string>
+     <string name="omf_pal_reading_sepia">ورق عتيق</string>
+     <string name="omf_pal_high_contrast">تباين فائق</string>
++    <string name="o2_pace">القراءة التلقائية</string>
++    <string name="o2_seconds">%1$d ث</string>
++    <string name="o2_start">بدء القراءة التلقائية</string>
++    <string name="o2_hint_scroll">عدد الثواني لكل شاشة. المس الصفحة للإيقاف.</string>
++    <string name="o2_hint_page">عدد الثواني لكل صفحة. المس الصفحة للإيقاف.</string>
++    <string name="o2_end">تتوقف القراءة التلقائية عند نهاية الفصل.</string>
++    <string name="o2_estimate">تبقّى نحو %1$d دقيقة بهذه الوتيرة</string>
++    <string name="o2_profile">وضع القراءة لهذا العمل</string>
++    <string name="o2_sharp">زيادة حدّة تفاصيل الصفحة</string>
++    <string name="o2_immersive">ملء الشاشة</string>
++    <string name="o2_volume">تقليب الصفحات بأزرار الصوت</string>
++    <string name="o2_ar">العربية</string>
++    <string name="o2_arsearch">البحث في المواقع العربية</string>
++    <string name="o2_enabled">مفعّلة</string>
++    <string name="o2_disabled">معطّلة</string>
++    <string name="o2_overlap">نطاق مكرّر</string>
++    <string name="o2_check">اختبار الفهرس</string>
++    <string name="o2_checkhint">يطلب الصفحة الأولى للأعمال الشائعة عبر هذه الإضافة.</string>
++    <string name="o2_checkok">استجاب الفهرس وأعاد %1$d عملاً خلال %2$d مللي ثانية.</string>
++    <string name="o2_checkempty">تم الاتصال لكن الفهرس لم يُرجع أي أعمال.</string>
++    <string name="o2_checkfail">تعذّر تحميل الفهرس. تحقّق من الاتصال وتحديثات الإضافة.</string>
++    <string name="o2_checktimeout">لم يستجب الفهرس خلال 15 ثانية.</string>
++    <string name="o2_noar">فعّل موقعًا عربيًا للبحث في فهرسه.</string>
++    <string name="o2_later">جدولة التنزيلات</string>
++    <string name="o2_laterhint">أوقف قائمة التنزيل مؤقتًا واستأنفها مرة واحدة في الوقت المحلي المحدّد. قد يؤجّل أندرويد التنفيذ إلى حين توفّر الشبكة.</string>
++    <string name="o2_wifi">عبر الواي فاي فقط</string>
++    <string name="o2_planned">موعد التنزيل %1$s</string>
++    <string name="o2_cancelplan">إلغاء الجدولة</string>
++    <string name="o2_disk">التخزين والتنظيف</string>
++    <string name="o2_rate">%1$s/ث</string>
++    <string name="o2_eta">نحو %1$d ث متبقية</string>
++    <string name="o2_schedule_error">تعذّرت جدولة التنزيلات. أعد المحاولة.</string>
++    <string name="o2_collections">رفوف ذكية</string>
++    <string name="o2_reading">قيد القراءة</string>
++    <string name="o2_unopened">لم تبدأ بعد</string>
++    <string name="o2_caught">مكتملة القراءة</string>
++    <string name="o2_saved">فصول محفوظة</string>
++    <string name="o2_duplicates">أعمال قد تكون مكرّرة</string>
++    <string name="o2_duplicate_hint">قد تكون العناوين المتشابهة إصدارات مختلفة. راجع كل عمل قبل نقله.</string>
++    <string name="o2_migrate">نقل</string>
++    <string name="o2_library_filter">العنوان أو المؤلف أو التصنيف</string>
++    <string name="o2_unread">%1$d غير مقروء</string>
++    <string name="o2_empty">لا توجد أعمال مطابقة في هذا الرف.</string>
++    <string name="o2_personal">تخصيص الرئيسية</string>
++    <string name="o2_monthly">آخر 30 يومًا</string>
++    <string name="o2_activity">%1$d أيام نشطة · %2$d دقيقة إجمالًا</string>
++    <string name="o2_habit">%1$d دقيقة لكل يوم نشط · حقّقت هدفك في %2$d أيام</string>
++    <string name="o2_best">أطول سلسلة · %1$d أيام</string>
++    <string name="o2_badge_week">سبعة أيام متتالية</string>
++    <string name="o2_badge_hours">عشر ساعات من القراءة</string>
++    <string name="o2_badge_goal">عشرة أهداف محقّقة</string>
++    <string name="o2_delta">هذا الأسبوع مقارنة بالأيام السبعة السابقة · %1$s دقيقة</string>
++    <string name="o2_near">خمسة فصول أو أقل متبقية</string>
++    <string name="o2_report">تصدير ملخّص القراءة</string>
++    <string name="o2_report_ok">تم حفظ الملخّص</string>
++    <string name="o2_report_failed">تعذّر حفظ الملخّص</string>
+ </resources>
+--- a/Orpheus/i18n/src/commonMain/moko-resources/base/strings.xml
++++ b/Orpheus/i18n/src/commonMain/moko-resources/base/strings.xml
+@@ -1320,4 +1320,60 @@
+     <string name="omf_pal_majorelle_blue">Majorelle Blue</string>
+     <string name="omf_pal_reading_sepia">Reading Sepia</string>
+     <string name="omf_pal_high_contrast">High Contrast</string>
++    <string name="o2_pace">Hands-free reading</string>
++    <string name="o2_seconds">%1$d s</string>
++    <string name="o2_start">Start reading automatically</string>
++    <string name="o2_hint_scroll">Seconds per screen. Touch the page to stop.</string>
++    <string name="o2_hint_page">Seconds per page. Touch the page to stop.</string>
++    <string name="o2_end">Automatic reading stops at the end of this chapter.</string>
++    <string name="o2_estimate">About %1$d min left at this pace</string>
++    <string name="o2_profile">Reading mode for this title</string>
++    <string name="o2_sharp">Sharpen page edges</string>
++    <string name="o2_immersive">Full screen</string>
++    <string name="o2_volume">Turn pages with volume keys</string>
++    <string name="o2_ar">Arabic</string>
++    <string name="o2_arsearch">Search Arabic sites</string>
++    <string name="o2_enabled">Enabled</string>
++    <string name="o2_disabled">Disabled</string>
++    <string name="o2_overlap">Repeated domain</string>
++    <string name="o2_check">Test catalogue</string>
++    <string name="o2_checkhint">Requests the first popular page through this extension.</string>
++    <string name="o2_checkok">Catalogue responded with %1$d titles in %2$d ms.</string>
++    <string name="o2_checkempty">Connected, but the catalogue returned no titles.</string>
++    <string name="o2_checkfail">Could not load the catalogue. Check the connection and extension updates.</string>
++    <string name="o2_checktimeout">The catalogue did not respond within 15 seconds.</string>
++    <string name="o2_noar">Enable an Arabic site to search its catalogue.</string>
++    <string name="o2_later">Schedule downloads</string>
++    <string name="o2_laterhint">Pause this queue and resume it once at the chosen local time. Android may delay it until the network is available.</string>
++    <string name="o2_wifi">Wi-Fi only</string>
++    <string name="o2_planned">Scheduled for %1$s</string>
++    <string name="o2_cancelplan">Cancel schedule</string>
++    <string name="o2_disk">Storage and cleanup</string>
++    <string name="o2_rate">%1$s/s</string>
++    <string name="o2_eta">About %1$d s left</string>
++    <string name="o2_schedule_error">Could not schedule the queue. Try again.</string>
++    <string name="o2_collections">Smart shelves</string>
++    <string name="o2_reading">In progress</string>
++    <string name="o2_unopened">Not started</string>
++    <string name="o2_caught">Caught up</string>
++    <string name="o2_saved">Bookmarked</string>
++    <string name="o2_duplicates">Possible duplicates</string>
++    <string name="o2_duplicate_hint">Similar titles can be different editions. Review each before migrating.</string>
++    <string name="o2_migrate">Migrate</string>
++    <string name="o2_library_filter">Title, author or genre</string>
++    <string name="o2_unread">%1$d unread</string>
++    <string name="o2_empty">No matching titles on this shelf.</string>
++    <string name="o2_personal">Customize Home</string>
++    <string name="o2_monthly">Last 30 days</string>
++    <string name="o2_activity">%1$d active days · %2$d min total</string>
++    <string name="o2_habit">%1$d min per active day · %2$d days at your goal</string>
++    <string name="o2_best">Longest streak · %1$d days</string>
++    <string name="o2_badge_week">Seven days in a row</string>
++    <string name="o2_badge_hours">Ten hours of reading</string>
++    <string name="o2_badge_goal">Ten goals reached</string>
++    <string name="o2_delta">This week vs. the previous seven days · %1$s min</string>
++    <string name="o2_near">Five chapters or fewer left</string>
++    <string name="o2_report">Export reading summary</string>
++    <string name="o2_report_ok">Summary saved</string>
++    <string name="o2_report_failed">Could not save the summary</string>
+ </resources>

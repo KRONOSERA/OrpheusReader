@@ -1,0 +1,631 @@
+--- a/Orpheus/core/common/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/IgnoreGzipInterceptor.kt
++++ /dev/null
+@@ -1,21 +0,0 @@
+-package eu.kanade.tachiyomi.network.interceptor
+-
+-import okhttp3.Interceptor
+-import okhttp3.Response
+-
+-/**
+- * To use [okhttp3.brotli.BrotliInterceptor] as a network interceptor,
+- * add [IgnoreGzipInterceptor] right before it.
+- *
+- * This nullifies the transparent gzip of [okhttp3.internal.http.BridgeInterceptor]
+- * so gzip and Brotli are explicitly handled by the [okhttp3.brotli.BrotliInterceptor].
+- */
+-class IgnoreGzipInterceptor : Interceptor {
+-    override fun intercept(chain: Interceptor.Chain): Response {
+-        var request = chain.request()
+-        if (request.header("Accept-Encoding") == "gzip") {
+-            request = request.newBuilder().removeHeader("Accept-Encoding").build()
+-        }
+-        return chain.proceed(request)
+-    }
+-}
+--- a/Orpheus/README.md
++++ b/Orpheus/README.md
+@@ -1,10 +1,14 @@
+-# Orpheus Manga 2.0.1
++# Orpheus Manga 2.0.2
+ 
+ **13 December 2026 · ARM64 · Android 8.0 or newer**
+ 
+-Package `com.kronosera.orpheusmanga`, version code `20001`. This release targets Android 17 (API 37) and uses the same signing certificate as 2.0.0. Orpheus Manga is an independent fork of Mihon 0.19.9. The upstream updater and automatic publishing workflows remain disabled.
+-
+-[Release notes, installation and upgrade advice](RELEASE-2.0.1.md) · [License](LICENSE) · [Mihon credits](MIHON-README.md)
++Package `com.kronosera.orpheusmanga`, version code `20002`. This release targets Android 17 (API 37) and uses the same signing certificate as 2.0.0. Orpheus Manga is an independent fork of Mihon 0.19.9. The upstream updater and automatic publishing workflows remain disabled.
++
++[Release notes, installation and upgrade advice](RELEASE-2.0.2.md) · [License](LICENSE) · [Mihon credits](MIHON-README.md)
++
++## Source compatibility in 2.0.2
++
++Install directly over 2.0.1 and reopen an installed source. The shared network client now lets extensions configure their own compression. API 1.6 sources can load a title and its chapters together. No repository changes are required. See [the source compatibility notes](RELEASE-2.0.2.md).
+ 
+ ## Extension repos in 2.0.1
+ 
+@@ -177,15 +181,15 @@
+ ```sh
+ ./gradlew :app:testReleaseUnitTest :data:verifySqlDelightMigration
+ ./gradlew --max-workers=2 --no-parallel --no-daemon :app:assembleRelease
+-"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ORPHEUS_KEYSTORE" --ks-key-alias orpheus --out OrpheusManga-2.0.1-arm64-v8a.apk app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
+-python3 tools/verify_release.py OrpheusManga-2.0.1-arm64-v8a.apk
++"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ORPHEUS_KEYSTORE" --ks-key-alias orpheus --out OrpheusManga-2.0.2-arm64-v8a.apk app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
++python3 tools/verify_release.py OrpheusManga-2.0.2-arm64-v8a.apk
+ ```
+ 
+ The verification script expects the public 2.0.0 certificate. For an independently signed fork use its own certificate fingerprint with `--certificate`. The script reads the packaged manifest and network config, checks the signed artifact, and verifies the alignment of every native ARM64 library. It needs Python 3 and Android build tools 36.0.0.
+ 
+ ## Verification and limits
+ 
+-The host ran 118 release unit tests with zero failures or skips and verified SQLDelight debug and release migrations. Tests cover reader timing, source matching, Arabic normalization, scheduling, transfer estimates, smart shelves, reports, reading backup compatibility, repeat restoration and existing theme behavior. Release checks cover APK signature, identity, ABI, native segment alignment, packaged network policy and archive integrity.
++The host ran 121 release unit tests with zero failures or skips and verified SQLDelight debug and release migrations. Tests cover reader timing, source matching, Arabic normalization, scheduling, transfer estimates, smart shelves, reports, reading backup compatibility, repeat restoration and existing theme behavior. Release checks cover APK signature, identity, ABI, native segment alignment, packaged network policy and archive integrity.
+ 
+ No phone or Android emulator was attached. Full installation, upgrade, notification behavior, runtime shader performance, live extensions, device backup and restore, TalkBack, and on-device frame times remain unverified. The build uses Android Gradle Plugin 8.13.2 with compile SDK 37, beyond its recommended API 36. The compiler reported optional AndroidX Window extension classes and a Glance widget stack-trace mapping warning. Verify widgets and device-specific window behavior before distributing publicly.
+ 
+--- /dev/null
++++ b/Orpheus/RELEASE-2.0.2.md
+@@ -0,0 +1,28 @@
++# Orpheus Manga 2.0.2
++
++ARM64 · Android 8.0 or later · version code 20002
++
++## Install and check
++
++Install the signed update directly over Orpheus Manga 2.0.1. Keep the app installed and retain its data. If Android reports a signature conflict, stop and check the installed build before taking any action that could delete your library.
++
++1. Reopen **Explore → Sources** and select an existing source. Verify that the Popular screen opens without the IgnoreGzipInterceptor message.
++2. Check Latest and Search. Open a title, wait for the chapters and refresh once.
++3. Open a chapter you have permission to read. Verify the pages load, then try a download and an offline reopen.
++4. If a different error appears, capture its exact text and source name. Changes to a site's availability or an extension's parser can cause other failures.
++
++## Changes
++
++The 2.0.1 network client added two compression handlers rejected by API 1.6 extensions. This version removes them from the shared builder. OkHttp handles ordinary gzip requests and extensions can now configure compression on their own clients. The app ships OkHttp 5.4.0 and its Brotli and Zstandard libraries. The Android cleartext policy, user agent, cookie handling, repo trust settings and signature checks remain in place.
++
++Opening or refreshing a manga through a 1.6 extension now requests details and chapters in a single call when both are needed. The app passes existing chapters to that call. Background work and screen requests for the same title are serialized. The lock is released after completion, failure or cancellation. Other titles can load independently. Legacy sources and local files retain their separate APIs.
++
++## Release checks
++
++All 121 release unit tests passed with zero failures or skips. Both SQLDelight migration checks passed. The saved extension catalog still produced 1,732 packages in the regression test.
++
++The new tests construct the app's network helper with Android services mocked, exercise gzip and Brotli on a loopback server, and check that extensions can select Zstandard. They also exercise requests for the same manga and different manga, including cancellation. The APK verification script checks the network classes in the compiled DEX files, the native Zstandard library, the signing certificate and the 16 KiB alignment of the ARM64 libraries. The previous APK fails the new network check on its old gzip handler.
++
++The build and offline tests do not establish that every remote site works. Live MangaSwat browsing, the Android update prompt, reading and downloads still require device testing.
++
++The project includes installation and verification commands in README.md. Review the changes from 2.0.1 in docs/changes-2.0.2.diff. No signing secrets or third-party extension packages are included.
+--- a/Orpheus/app/build.gradle.kts
++++ b/Orpheus/app/build.gradle.kts
+@@ -26,8 +26,8 @@
+     defaultConfig {
+         applicationId = "com.kronosera.orpheusmanga"
+ 
+-        versionCode = 20001
+-        versionName = "2.0.1"
++        versionCode = 20002
++        versionName = "2.0.2"
+ 
+         buildConfigField("String", "COMMIT_COUNT", "\"${getLatestCommitCount()}\"")
+         buildConfigField("String", "COMMIT_SHA", "\"${getLatestCommitSha()}\"")
+--- a/Orpheus/app/proguard-rules.pro
++++ b/Orpheus/app/proguard-rules.pro
+@@ -11,6 +11,7 @@
+ -keep,allowoptimization class kotlinx.serialization.** { public protected *; }
+ -keep,allowoptimization class kotlin.time.** { public protected *; }
+ -keep,allowoptimization class okhttp3.** { public protected *; }
++-keep,allowoptimization class com.squareup.zstd.** { public protected *; }
+ -keep,allowoptimization class okio.** { public protected *; }
+ -keep,allowoptimization class org.jsoup.** { public protected *; }
+ -keep,allowoptimization class rx.** { public protected *; }
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/manga/MangaScreenModel.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/manga/MangaScreenModel.kt
+@@ -37,7 +37,13 @@
+ import eu.kanade.tachiyomi.data.track.EnhancedTracker
+ import eu.kanade.tachiyomi.data.track.TrackerManager
+ import eu.kanade.tachiyomi.network.HttpException
++import eu.kanade.tachiyomi.extension.ExtensionManager
+ import eu.kanade.tachiyomi.source.Source
++import eu.kanade.tachiyomi.source.model.SChapter
++import eu.kanade.tachiyomi.source.model.SManga
++import eu.kanade.tachiyomi.source.requestMangaUpdate
++import eu.kanade.domain.chapter.model.toSChapter
++import kotlinx.coroutines.CancellationException
+ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
+ import eu.kanade.tachiyomi.util.chapter.getNextUnread
+ import eu.kanade.tachiyomi.util.removeCovers
+@@ -119,6 +125,7 @@
+     private val addTracks: AddTracks = Injekt.get(),
+     private val setMangaCategories: SetMangaCategories = Injekt.get(),
+     private val mangaRepository: MangaRepository = Injekt.get(),
++    private val extensionManager: ExtensionManager = Injekt.get(),
+     private val filterChaptersForDownload: FilterChaptersForDownload = Injekt.get(),
+     val snackbarHostState: SnackbarHostState = SnackbarHostState(),
+ ) : StateScreenModel<MangaScreenModel.State>(State.Loading) {
+@@ -239,11 +246,7 @@
+ 
+             // Fetch info-chapters when needed
+             if (screenModelScope.isActive) {
+-                val fetchFromSourceTasks = listOf(
+-                    async { if (needRefreshInfo) fetchMangaFromSource() },
+-                    async { if (needRefreshChapter) fetchChaptersFromSource() },
+-                )
+-                fetchFromSourceTasks.awaitAll()
++                refreshSource(needRefreshInfo, needRefreshChapter, manual = false)
+             }
+ 
+             // Initial loading finished
+@@ -254,25 +257,60 @@
+     fun fetchAllFromSource(manualFetch: Boolean = true) {
+         screenModelScope.launch {
+             updateSuccessState { it.copy(isRefreshingData = true) }
+-            val fetchFromSourceTasks = listOf(
+-                async { fetchMangaFromSource(manualFetch) },
+-                async { fetchChaptersFromSource(manualFetch) },
+-            )
+-            fetchFromSourceTasks.awaitAll()
++            refreshSource(details = true, chapters = true, manual = manualFetch)
+             updateSuccessState { it.copy(isRefreshingData = false) }
+         }
+     }
+ 
++    private suspend fun refreshSource(details: Boolean, chapters: Boolean, manual: Boolean) {
++        if (!details && !chapters) return
++        val current = successState ?: return
++        val combined = extensionManager.installedExtensionsFlow.value.any { extension ->
++            extension.libVersion == 1.6 && extension.sources.any { it === current.source }
++        }
++        if (!combined) {
++            // Local files and legacy sources implement the separate APIs.
++            kotlinx.coroutines.coroutineScope {
++                listOf(
++                    async { if (details) fetchMangaFromSource(manual) },
++                    async { if (chapters) fetchChaptersFromSource(manual) },
++                ).awaitAll()
++            }
++            return
++        }
++        val result = try {
++            withIOContext {
++                val existing = getMangaAndChapters.awaitChapters(mangaId, applyScanlatorFilter = false)
++                current.source.requestMangaUpdate(
++                    current.manga.toSManga(),
++                    existing.map { it.toSChapter() },
++                    details,
++                    chapters,
++                )
++            }
++        } catch (e: CancellationException) {
++            throw e
++        } catch (e: Exception) {
++            logcat(LogPriority.ERROR, e)
++            screenModelScope.launch {
++                snackbarHostState.showSnackbar(message = with(context) { e.formattedMessage })
++            }
++            return
++        }
++        if (details) fetchMangaFromSource(manual, result.manga)
++        if (chapters) fetchChaptersFromSource(manual, result.chapters)
++    }
++
+     // Manga info - start
+ 
+     /**
+      * Fetch manga information from source.
+      */
+-    private suspend fun fetchMangaFromSource(manualFetch: Boolean = false) {
++    private suspend fun fetchMangaFromSource(manualFetch: Boolean, received: SManga? = null) {
+         val state = successState ?: return
+         try {
+             withIOContext {
+-                val networkManga = state.source.getMangaDetails(state.manga.toSManga())
++                val networkManga = received ?: state.source.getMangaDetails(state.manga.toSManga())
+                 updateManga.awaitUpdateFromSource(state.manga, networkManga, manualFetch)
+             }
+         } catch (e: Throwable) {
+@@ -553,11 +591,11 @@
+     /**
+      * Requests an updated list of chapters from the source.
+      */
+-    private suspend fun fetchChaptersFromSource(manualFetch: Boolean = false) {
++    private suspend fun fetchChaptersFromSource(manualFetch: Boolean, received: List<SChapter>? = null) {
+         val state = successState ?: return
+         try {
+             withIOContext {
+-                val chapters = state.source.getChapterList(state.manga.toSManga())
++                val chapters = received ?: state.source.getChapterList(state.manga.toSManga())
+ 
+                 val newChapters = syncChaptersWithSource.await(
+                     chapters,
+--- /dev/null
++++ b/Orpheus/app/src/test/java/eu/kanade/tachiyomi/extension/SourceNetworkTest.kt
+@@ -0,0 +1,166 @@
++package eu.kanade.tachiyomi.extension
++
++import android.content.Context
++import android.webkit.CookieManager
++import androidx.core.content.ContextCompat
++import eu.kanade.tachiyomi.network.GET
++import eu.kanade.tachiyomi.network.NetworkHelper
++import eu.kanade.tachiyomi.network.NetworkPreferences
++import eu.kanade.tachiyomi.source.Source
++import eu.kanade.tachiyomi.source.model.SChapter
++import eu.kanade.tachiyomi.source.model.SManga
++import eu.kanade.tachiyomi.source.model.SMangaUpdate
++import eu.kanade.tachiyomi.source.requestMangaUpdate
++import io.mockk.every
++import io.mockk.mockk
++import io.mockk.mockkStatic
++import io.mockk.unmockkStatic
++import kotlinx.coroutines.CompletableDeferred
++import kotlinx.coroutines.CoroutineStart
++import kotlinx.coroutines.async
++import kotlinx.coroutines.cancelAndJoin
++import kotlinx.coroutines.runBlocking
++import kotlinx.coroutines.withTimeout
++import okhttp3.CompressionInterceptor
++import okhttp3.Gzip
++import okhttp3.OkHttpClient
++import okhttp3.brotli.Brotli
++import okhttp3.zstd.Zstd
++import org.junit.jupiter.api.Assertions.assertEquals
++import org.junit.jupiter.api.Assertions.assertFalse
++import org.junit.jupiter.api.Assertions.assertTrue
++import org.junit.jupiter.api.Test
++import org.junit.jupiter.api.io.TempDir
++import java.io.ByteArrayOutputStream
++import java.io.File
++import java.net.InetAddress
++import java.net.ServerSocket
++import java.util.Base64
++import java.util.concurrent.Executor
++import java.util.concurrent.FutureTask
++import java.util.concurrent.TimeUnit
++import java.util.zip.GZIPOutputStream
++import kotlin.concurrent.thread
++
++class SourceNetworkTest {
++    @TempDir
++    lateinit var temp: File
++
++    private fun usingClient(verbose: Boolean = false, block: (OkHttpClient) -> Unit) {
++        val context = mockk<Context>()
++        val cookies = mockk<CookieManager>()
++        val prefs = mockk<NetworkPreferences>()
++        every { context.cacheDir } returns temp
++        every { cookies.getCookie(any()) } returns null
++        every { prefs.verboseLogging.get() } returns verbose
++        every { prefs.dohProvider.get() } returns -1
++        every { prefs.defaultUserAgent.get() } returns "OrpheusTest"
++        mockkStatic(CookieManager::class, ContextCompat::class)
++        try {
++            every { CookieManager.getInstance() } returns cookies
++            every { ContextCompat.getMainExecutor(context) } returns Executor { it.run() }
++            val client = NetworkHelper(context, prefs).client
++            try {
++                block(client)
++            } finally {
++                client.connectionPool.evictAll()
++                client.cache?.close()
++                client.dispatcher.executorService.shutdown()
++            }
++        } finally {
++            unmockkStatic(CookieManager::class, ContextCompat::class)
++        }
++    }
++
++    private fun clientForExtension(client: OkHttpClient): OkHttpClient {
++        val required = setOf("UncaughtExceptionInterceptor", "UserAgentInterceptor", "CloudflareInterceptor")
++        assertTrue(client.interceptors.map { it.javaClass.simpleName }.containsAll(required))
++        val blocked = setOf("IgnoreGzipInterceptor", "BrotliInterceptor", "CompressionInterceptor")
++        assertTrue(client.networkInterceptors.none { it.javaClass.simpleName in blocked })
++        return client.newBuilder().addInterceptor(CompressionInterceptor(Gzip, Brotli, Zstd)).build()
++    }
++
++    @Test
++    fun loggingDoesNotInstallCompressionHandlers() = usingClient(verbose = true) {
++        clientForExtension(it)
++    }
++
++    // Real OkHttp exchange on loopback. Only Android services are mocked.
++    private fun exchange(client: OkHttpClient, encoding: String, bytes: ByteArray): String {
++        ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { server ->
++            server.soTimeout = 5000
++            val headers = FutureTask {
++                server.accept().use { socket ->
++                    socket.soTimeout = 5000
++                    val input = socket.getInputStream().bufferedReader()
++                    val lines = generateSequence { input.readLine() }.takeWhile { it.isNotEmpty() }.toList()
++                    val head = "HTTP/1.1 200 OK\r\nContent-Encoding: $encoding\r\n" +
++                        "Content-Length: ${bytes.size}\r\nConnection: close\r\nCache-Control: no-store\r\n\r\n"
++                    socket.getOutputStream().apply {
++                        write(head.toByteArray())
++                        write(bytes)
++                        flush()
++                    }
++                    lines
++                }
++            }
++            thread(isDaemon = true) { headers.run() }
++            client.newCall(GET("http://127.0.0.1:${server.localPort}/popular")).execute().use {
++                assertEquals(200, it.code)
++                assertEquals("""{"titles":["Orpheus"]}""", it.body.string())
++            }
++            val lines = headers.get(5, TimeUnit.SECONDS)
++            assertTrue(lines.contains("User-Agent: OrpheusTest"))
++            return lines.single { it.startsWith("Accept-Encoding:", ignoreCase = true) }.substringAfter(':').trim()
++        }
++    }
++
++    @Test
++    fun defaultGzipAndExtensionBrotliDecodeOnce() = usingClient { client ->
++        val gzip = ByteArrayOutputStream().apply {
++            GZIPOutputStream(this).use { it.write("""{"titles":["Orpheus"]}""".toByteArray()) }
++        }.toByteArray()
++        assertEquals("gzip", exchange(client, "gzip", gzip))
++        val ext = clientForExtension(client)
++        val br = Base64.getDecoder().decode("iwqAeyJ0aXRsZXMiOlsiT3JwaGV1cyJdfQM=")
++        val encodings = exchange(ext, "br", br).split(',').map { it.trim() }
++        assertEquals(setOf("gzip", "br", "zstd"), encodings.toSet())
++        assertTrue(exchange(ext, "gzip", gzip).contains("gzip"))
++    }
++
++    @Test
++    fun sameTitleQueuesAcrossScreensWhileOtherTitlesProceed() = runBlocking {
++        withTimeout(5000) {
++            val release = CompletableDeferred<Unit>()
++            val log = mutableListOf<String>()
++            val api = object : Source {
++                override val id = 12L
++                override val name = "Test"
++                override suspend fun getMangaUpdate(
++                    manga: SManga,
++                    chapters: List<SChapter>,
++                    fetchDetails: Boolean,
++                    fetchChapters: Boolean,
++                ): SMangaUpdate {
++                    log.add(manga.url)
++                    if (manga.url == "/one") release.await()
++                    return SMangaUpdate(manga, listOf(SChapter.create()))
++                }
++            }
++            val first = SManga.create().apply { url = "/one" }
++            val a = async(start = CoroutineStart.UNDISPATCHED) {
++                api.requestMangaUpdate(first, emptyList(), true, true)
++            }
++            val waiting = async(start = CoroutineStart.UNDISPATCHED) { api.getMangaDetails(first) }
++            val b = async(start = CoroutineStart.UNDISPATCHED) { api.getChapterList(first) }
++            waiting.cancelAndJoin()
++            assertFalse(b.isCompleted)
++            api.getMangaDetails(SManga.create().apply { url = "/two" })
++            assertEquals(listOf("/one", "/two"), log)
++            release.complete(Unit)
++            assertEquals(1, a.await().chapters.size)
++            assertEquals(1, b.await().size)
++            assertEquals(listOf("/one", "/two", "/one"), log)
++        }
++    }
++}
+--- a/Orpheus/app/src/test/java/eu/kanade/tachiyomi/extension/api/RepoCatalogTest.kt
++++ b/Orpheus/app/src/test/java/eu/kanade/tachiyomi/extension/api/RepoCatalogTest.kt
+@@ -147,8 +147,8 @@
+                 return SMangaUpdate(manga, if (fetchChapters) listOf(SChapter.create()) else chapters)
+             }
+         })
+-        assertEquals("Example", source.getMangaDetails(SManga.create()).title)
+-        assertEquals(1, source.getChapterList(SManga.create()).size)
++        assertEquals("Example", source.getMangaDetails(SManga.create().apply { url = "/example" }).title)
++        assertEquals(1, source.getChapterList(SManga.create().apply { url = "/example" }).size)
+     }
+ 
+     @Test
+--- a/Orpheus/core/common/src/main/kotlin/eu/kanade/tachiyomi/network/NetworkHelper.kt
++++ b/Orpheus/core/common/src/main/kotlin/eu/kanade/tachiyomi/network/NetworkHelper.kt
+@@ -2,12 +2,10 @@
+ 
+ import android.content.Context
+ import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
+-import eu.kanade.tachiyomi.network.interceptor.IgnoreGzipInterceptor
+ import eu.kanade.tachiyomi.network.interceptor.UncaughtExceptionInterceptor
+ import eu.kanade.tachiyomi.network.interceptor.UserAgentInterceptor
+ import okhttp3.Cache
+ import okhttp3.OkHttpClient
+-import okhttp3.brotli.BrotliInterceptor
+ import okhttp3.logging.HttpLoggingInterceptor
+ import java.io.File
+ import java.util.concurrent.TimeUnit
+@@ -20,6 +18,7 @@
+     val cookieJar = AndroidCookieJar()
+ 
+     private val clientBuilder: OkHttpClient.Builder = run {
++        // Extensions negotiate compression themselves. Keep OkHttp’s transparent gzip for other calls.
+         val builder = OkHttpClient.Builder()
+             .cookieJar(cookieJar)
+             .connectTimeout(30, TimeUnit.SECONDS)
+@@ -33,8 +32,6 @@
+             )
+             .addInterceptor(UncaughtExceptionInterceptor())
+             .addInterceptor(UserAgentInterceptor(::defaultUserAgentProvider))
+-            .addNetworkInterceptor(IgnoreGzipInterceptor())
+-            .addNetworkInterceptor(BrotliInterceptor)
+ 
+         if (preferences.verboseLogging.get()) {
+             val httpLoggingInterceptor = HttpLoggingInterceptor().apply {
+--- a/Orpheus/gradle/libs.versions.toml
++++ b/Orpheus/gradle/libs.versions.toml
+@@ -53,7 +53,7 @@
+ materialKolor = "5.0.0-alpha07"
+ mockk = "1.14.9"
+ moko-resources = "0.26.3"
+-okhttp = "5.3.2"
++okhttp = "5.4.0"
+ okio = "3.17.0"
+ photoView = "2.3.0"
+ quickJs = "547f5b1597"
+@@ -154,6 +154,7 @@
+ moko-resources = { module = "dev.icerock.moko:resources", version.ref = "moko-resources" }
+ natural-comparator = { module = "com.github.gpanther:java-nat-sort", version = "natural-comparator-1.1" }
+ okhttp-brotli = { module = "com.squareup.okhttp3:okhttp-brotli", version.ref = "okhttp" }
++okhttp-zstd = { module = "com.squareup.okhttp3:okhttp-zstd", version.ref = "okhttp" }
+ okhttp-core = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+ okhttp-dnsOverHttps = { module = "com.squareup.okhttp3:okhttp-dnsoverhttps", version.ref = "okhttp" }
+ okhttp-logging = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "okhttp" }
+@@ -203,7 +204,7 @@
+ coil = ["coil-core", "coil-gif", "coil-compose", "coil-network-okhttp"]
+ kotlinx-coroutines = ["kotlinx-coroutines-core", "kotlinx-coroutines-android", "kotlinx-coroutines-guava"]
+ markdown = ["markdown-core", "markdown-coil"]
+-okhttp = ["okhttp-core", "okhttp-logging", "okhttp-brotli", "okhttp-dnsOverHttps"]
++okhttp = ["okhttp-core", "okhttp-logging", "okhttp-brotli", "okhttp-dnsOverHttps", "okhttp-zstd"]
+ serialization = ["kotlinx-serialization-json", "kotlinx-serialization-jsonOkio", "kotlinx-serialization-protobuf", "xmlutil-core", "xmlutil-serialization"]
+ shizuku = ["shizuku-api", "shizuku-provider"]
+ sqldelight = ["sqldelight-androidxDriver", "sqldelight-coroutines", "sqldelight-androidxPaging"]
+--- /dev/null
++++ b/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/MangaRequests.kt
+@@ -0,0 +1,40 @@
++package eu.kanade.tachiyomi.source
++
++import eu.kanade.tachiyomi.source.model.SChapter
++import eu.kanade.tachiyomi.source.model.SManga
++import eu.kanade.tachiyomi.source.model.SMangaUpdate
++import kotlinx.coroutines.sync.Mutex
++import kotlinx.coroutines.sync.withLock
++
++private class PendingUpdate {
++    val mutex = Mutex()
++    var users = 0
++}
++
++private val pendingUpdates = mutableMapOf<Pair<Long, String>, PendingUpdate>()
++
++/**
++ * API 1.6 permits one active update per title. A screen refresh and a background
++ * scan can overlap. Count waiters too so cancellation never releases a live lock.
++ */
++suspend fun Source.requestMangaUpdate(
++    manga: SManga,
++    chapters: List<SChapter>,
++    fetchDetails: Boolean,
++    fetchChapters: Boolean,
++): SMangaUpdate {
++    require(fetchDetails || fetchChapters)
++    val key = id to manga.url
++    val slot = synchronized(pendingUpdates) {
++        pendingUpdates.getOrPut(key) { PendingUpdate() }.also { it.users++ }
++    }
++    try {
++        return slot.mutex.withLock {
++            getMangaUpdate(manga, chapters, fetchDetails, fetchChapters)
++        }
++    } finally {
++        synchronized(pendingUpdates) {
++            if (--slot.users == 0) pendingUpdates.remove(key)
++        }
++    }
++}
+--- a/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/Source.kt
++++ b/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/Source.kt
+@@ -54,7 +54,7 @@
+      */
+     @Suppress("DEPRECATION")
+     suspend fun getMangaDetails(manga: SManga): SManga {
+-        return getMangaUpdate(manga, emptyList(), true, false).manga
++        return requestMangaUpdate(manga, emptyList(), true, false).manga
+     }
+ 
+     /**
+@@ -66,7 +66,7 @@
+      */
+     @Suppress("DEPRECATION")
+     suspend fun getChapterList(manga: SManga): List<SChapter> {
+-        return getMangaUpdate(manga, emptyList(), false, true).chapters
++        return requestMangaUpdate(manga, emptyList(), false, true).chapters
+     }
+ 
+     /**
+--- a/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/online/HttpSource.kt
++++ b/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/online/HttpSource.kt
+@@ -11,6 +11,7 @@
+ import eu.kanade.tachiyomi.source.model.Page
+ import eu.kanade.tachiyomi.source.model.SChapter
+ import eu.kanade.tachiyomi.source.model.SManga
++import eu.kanade.tachiyomi.source.requestMangaUpdate
+ import okhttp3.Headers
+ import okhttp3.OkHttpClient
+ import okhttp3.Request
+@@ -218,7 +219,7 @@
+      */
+     @Suppress("DEPRECATION")
+     override suspend fun getMangaDetails(manga: SManga): SManga {
+-        return getMangaUpdate(manga, emptyList(), true, false).manga
++        return requestMangaUpdate(manga, emptyList(), true, false).manga
+     }
+ 
+     @Deprecated("Use the non-RxJava API instead", replaceWith = ReplaceWith("getMangaDetails"))
+@@ -256,7 +257,7 @@
+      */
+     @Suppress("DEPRECATION")
+     override suspend fun getChapterList(manga: SManga): List<SChapter> {
+-        return getMangaUpdate(manga, emptyList(), false, true).chapters
++        return requestMangaUpdate(manga, emptyList(), false, true).chapters
+     }
+ 
+     @Deprecated("Use the non-RxJava API instead", replaceWith = ReplaceWith("getChapterList"))
+--- a/Orpheus/tools/verify_release.py
++++ b/Orpheus/tools/verify_release.py
+@@ -1,4 +1,4 @@
+-"""Verify the signed Orpheus Manga 2.0.1 ARM64 package. No signing secrets needed."""
++"""Verify the signed Orpheus Manga 2.0.2 ARM64 package. No signing secrets needed."""
+ import argparse
+ import hashlib
+ import os
+@@ -28,6 +28,35 @@
+             require(alignment >= 16384 and (pos - address) % 16384 == 0, name + " ELF alignment")
+     require(loads > 0, name + " has no loadable segments")
+ 
++def dex_classes(image):
++    """Read class definitions, excluding references to classes provided by extensions."""
++    require(image[:4] == b"dex\n", "unexpected DEX format")
++    def number(offset):
++        return struct.unpack_from("<I", image, offset)[0]
++    strings, types = number(60), number(68)
++    for i in range(number(96)):
++        class_id = number(number(100) + 32 * i)
++        string_id = number(types + class_id * 4)
++        offset = number(strings + string_id * 4)
++        while image[offset] & 128:
++            offset += 1
++        offset += 1
++        yield image[offset:image.index(b"\0", offset)].decode("ascii", "replace")
++
++def check_network_classes(package):
++    classes = set()
++    for path in package.namelist():
++        if re.fullmatch(r"classes[0-9]*\.dex", path):
++            classes.update(dex_classes(package.read(path)))
++    prefix = "Leu/kanade/tachiyomi/network/interceptor/"
++    require(prefix + "IgnoreGzipInterceptor;" not in classes, "obsolete gzip handler present")
++    for name in ("CloudflareInterceptor", "UncaughtExceptionInterceptor", "UserAgentInterceptor"):
++        require(prefix + name + ";" in classes, "extension client missing " + name)
++    for name in ("CompressionInterceptor", "Gzip", "brotli/Brotli", "zstd/Zstd"):
++        require("Lokhttp3/" + name + ";" in classes, "missing compression API " + name)
++    require("lib/arm64-v8a/libzstd-kmp.so" in package.namelist(), "missing Zstandard library")
++    print("Verified extension networking classes and compression runtime")
++
+ def main():
+     parser = argparse.ArgumentParser()
+     parser.add_argument("apk", type=Path)
+@@ -46,7 +75,7 @@
+     run("zipalign", "-c", "-P", "16", "4", apk)
+     info = run("aapt2", "dump", "badging", apk)
+     for fragment in (
+-        "name='com.kronosera.orpheusmanga' versionCode='20001' versionName='2.0.1'",
++        "name='com.kronosera.orpheusmanga' versionCode='20002' versionName='2.0.2'",
+         "minSdkVersion:'26'", "targetSdkVersion:'37'", "native-code: 'arm64-v8a'",
+         "application-label:'Orpheus Manga'", "application-label-ar:'Orpheus Manga'",
+         "launchable-activity: name='eu.kanade.tachiyomi.ui.main.MainActivity'",
+@@ -63,6 +92,7 @@
+     require("cleartextTrafficPermitted=false" in config and "cleartextTrafficPermitted=true" not in config, "cleartext")
+     with zipfile.ZipFile(apk) as package:
+         require(package.testzip() is None and "classes.dex" in package.namelist(), "archive integrity")
++        check_network_classes(package)
+         libs = sorted(path for path in package.namelist() if path.endswith(".so"))
+         require(any(lib.endswith("libimagedecoder.so") for lib in libs), "missing image decoder")
+         for lib in libs:

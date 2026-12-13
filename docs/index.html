@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrpheusReader · Manga for Android</title>
+<meta name="description" content="Read manga and webtoons on Android. Explore 26 color palettes, organize your library and follow your reading habits with Orpheus Manga.">
+<meta name="theme-color" content="#0b090c">
+<meta property="og:image" content="https://kronosera.github.io/OrpheusReader/banner.png">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="#start" class="brand"><img src="logo.svg" alt="" width="42" height="42">OrpheusReader</a>
+<nav><a href="#features">Features</a><a href="#themes">Themes</a><a href="#install">Install</a><a class="git" href="https://github.com/KRONOSERA/OrpheusReader">GitHub ↗</a></nav></header>
+<main id="start">
+<section id="hero">
+<div class="copy">
+<div class="kicker">Manga reader for Android</div>
+<h1>ORPHEUS<span>READER</span></h1>
+<p>Keep manga, manhwa and webtoons on one shelf. Set a reading pace for each series and pick up where you left off.</p>
+<div class="buttons"><a class="solid" id="cta" href="#install">Release status ↓</a><a class="outline" href="#themes">Try the themes</a></div>
+<small id="release">Android 8.0+ &nbsp; / &nbsp; ARM64 &nbsp; / &nbsp; Apache 2.0</small></div>
+<img id="art" src="eclipse.svg" alt="Orpheus Manga’s crimson scarecrow reading a book" width="640" height="620">
+</section>
+<section id="activity" aria-label="Project statistics">
+<div><strong id="downloads">—</strong>APK downloads</div>
+<div><strong id="stars">—</strong>GitHub stars</div>
+<div><strong id="forks">—</strong>Forks</div>
+<div><strong id="version">—</strong>Latest release</div>
+</section>
+<small id="status" role="status">GitHub statistics unavailable offline.</small>
+<section id="features">
+<div class="kicker">01 &nbsp; / &nbsp; Inside the app</div>
+<h2>From your first page to your last.</h2>
+<div class="grid">
+<article><svg viewBox="0 0 32 32"><rect x="3" y="4" width="6" height="24" rx="1"/><path d="M13 4v24m4-21 6-2 6 21-6 2z"/></svg><h3>Smart shelves</h3><p>Find unfinished series, bookmarked chapters and titles with five or fewer chapters left to read.</p></article>
+<article><svg viewBox="0 0 32 32"><path d="M16 8Q11 4 3 5v20q8-1 13 3 5-4 13-3V5Q21 4 16 8v20"/></svg><h3>Hands-free reading</h3><p>Choose paged or scrolling mode. Set 5 to 60 seconds per page or screen and tap to pause.</p></article>
+<article><svg viewBox="0 0 32 32"><path d="M16 3v18m-8-8 8 8 8-8M4 22v6h24v-6"/></svg><h3>Offline chapters</h3><p>Schedule a download over Wi-Fi and check the transfer speed. Local comics work without a catalogue.</p></article>
+<article><svg viewBox="0 0 32 32"><path d="M4 4v24h25M10 21v-6m7 6V4m7 17V9"/></svg><h3>Reading history</h3><p>See 30 days of reading time, active days and streaks. Export your progress as a CSV without title names.</p></article>
+</div></section>
+<section id="themes">
+<div><div class="kicker">02 &nbsp; / &nbsp; Theme studio</div>
+<h2>Find your colors.</h2>
+<p>Try all 26 palettes in light and dark mode. In the app, go to <b>More → Settings → Appearance → Theme studio</b>.</p>
+<label for="palette">Palette</label>
+<div class="controls"><select id="palette"></select><button type="button" id="mode" aria-pressed="true">Dark mode</button></div>
+<small>Illustrative preview using the app’s color swatches.</small></div>
+<div id="demo"><div class="topline"><b>My library</b><span aria-hidden="true">•••</span></div>
+<div class="book"><div class="cover"><span>月</span></div><div><small>CONTINUE READING</small><h3>Paper Moon</h3><span>Chapter 16 &nbsp; · &nbsp; 65%</span><div class="bar"></div></div></div>
+<div class="shelf"><b>Smart shelves</b><span>View all →</span></div>
+<div class="pills"><span>In progress</span><span>Bookmarked</span><span>Caught up</span></div>
+</div></section>
+<section id="install"><div class="kicker">03 &nbsp; / &nbsp; Get started</div><h2>Install Orpheus Manga.</h2>
+<p id="build">The release is being prepared. The app appears on your phone as <b>Orpheus Manga</b>.</p>
+<p class="warning"><b>2.0.2 download issue</b> · Some chapter downloads may stop near the end and restart from zero when resumed. Check that chapters open offline.</p>
+<details open><summary>Before installing</summary><p>Use an ARM64 phone running Android 8.0 or later. If you have 0.2.x, back up your comics and record your reading positions first. The signing certificate and database changed. An in-place upgrade from 0.2.3 will fail, and removing the old app can erase its data.</p></details>
+<details><summary>Open your first comic</summary><p>Choose a dedicated storage folder. Open <b>Home → Local manga</b> for your own files. Online catalogues require separate extensions. Only install extensions you trust.</p><p id="known">To add a repository, open Explore → Extensions → ⋮ → Extension repos → Add. Review the publisher before confirming.</p></details>
+<details lang="ar" dir="rtl"><summary>دليل التثبيت والقراءة بالعربية</summary><p>اختر ملف APK لمعالجات ARM64 على أندرويد 8 أو أحدث. يظهر التطبيق على هاتفك باسم Orpheus Manga. إذا كنت تستخدم الإصدار 0.2.3 فاحفظ ملفاتك وسجّل موضع القراءة قبل حذف التطبيق، لأن التوقيع وقاعدة البيانات تغيّرا.</p><p>قد تبدأ بعض التنزيلات من الصفر عند استئنافها في الإصدار 2.0.2. اختر مجلدًا خاصًا بالتطبيق ثم افتح «الرئيسية ← المانغا المحلية». لعرض إحصاءات القراءة افتح «المزيد ← الإحصاءات».</p></details>
+<a class="solid" id="all" href="https://github.com/KRONOSERA/OrpheusReader/releases">GitHub releases ↗</a></section>
+</main>
+<footer><span>KRONOSERA &nbsp; · &nbsp; Based on <a href="https://github.com/mihonapp/mihon">Mihon</a></span>
+<a href="https://github.com/KRONOSERA/OrpheusReader/issues/new/choose">Report an issue ↗</a></footer>
+<script src="themes.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,1535 @@
+--- a/Orpheus/README.md
++++ b/Orpheus/README.md
+@@ -1,10 +1,14 @@
+-# Orpheus Manga 2.0.0
++# Orpheus Manga 2.0.1
+ 
+ **13 December 2026 · ARM64 · Android 8.0 or newer**
+ 
+-Package `com.kronosera.orpheusmanga`, version code `20000`. This release targets Android 17 (API 37) and uses a new signing certificate. Orpheus Manga is an independent fork of Mihon 0.19.9. The upstream updater and automatic publishing workflows remain disabled.
+-
+-[Release notes, installation and upgrade advice](RELEASE-2.0.0.md) · [License](LICENSE) · [Mihon credits](MIHON-README.md)
++Package `com.kronosera.orpheusmanga`, version code `20001`. This release targets Android 17 (API 37) and uses the same signing certificate as 2.0.0. Orpheus Manga is an independent fork of Mihon 0.19.9. The upstream updater and automatic publishing workflows remain disabled.
++
++[Release notes, installation and upgrade advice](RELEASE-2.0.1.md) · [License](LICENSE) · [Mihon credits](MIHON-README.md)
++
++## Extension repos in 2.0.1
++
++Open **Explore → Extensions → ⋮ → Extension repos → Add**. The Keiyoushi shortcut fills in the link. Review the publisher before confirming. No repo is enabled by default. Existing Keiyoushi JSON links now open the protobuf catalog. The importer supports gzip, GitHub links, extension API 1.6 metadata and direct HTTPS APK URLs. See [2.0.1](RELEASE-2.0.1.md) for the test results and [2.0.0](RELEASE-2.0.0.md) for the preceding release.
+ 
+ ## What changed since 1.5.0
+ 
+@@ -173,15 +177,15 @@
+ ```sh
+ ./gradlew :app:testReleaseUnitTest :data:verifySqlDelightMigration
+ ./gradlew --max-workers=2 --no-parallel --no-daemon :app:assembleRelease
+-"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ORPHEUS_KEYSTORE" --ks-key-alias orpheus --out OrpheusManga-2.0.0-arm64-v8a.apk app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
+-python3 tools/verify_release.py OrpheusManga-2.0.0-arm64-v8a.apk
++"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ORPHEUS_KEYSTORE" --ks-key-alias orpheus --out OrpheusManga-2.0.1-arm64-v8a.apk app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
++python3 tools/verify_release.py OrpheusManga-2.0.1-arm64-v8a.apk
+ ```
+ 
+ The verification script expects the public 2.0.0 certificate. For an independently signed fork use its own certificate fingerprint with `--certificate`. The script reads the packaged manifest and network config, checks the signed artifact, and verifies the alignment of every native ARM64 library. It needs Python 3 and Android build tools 36.0.0.
+ 
+ ## Verification and limits
+ 
+-The host ran 109 release unit tests with zero failures or skips and verified SQLDelight debug and release migrations. Tests cover reader timing, source matching, Arabic normalization, scheduling, transfer estimates, smart shelves, reports, reading backup compatibility, repeat restoration and existing theme behavior. Release checks cover APK signature, identity, ABI, native segment alignment, packaged network policy and archive integrity.
++The host ran 118 release unit tests with zero failures or skips and verified SQLDelight debug and release migrations. Tests cover reader timing, source matching, Arabic normalization, scheduling, transfer estimates, smart shelves, reports, reading backup compatibility, repeat restoration and existing theme behavior. Release checks cover APK signature, identity, ABI, native segment alignment, packaged network policy and archive integrity.
+ 
+ No phone or Android emulator was attached. Full installation, upgrade, notification behavior, runtime shader performance, live extensions, device backup and restore, TalkBack, and on-device frame times remain unverified. The build uses Android Gradle Plugin 8.13.2 with compile SDK 37, beyond its recommended API 36. The compiler reported optional AndroidX Window extension classes and a Glance widget stack-trace mapping warning. Verify widgets and device-specific window behavior before distributing publicly.
+ 
+--- /dev/null
++++ b/Orpheus/RELEASE-2.0.1.md
+@@ -0,0 +1,35 @@
++# Orpheus Manga 2.0.1
++
++13 December 2026 · ARM64 · version code 20001 · Android 8.0 and later
++
++## Update and add a repository
++
++Install the signed APK over the official Orpheus Manga 2.0.0 build. The package name and certificate stay the same. If Android reports a signature conflict, keep your existing installation and back up your data before investigating.
++
++1. Open **Explore → Extensions → ⋮ → Extension repos → Add**.
++2. Choose **Use Keiyoushi** to fill the URL from the screenshot, or paste an HTTPS extension index ending in `index.pb` or `index.min.json`.
++3. Review the URL and choose **Add** only if you trust the publisher. Adding a repository trusts its extension signing key. Third-party extensions can access app data. Mihon provides no official repository. No repository is added automatically.
++4. Return to **Extensions**. In **⋮ → Filter**, enable Arabic to see Arabic results. Search by name and review each extension before installing it. Use authorized sources only.
++5. For a previously saved Keiyoushi link, tap refresh on **Extension repos**. Orpheus recognizes the old JSON directory and requests the protobuf catalog. A second entry is unnecessary.
++
++## What changed
++
++- The catalog reader accepts compressed and uncompressed protobuf, embedded lists and HTTPS list references. It checks the fingerprint saved for the repository. Keiyoushi also has a pinned certificate fingerprint matching its published metadata. A key change will require independent verification and a code update for this shortcut.
++- GitHub raw, blob and raw.githubusercontent.com links resolve to one repository. The copy action returns the compatible index URL. Previously stored JSON repository directories stay valid. New protobuf repositories use the full index URL as their key. The existing backup flow preserves both.
++- Both mihon://extension-store and tachiyomi://add-repo links open a confirmation. Opening a link alone does not approve it. The Add dialog and messages include English and Arabic.
++- Orpheus recognizes extension API 1.6 metadata alongside the earlier 1.4 and 1.5 versions. It uses the catalog APK and icon URLs, respects language and content filters, and checks the downloaded package name, version and certificate before passing it to the installer.
++- The source API bridges combined manga updates to the existing separate details and chapters calls. Source-specific memo fields are in memory. They are not retained by the legacy database. Extensions depending on persistent memo data or additional APIs can require further changes.
++
++## Verification
++
++All 118 release unit tests passed, including nine catalog tests. Both SQLDelight migration checks passed. A recorded HTTPS response from the Keiyoushi index was replayed through the same HTTP response, decoding and mapping code. The app mapped 1,732 extensions, including 62 tagged Arabic. The catalog changes over time. Those counts are specific to this snapshot. Filters affect the visible list.
++
++No third-party extension code was executed. Device installation, the Android installer flow and live chapter access remain unverified. The source archive contains the full project and the changes relative to 2.0.0 in `docs/changes-2.0.1.diff`. See the README for build, signing and verification commands. The signing key stays outside the project.
++
++To repeat the optional catalog replay, set `ORPHEUS_REPO_FIXTURE` to the absolute path of a saved Keiyoushi index.pb file before running `./gradlew :app:testReleaseUnitTest --rerun-tasks`. The other tests use synthetic inputs. A newer index can change the catalog replay results.
++
++## References
++
++- [Mihon extension FAQ](https://mihon.app/docs/faq/browse/extensions)
++- [Mihon v0.20.1 source API](https://github.com/mihonapp/mihon/tree/v0.20.1/source-api) and [store format](https://github.com/mihonapp/mihon/blob/v0.20.1/data/src/main/java/mihon/data/extension/model/NetworkExtensionStore.kt) under the Apache License 2.0
++- [Keiyoushi repository metadata](https://raw.githubusercontent.com/keiyoushi/extensions/repo/repo.json)
+--- a/Orpheus/app/build.gradle.kts
++++ b/Orpheus/app/build.gradle.kts
+@@ -26,8 +26,8 @@
+     defaultConfig {
+         applicationId = "com.kronosera.orpheusmanga"
+ 
+-        versionCode = 20000
+-        versionName = "2.0.0"
++        versionCode = 20001
++        versionName = "2.0.1"
+ 
+         buildConfigField("String", "COMMIT_COUNT", "\"${getLatestCommitCount()}\"")
+         buildConfigField("String", "COMMIT_SHA", "\"${getLatestCommitSha()}\"")
+--- a/Orpheus/app/src/main/AndroidManifest.xml
++++ b/Orpheus/app/src/main/AndroidManifest.xml
+@@ -71,6 +71,13 @@
+                 <data android:host="add-repo" />
+             </intent-filter>
+ 
++            <intent-filter android:label="@string/action_add_repo">
++                <action android:name="android.intent.action.VIEW" />
++                <category android:name="android.intent.category.DEFAULT" />
++                <category android:name="android.intent.category.BROWSABLE" />
++                <data android:scheme="mihon" android:host="extension-store" />
++            </intent-filter>
++
+             <!-- Open backup files -->
+             <intent-filter android:label="@string/pref_restore_backup">
+                 <action android:name="android.intent.action.VIEW" />
+--- a/Orpheus/app/src/main/java/eu/kanade/domain/DomainModule.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/domain/DomainModule.kt
+@@ -196,7 +196,7 @@
+         addFactory { TrustExtension(get(), get()) }
+ 
+         addSingletonFactory<ExtensionRepoRepository> { ExtensionRepoRepositoryImpl(get()) }
+-        addFactory { ExtensionRepoService(get(), get()) }
++        addSingletonFactory { ExtensionRepoService(get(), get()) }
+         addFactory { GetExtensionRepo(get()) }
+         addFactory { GetExtensionRepoCount(get()) }
+         addFactory { CreateExtensionRepo(get(), get()) }
+--- a/Orpheus/app/src/main/java/eu/kanade/presentation/more/settings/screen/browse/ExtensionReposScreen.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/presentation/more/settings/screen/browse/ExtensionReposScreen.kt
+@@ -4,6 +4,9 @@
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.collectAsState
+ import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.runtime.setValue
+ import androidx.compose.ui.platform.LocalContext
+ import cafe.adriel.voyager.core.model.rememberScreenModel
+ import cafe.adriel.voyager.navigator.LocalNavigator
+@@ -32,8 +35,12 @@
+         val screenModel = rememberScreenModel { ExtensionReposScreenModel() }
+         val state by screenModel.state.collectAsState()
+ 
+-        LaunchedEffect(url) {
+-            url?.let { screenModel.showDialog(RepoDialog.Confirm(it)) }
++        var handled by rememberSaveable(url) { mutableStateOf(false) }
++        LaunchedEffect(url, state is RepoScreenState.Success) {
++            if (!handled && url != null && state is RepoScreenState.Success) {
++                screenModel.showDialog(RepoDialog.Confirm(url))
++                handled = true
++            }
+         }
+ 
+         if (state is RepoScreenState.Loading) {
+--- a/Orpheus/app/src/main/java/eu/kanade/presentation/more/settings/screen/browse/ExtensionReposScreenModel.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/presentation/more/settings/screen/browse/ExtensionReposScreenModel.kt
+@@ -41,6 +41,8 @@
+                     mutableState.update {
+                         RepoScreenState.Success(
+                             repos = repos.toImmutableSet(),
++                            busy = (it as? RepoScreenState.Success)?.busy ?: false,
++                            dialog = (it as? RepoScreenState.Success)?.dialog,
+                         )
+                     }
+                 }
+@@ -53,17 +55,26 @@
+      * @param baseUrl The baseUrl of the repo to create.
+      */
+     fun createRepo(baseUrl: String) {
++        if ((state.value as? RepoScreenState.Success)?.busy != false) return
++        setBusy(true)
+         screenModelScope.launchIO {
+-            when (val result = createExtensionRepo.await(baseUrl)) {
+-                CreateExtensionRepo.Result.Success -> extensionManager.findAvailableExtensions()
+-                CreateExtensionRepo.Result.InvalidUrl -> _events.send(RepoEvent.InvalidUrl)
+-                CreateExtensionRepo.Result.RepoAlreadyExists -> _events.send(RepoEvent.RepoAlreadyExists)
+-                is CreateExtensionRepo.Result.DuplicateFingerprint -> {
+-                    showDialog(RepoDialog.Conflict(result.oldRepo, result.newRepo))
++            try {
++                when (val result = createExtensionRepo.await(baseUrl)) {
++                    CreateExtensionRepo.Result.Success -> extensionManager.findAvailableExtensions()
++                    CreateExtensionRepo.Result.InvalidUrl -> _events.send(RepoEvent.InvalidUrl)
++                    CreateExtensionRepo.Result.RepoAlreadyExists -> _events.send(RepoEvent.RepoAlreadyExists)
++                    is CreateExtensionRepo.Result.DuplicateFingerprint ->
++                        showDialog(RepoDialog.Conflict(result.oldRepo, result.newRepo))
++                    CreateExtensionRepo.Result.Error -> _events.send(RepoEvent.ReadFailed)
+                 }
+-                else -> {}
++            } finally {
++                setBusy(false)
+             }
+         }
++    }
++
++    private fun setBusy(value: Boolean) {
++        mutableState.update { if (it is RepoScreenState.Success) it.copy(busy = value) else it }
+     }
+ 
+     /**
+@@ -74,6 +85,7 @@
+     fun replaceRepo(newRepo: ExtensionRepo) {
+         screenModelScope.launchIO {
+             replaceExtensionRepo.await(newRepo)
++            extensionManager.findAvailableExtensions()
+         }
+     }
+ 
+@@ -83,9 +95,15 @@
+     fun refreshRepos() {
+         val status = state.value
+ 
+-        if (status is RepoScreenState.Success) {
++        if (status is RepoScreenState.Success && !status.busy) {
++            setBusy(true)
+             screenModelScope.launchIO {
+-                updateExtensionRepo.awaitAll()
++                try {
++                    updateExtensionRepo.awaitAll()
++                    extensionManager.findAvailableExtensions()
++                } finally {
++                    setBusy(false)
++                }
+             }
+         }
+     }
+@@ -121,6 +139,7 @@
+ 
+ sealed class RepoEvent {
+     sealed class LocalizedMessage(val stringRes: StringResource) : RepoEvent()
++    data object ReadFailed : LocalizedMessage(MR.strings.repo_read_failed)
+     data object InvalidUrl : LocalizedMessage(MR.strings.invalid_repo_name)
+     data object RepoAlreadyExists : LocalizedMessage(MR.strings.error_repo_exists)
+ }
+@@ -141,6 +160,7 @@
+     data class Success(
+         val repos: ImmutableSet<ExtensionRepo>,
+         val oldRepos: ImmutableSet<String>? = null,
++        val busy: Boolean = false,
+         val dialog: RepoDialog? = null,
+     ) : RepoScreenState() {
+ 
+--- a/Orpheus/app/src/main/java/eu/kanade/presentation/more/settings/screen/browse/components/ExtensionReposContent.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/presentation/more/settings/screen/browse/components/ExtensionReposContent.kt
+@@ -24,6 +24,7 @@
+ import eu.kanade.tachiyomi.util.system.copyToClipboard
+ import kotlinx.collections.immutable.ImmutableSet
+ import mihon.domain.extensionrepo.model.ExtensionRepo
++import mihon.domain.extensionrepo.service.RepoAddress
+ import tachiyomi.i18n.MR
+ import tachiyomi.presentation.core.components.material.padding
+ import tachiyomi.presentation.core.i18n.stringResource
+@@ -99,7 +100,8 @@
+ 
+             IconButton(
+                 onClick = {
+-                    val url = "${repo.baseUrl}/index.min.json"
++                    val url = RepoAddress.parse(RepoAddress.indexUrl(repo.baseUrl))?.let(RepoAddress::indexUrl)
++                        ?: RepoAddress.indexUrl(repo.baseUrl)
+                     context.copyToClipboard(url, url)
+                 },
+             ) {
+--- a/Orpheus/app/src/main/java/eu/kanade/presentation/more/settings/screen/browse/components/ExtensionReposDialogs.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/presentation/more/settings/screen/browse/components/ExtensionReposDialogs.kt
+@@ -1,6 +1,8 @@
+ package eu.kanade.presentation.more.settings.screen.browse.components
+ 
+ import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.foundation.verticalScroll
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.text.KeyboardOptions
+ import androidx.compose.material3.AlertDialog
+@@ -12,6 +14,7 @@
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.remember
++import androidx.compose.runtime.saveable.rememberSaveable
+ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.focus.FocusRequester
+@@ -20,6 +23,7 @@
+ import kotlinx.collections.immutable.ImmutableSet
+ import kotlinx.coroutines.delay
+ import mihon.domain.extensionrepo.model.ExtensionRepo
++import mihon.domain.extensionrepo.service.RepoAddress
+ import tachiyomi.i18n.MR
+ import tachiyomi.presentation.core.i18n.stringResource
+ import kotlin.time.Duration.Companion.seconds
+@@ -30,16 +34,20 @@
+     onCreate: (String) -> Unit,
+     repoUrls: ImmutableSet<String>,
+ ) {
+-    var name by remember { mutableStateOf("") }
++    var name by rememberSaveable { mutableStateOf("") }
+ 
+     val focusRequester = remember { FocusRequester() }
+-    val nameAlreadyExists = remember(name) { repoUrls.contains(name) }
++    val key = remember(name) { RepoAddress.parse(name) }
++    val nameAlreadyExists = remember(key, repoUrls) {
++        key != null && repoUrls.any { RepoAddress.parse(RepoAddress.indexUrl(it)) == key }
++    }
++    val invalid = name.isNotBlank() && key == null
+ 
+     AlertDialog(
+         onDismissRequest = onDismissRequest,
+         confirmButton = {
+             TextButton(
+-                enabled = name.isNotEmpty() && !nameAlreadyExists,
++                enabled = key != null && !nameAlreadyExists,
+                 onClick = {
+                     onCreate(name)
+                     onDismissRequest()
+@@ -57,9 +65,12 @@
+             Text(text = stringResource(MR.strings.action_add_repo))
+         },
+         text = {
+-            Column {
++            Column(Modifier.verticalScroll(rememberScrollState())) {
+                 Text(text = stringResource(MR.strings.action_add_repo_message, stringResource(MR.strings.app_name)))
+ 
++                TextButton(onClick = { name = RepoAddress.KEIYOUSHI }) {
++                    Text(stringResource(MR.strings.repo_use_keiyoushi))
++                }
+                 OutlinedTextField(
+                     modifier = Modifier
+                         .fillMaxWidth()
+@@ -70,14 +81,15 @@
+                         Text(text = stringResource(MR.strings.label_add_repo_input))
+                     },
+                     supportingText = {
+-                        val msgRes = if (name.isNotEmpty() && nameAlreadyExists) {
+-                            MR.strings.error_repo_exists
+-                        } else {
+-                            MR.strings.information_required_plain
++                        val msgRes = when {
++                            nameAlreadyExists -> MR.strings.error_repo_exists
++                            invalid -> MR.strings.invalid_repo_name
++                            key != null -> MR.strings.repo_trust_notice
++                            else -> MR.strings.information_required_plain
+                         }
+                         Text(text = stringResource(msgRes))
+                     },
+-                    isError = name.isNotEmpty() && nameAlreadyExists,
++                    isError = invalid || nameAlreadyExists,
+                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                     singleLine = true,
+                 )
+@@ -167,7 +179,10 @@
+             Text(text = stringResource(MR.strings.action_add_repo))
+         },
+         text = {
+-            Text(text = stringResource(MR.strings.add_repo_confirmation, repo))
++            Column(Modifier.verticalScroll(rememberScrollState())) {
++                Text(text = stringResource(MR.strings.add_repo_confirmation, repo))
++                Text(text = stringResource(MR.strings.repo_trust_notice))
++            }
+         },
+         confirmButton = {
+             TextButton(
+--- a/Orpheus/app/src/main/java/eu/kanade/presentation/more/settings/screen/browse/components/ExtensionReposScreen.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/presentation/more/settings/screen/browse/components/ExtensionReposScreen.kt
+@@ -3,6 +3,7 @@
+ package eu.kanade.presentation.more.settings.screen.browse.components
+ 
+ import androidx.compose.foundation.layout.PaddingValues
++import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.lazy.rememberLazyListState
+ import androidx.compose.material.icons.Icons
+@@ -10,6 +11,7 @@
+ import androidx.compose.material3.Icon
+ import androidx.compose.material3.IconButton
+ import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.LinearProgressIndicator
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Modifier
+ import eu.kanade.presentation.category.components.CategoryFloatingActionButton
+@@ -41,7 +43,7 @@
+                 title = stringResource(MR.strings.label_extension_repos),
+                 scrollBehavior = scrollBehavior,
+                 actions = {
+-                    IconButton(onClick = onClickRefresh) {
++                    IconButton(enabled = !state.busy, onClick = onClickRefresh) {
+                         Icon(
+                             imageVector = Icons.Outlined.Refresh,
+                             contentDescription = stringResource(resource = MR.strings.action_webview_refresh),
+@@ -51,12 +53,16 @@
+             )
+         },
+         floatingActionButton = {
+-            CategoryFloatingActionButton(
++            if (!state.busy) CategoryFloatingActionButton(
+                 lazyListState = lazyListState,
+                 onCreate = onClickCreate,
+             )
+         },
+     ) { paddingValues ->
++        if (state.busy) {
++            LinearProgressIndicator(Modifier.padding(paddingValues).fillMaxWidth())
++            return@Scaffold
++        }
+         if (state.isEmpty) {
+             EmptyScreen(
+                 MR.strings.information_empty_repos,
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/data/database/models/ChapterImpl.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/data/database/models/ChapterImpl.kt
+@@ -2,7 +2,10 @@
+ 
+ package eu.kanade.tachiyomi.data.database.models
+ 
++import kotlinx.serialization.json.JsonObject
++
+ class ChapterImpl : Chapter {
++    override var memo: JsonObject = JsonObject(emptyMap())
+ 
+     override var id: Long? = null
+ 
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/extension/api/ExtensionApi.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/extension/api/ExtensionApi.kt
+@@ -9,6 +9,7 @@
+ import eu.kanade.tachiyomi.network.NetworkHelper
+ import eu.kanade.tachiyomi.network.awaitSuccess
+ import eu.kanade.tachiyomi.network.parseAs
++import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.async
+ import kotlinx.coroutines.awaitAll
+ import kotlinx.serialization.Serializable
+@@ -17,6 +18,8 @@
+ import mihon.domain.extensionrepo.interactor.GetExtensionRepo
+ import mihon.domain.extensionrepo.interactor.UpdateExtensionRepo
+ import mihon.domain.extensionrepo.model.ExtensionRepo
++import mihon.domain.extensionrepo.service.ExtensionRepoService
++import mihon.domain.extensionrepo.service.RepoAddress
+ import tachiyomi.core.common.preference.Preference
+ import tachiyomi.core.common.preference.PreferenceStore
+ import tachiyomi.core.common.util.lang.withIOContext
+@@ -32,6 +35,7 @@
+     private val getExtensionRepo: GetExtensionRepo by injectLazy()
+     private val updateExtensionRepo: UpdateExtensionRepo by injectLazy()
+     private val extensionManager: ExtensionManager by injectLazy()
++    private val repoService: ExtensionRepoService by injectLazy()
+     private val json: Json by injectLazy()
+ 
+     private val lastExtCheck: Preference<Long> by lazy {
+@@ -50,16 +54,22 @@
+     private suspend fun getExtensions(extRepo: ExtensionRepo): List<Extension.Available> {
+         val repoBaseUrl = extRepo.baseUrl
+         return try {
++            val key = RepoAddress.canonical(repoBaseUrl)
++            if (key.endsWith("/index.pb")) {
++                return repoService.catalog(extRepo).toAvailable(extRepo)
++            }
+             val response = networkService.client
+-                .newCall(GET("$repoBaseUrl/index.min.json"))
++                .newCall(GET("$key/index.min.json"))
+                 .awaitSuccess()
+ 
+             with(json) {
+                 response
+                     .parseAs<List<ExtensionJsonObject>>()
+-                    .toExtensions(repoBaseUrl)
++                    .toExtensions(extRepo)
+             }
+-        } catch (e: Throwable) {
++        } catch (e: CancellationException) {
++            throw e
++        } catch (e: Exception) {
+             logcat(LogPriority.ERROR, e) { "Failed to get extensions from $repoBaseUrl" }
+             emptyList()
+         }
+@@ -108,11 +118,12 @@
+         return extensionsWithUpdate
+     }
+ 
+-    private fun List<ExtensionJsonObject>.toExtensions(repoUrl: String): List<Extension.Available> {
++    private fun List<ExtensionJsonObject>.toExtensions(repo: ExtensionRepo): List<Extension.Available> {
++        val repoUrl = repo.baseUrl
+         return this
+             .filter {
+-                val libVersion = it.extractLibVersion()
+-                libVersion >= ExtensionLoader.LIB_VERSION_MIN && libVersion <= ExtensionLoader.LIB_VERSION_MAX
++                ExtensionLoader.supports(it.extractLibVersion()) && validPackage(it.pkg) &&
++                    it.apk.matches(Regex("[a-zA-Z0-9_.+-]+[.]apk"))
+             }
+             .map {
+                 Extension.Available(
+@@ -127,16 +138,17 @@
+                     apkName = it.apk,
+                     iconUrl = "$repoUrl/icon/${it.pkg}.png",
+                     repoUrl = repoUrl,
++                    signingKey = repo.signingKeyFingerprint.takeUnless { sha -> sha.startsWith("NOFINGERPRINT") },
+                 )
+             }
+     }
+ 
+     fun getApkUrl(extension: Extension.Available): String {
+-        return "${extension.repoUrl}/apk/${extension.apkName}"
++        return extension.downloadUrl ?: "${extension.repoUrl}/apk/${extension.apkName}"
+     }
+ 
+     private fun ExtensionJsonObject.extractLibVersion(): Double {
+-        return version.substringBeforeLast('.').toDouble()
++        return version.substringBeforeLast('.').toDoubleOrNull() ?: Double.NaN
+     }
+ }
+ 
+--- /dev/null
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/extension/api/RepoCatalog.kt
+@@ -0,0 +1,43 @@
++package eu.kanade.tachiyomi.extension.api
++
++import eu.kanade.tachiyomi.extension.model.Extension
++import eu.kanade.tachiyomi.extension.util.ExtensionLoader
++import mihon.domain.extensionrepo.model.ExtensionRepo
++import mihon.domain.extensionrepo.service.RepoAddress
++import mihon.domain.extensionrepo.service.RepoIndex
++
++private val packageName = Regex("[a-zA-Z][a-zA-Z0-9_]*(?:\\.[a-zA-Z0-9_]+)+")
++internal fun validPackage(name: String) = name.length <= 200 && packageName.matches(name)
++
++internal fun RepoIndex.Catalog.toAvailable(repo: ExtensionRepo): List<Extension.Available> =
++    entries.mapNotNull { item ->
++        val version = item.api.toDoubleOrNull() ?: return@mapNotNull null
++        val apk = RepoAddress.https(item.resources.apk) ?: return@mapNotNull null
++        if (!ExtensionLoader.supports(version) || !validPackage(item.pkg) || item.code <= 0 ||
++            item.name.isBlank() || item.version.isBlank()
++        ) return@mapNotNull null
++
++        val sources = item.sources.map {
++            val lang = when (it.lang) {
++                "mul" -> "all"
++                "und" -> "other"
++                else -> it.lang
++            }
++            Extension.Available.Source(it.id, lang, it.name, it.url)
++        }
++        Extension.Available(
++            name = item.name,
++            pkgName = item.pkg,
++            versionName = item.version,
++            versionCode = item.code,
++            libVersion = version,
++            lang = sources.map { it.lang }.distinct().singleOrNull() ?: "all",
++            isNsfw = item.warning >= 2,
++            sources = sources,
++            apkName = apk.pathSegments.last(),
++            iconUrl = RepoAddress.https(item.resources.icon)?.toString().orEmpty(),
++            repoUrl = repo.baseUrl,
++            downloadUrl = apk.toString(),
++            signingKey = repo.signingKeyFingerprint,
++        )
++    }.distinctBy { it.pkgName }
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/extension/model/Extension.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/extension/model/Extension.kt
+@@ -43,7 +43,12 @@
+         val apkName: String,
+         val iconUrl: String,
+         val repoUrl: String,
++        val downloadUrl: String? = null,
++        val signingKey: String? = null,
+     ) : Extension() {
++
++        // A language row in GetExtensionsByType uses "package-sourceId" for its UI key.
++        val installPackage: String get() = pkgName.substringBefore('-')
+ 
+         data class Source(
+             val id: Long,
+--- /dev/null
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/extension/util/CatalogAdapter.kt
+@@ -0,0 +1,29 @@
++package eu.kanade.tachiyomi.extension.util
++
++import eu.kanade.tachiyomi.source.CatalogueSource
++import eu.kanade.tachiyomi.source.Source
++import eu.kanade.tachiyomi.source.model.FilterList
++import eu.kanade.tachiyomi.source.model.SChapter
++import eu.kanade.tachiyomi.source.model.SManga
++
++/** API 1.6 permits implementing Source directly. Keep such catalogs visible in Explore. */
++internal class CatalogAdapter(private val source: Source) : CatalogueSource {
++    override val id get() = source.id
++    override val name get() = source.name
++    override val lang get() = source.lang
++    override val supportsLatest get() = source.supportsLatest
++    override fun getFilterList() = source.getFilterList()
++    override suspend fun getPopularManga(page: Int) = source.getPopularManga(page)
++    override suspend fun getLatestUpdates(page: Int) = source.getLatestUpdates(page)
++    override suspend fun getSearchManga(page: Int, query: String, filters: FilterList) =
++        source.getSearchManga(page, query, filters)
++
++    override suspend fun getMangaUpdate(
++        manga: SManga,
++        chapters: List<SChapter>,
++        fetchDetails: Boolean,
++        fetchChapters: Boolean,
++    ) = source.getMangaUpdate(manga, chapters, fetchDetails, fetchChapters)
++
++    override suspend fun getPageList(chapter: SChapter) = source.getPageList(chapter)
++}
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/extension/util/ExtensionInstaller.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/extension/util/ExtensionInstaller.kt
+@@ -50,7 +50,7 @@
+      * @param url The url of the apk.
+      * @param extension The extension to install.
+      */
+-    fun downloadAndInstall(url: String, extension: Extension): Flow<InstallStep> {
++    fun downloadAndInstall(url: String, extension: Extension.Available): Flow<InstallStep> {
+         val downloadId = extension.pkgName.hashCode().toLong()
+         cancelInstall(extension.pkgName)
+ 
+@@ -58,24 +58,24 @@
+         activeSteps[downloadId] = step
+ 
+         val job = scope.launch {
+-            val tmpFile = File(context.cacheDir, "extension_${extension.pkgName}.apk")
++            val tmpFile = File(context.cacheDir, "extension_${java.util.UUID.randomUUID()}.apk")
+             try {
+                 step.value = InstallStep.Downloading
+                 val request = Request.Builder().url(url).build()
+-                val response = httpClient.newCall(request).execute()
+-
+-                if (!response.isSuccessful) {
+-                    throw Exception("Failed to download extension")
++                httpClient.newCall(request).execute().use { response ->
++                    check(response.isSuccessful && response.request.url.isHttps)
++                    response.body.byteStream().use { input ->
++                        tmpFile.outputStream().use { output -> input.copyTo(output) }
++                    }
+                 }
+-                response.body.byteStream().use { input ->
+-                    tmpFile.outputStream().use { output ->
+-                        input.copyTo(output)
+-                    }
++                check(ExtensionLoader.matchesCatalog(context, tmpFile, extension)) {
++                    "Downloaded package does not match its repository entry or signing key"
+                 }
+ 
+                 step.value = InstallStep.Installing
+                 installApk(downloadId, tmpFile)
+             } catch (e: Exception) {
++                tmpFile.delete()
+                 if (e is InterruptedException) {
+                     // Canceled
+                 } else {
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/extension/util/ExtensionLoader.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/extension/util/ExtensionLoader.kt
+@@ -50,8 +50,17 @@
+     private const val METADATA_SOURCE_CLASS = "tachiyomi.extension.class"
+     private const val METADATA_SOURCE_FACTORY = "tachiyomi.extension.factory"
+     private const val METADATA_NSFW = "tachiyomi.extension.nsfw"
+-    const val LIB_VERSION_MIN = 1.4
+-    const val LIB_VERSION_MAX = 1.5
++    fun supports(version: Double) = version == 1.4 || version == 1.5 || version == 1.6
++
++    fun matchesCatalog(context: Context, file: File, expected: Extension.Available): Boolean {
++        val pkg = context.packageManager.getPackageArchiveInfo(file.absolutePath, PACKAGE_FLAGS) ?: return false
++        if (!isPackageAnExtension(pkg) || pkg.packageName != expected.installPackage ||
++            PackageInfoCompat.getLongVersionCode(pkg) != expected.versionCode
++        ) return false
++        val signatures = getSignatures(pkg).orEmpty()
++        return signatures.isNotEmpty() &&
++            (expected.signingKey == null || signatures.any { it.equals(expected.signingKey, true) })
++    }
+ 
+     @Suppress("DEPRECATION")
+     private val PACKAGE_FLAGS = PackageManager.GET_CONFIGURATIONS or
+@@ -229,7 +238,9 @@
+         val appInfo = pkgInfo.applicationInfo!!
+         val pkgName = pkgInfo.packageName
+ 
+-        val extName = pkgManager.getApplicationLabel(appInfo).toString().substringAfter("Tachiyomi: ")
++        val metadata = appInfo.metaData ?: return LoadResult.Error
++        val extName = metadata.getString("tachiyomix.name")
++            ?: pkgManager.getApplicationLabel(appInfo).toString().substringAfter("Tachiyomi: ")
+         val versionName = pkgInfo.versionName
+         val versionCode = PackageInfoCompat.getLongVersionCode(pkgInfo)
+ 
+@@ -239,12 +250,10 @@
+         }
+ 
+         // Validate lib version
+-        val libVersion = versionName.substringBeforeLast('.').toDoubleOrNull()
+-        if (libVersion == null || libVersion < LIB_VERSION_MIN || libVersion > LIB_VERSION_MAX) {
+-            logcat(LogPriority.WARN) {
+-                "Lib version is $libVersion, while only versions " +
+-                    "$LIB_VERSION_MIN to $LIB_VERSION_MAX are allowed"
+-            }
++        val libVersion = metadata.getFloat("tachiyomix.extensionLib").takeIf { it > 0f }
++            ?.toString()?.toDoubleOrNull() ?: versionName.substringBeforeLast('.').toDoubleOrNull()
++        if (libVersion == null || !supports(libVersion)) {
++            logcat(LogPriority.WARN) { "Unsupported extension API $libVersion" }
+             return LoadResult.Error
+         }
+ 
+@@ -265,7 +274,7 @@
+             return LoadResult.Untrusted(extension)
+         }
+ 
+-        val isNsfw = appInfo.metaData.getInt(METADATA_NSFW) == 1
++        val isNsfw = metadata.getInt("tachiyomix.contentWarning") > 0 || metadata.getInt(METADATA_NSFW) == 1
+         if (!loadNsfwSource && isNsfw) {
+             logcat(LogPriority.WARN) { "NSFW extension $pkgName not allowed" }
+             return LoadResult.Error
+@@ -278,7 +287,8 @@
+             return LoadResult.Error
+         }
+ 
+-        val sources = appInfo.metaData.getString(METADATA_SOURCE_CLASS)!!
++        val classes = metadata.getString(METADATA_SOURCE_CLASS) ?: return LoadResult.Error
++        val sources = classes
+             .split(";")
+             .map {
+                 val sourceClass = it.trim()
+@@ -301,7 +311,10 @@
+                 }
+             }
+ 
+-        val langs = sources.filterIsInstance<CatalogueSource>()
++        val compatible = sources.map {
++            if (libVersion == 1.6 && it !is CatalogueSource) CatalogAdapter(it) else it
++        }
++        val langs = compatible.filterIsInstance<CatalogueSource>()
+             .map { it.lang }
+             .toSet()
+         val lang = when (langs.size) {
+@@ -318,7 +331,7 @@
+             libVersion = libVersion,
+             lang = lang,
+             isNsfw = isNsfw,
+-            sources = sources,
++            sources = compatible,
+             pkgFactory = appInfo.metaData.getString(METADATA_SOURCE_FACTORY),
+             icon = appInfo.loadIcon(pkgManager),
+             isShared = extensionInfo.isShared,
+@@ -365,7 +378,7 @@
+      */
+     private fun getSignatures(pkgInfo: PackageInfo): List<String>? {
+         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+-            val signingInfo = pkgInfo.signingInfo!!
++            val signingInfo = pkgInfo.signingInfo ?: return null
+             if (signingInfo.hasMultipleSigners()) {
+                 signingInfo.apkContentsSigners
+             } else {
+--- a/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/main/MainActivity.kt
++++ b/Orpheus/app/src/main/java/eu/kanade/tachiyomi/ui/main/MainActivity.kt
+@@ -579,7 +579,10 @@
+                     navigator.push(RestoreBackupScreen(intent.data.toString()))
+                 }
+                 // Deep link to add extension repo
+-                else if (intent.scheme == "tachiyomi" && intent.data?.host == "add-repo") {
++                else if (
++                    (intent.scheme == "tachiyomi" && intent.data?.host == "add-repo") ||
++                    (intent.scheme == "mihon" && intent.data?.host == "extension-store")
++                ) {
+                     intent.data?.getQueryParameter("url")?.let { repoUrl ->
+                         navigator.popUntilRoot()
+                         navigator.push(ExtensionReposScreen(repoUrl))
+--- /dev/null
++++ b/Orpheus/app/src/test/java/eu/kanade/tachiyomi/extension/api/RepoCatalogTest.kt
+@@ -0,0 +1,167 @@
++@file:OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
++
++package eu.kanade.tachiyomi.extension.api
++
++import eu.kanade.tachiyomi.extension.util.CatalogAdapter
++import eu.kanade.tachiyomi.network.NetworkHelper
++import eu.kanade.tachiyomi.source.Source
++import eu.kanade.tachiyomi.source.model.SChapter
++import eu.kanade.tachiyomi.source.model.SManga
++import eu.kanade.tachiyomi.source.model.SMangaUpdate
++import io.mockk.coEvery
++import io.mockk.coVerify
++import io.mockk.every
++import io.mockk.mockk
++import kotlinx.coroutines.runBlocking
++import kotlinx.serialization.json.Json
++import kotlinx.serialization.protobuf.ProtoBuf
++import mihon.domain.extensionrepo.interactor.CreateExtensionRepo
++import mihon.domain.extensionrepo.repository.ExtensionRepoRepository
++import mihon.domain.extensionrepo.service.ExtensionRepoService
++import mihon.domain.extensionrepo.service.RepoAddress
++import mihon.domain.extensionrepo.service.RepoIndex
++import okhttp3.OkHttpClient
++import okhttp3.Protocol
++import okhttp3.Response
++import okhttp3.ResponseBody.Companion.toResponseBody
++import org.junit.jupiter.api.Assertions.assertEquals
++import org.junit.jupiter.api.Assertions.assertFalse
++import org.junit.jupiter.api.Assertions.assertNull
++import org.junit.jupiter.api.Assertions.assertThrows
++import org.junit.jupiter.api.Assertions.assertTrue
++import org.junit.jupiter.api.Test
++import java.io.ByteArrayOutputStream
++import java.io.File
++import java.util.zip.GZIPOutputStream
++
++class RepoCatalogTest {
++    private val key = "https://repo.example.org/repo/index.pb"
++    private val git = "https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.pb"
++    private val sha = "1a".repeat(32)
++    private val source = RepoIndex.Source(87342910234982132L, "أمثلة", "ar", "https://books.example.org")
++    private val entry = RepoIndex.Entry(
++        "Books", "org.example.books", RepoIndex.Resources("https://cdn.example.org/app.apk"),
++        "1.6", 106011, "1.6.11", 1, listOf(source),
++    )
++    private val index = RepoIndex(
++        "Examples", "EX", sha, RepoIndex.Contact("https://example.org"), RepoIndex.Catalog(listOf(entry)),
++    )
++    private val bytes = ProtoBuf.encodeToByteArray(RepoIndex.serializer(), index)
++    private val gzip = ByteArrayOutputStream().apply { GZIPOutputStream(this).use { it.write(bytes) } }.toByteArray()
++
++    @Test
++    fun screenshotAndOldLinksIdentifyOneRepo() {
++        for (url in listOf(
++            RepoAddress.KEIYOUSHI, git, git.replace("index.pb", "index.min.json"),
++            "  https://github.com/keiyoushi/extensions/blob/repo/index.pb?raw=true ",
++            git.replace("/repo/", "/refs/heads/repo/"),
++        )) assertEquals(git, RepoAddress.parse(url))
++        assertEquals(git, RepoAddress.canonical(git.removeSuffix("/index.pb")))
++        assertEquals(key, RepoAddress.indexUrl(RepoAddress.canonical(key)))
++    }
++
++    @Test
++    fun legacyRowsRetainTheirDirectory() {
++        val legacy = "https://example.org/repo/index.min.json"
++        assertEquals("https://example.org/repo", RepoAddress.parse(legacy))
++        assertEquals(legacy, RepoAddress.indexUrl(requireNotNull(RepoAddress.parse(legacy))))
++    }
++
++    @Test
++    fun rejectsMalformedLinksAndCredentials() {
++        listOf("http://a.org/index.pb", "https://user@a.org/index.pb", "https://a.org/file.pb",
++            "https://a.org/index.pb?token=abc", "https://github.com/a/b/index.pb", "bad",
++        ).forEach { assertNull(RepoAddress.parse(it)) }
++    }
++
++    @Test
++    fun compressedAndDecodedBodiesProduceSameRows() {
++        listOf(bytes, gzip).forEach {
++            val decoded = RepoIndex.read(it.inputStream())
++            val ext = decoded.catalog!!.toAvailable(decoded.metadata(key)).single()
++            assertEquals("ar", ext.lang)
++            assertEquals(source.id, ext.sources.single().id)
++            assertEquals(entry.resources.apk, ext.downloadUrl)
++            assertEquals(sha, ext.signingKey)
++            assertEquals(entry.pkg, ext.copy(pkgName = "${ext.pkgName}-${source.id}").installPackage)
++            assertFalse(ext.isNsfw)
++        }
++    }
++
++    @Test
++    fun entriesUseCompatibleVersionsSecureUrlsAndContentFilters() {
++        val valid = entry.copy(warning = 2, sources = listOf(source, source.copy(lang = "en")))
++        val catalog = RepoIndex.Catalog(listOf(
++            entry.copy(api = "1.7"), entry.copy(pkg = "../unsafe"),
++            entry.copy(resources = RepoIndex.Resources("http://example.org/not-secure.apk")), valid,
++        ))
++        val item = catalog.toAvailable(index.metadata(key)).single()
++        assertTrue(item.isNsfw)
++        assertEquals("all", item.lang)
++    }
++
++    @Test
++    fun rejectsTruncatedBodiesAndChangedKeys() {
++        assertThrows(Exception::class.java) { RepoIndex.read(gzip.take(10).toByteArray().inputStream()) }
++        assertThrows(IllegalArgumentException::class.java) { index.metadata(git) }
++        assertThrows(IllegalArgumentException::class.java) { index.copy(fingerprint = "bad").metadata(key) }
++    }
++
++    private fun service(body: ByteArray, url: String): ExtensionRepoService {
++        val network = mockk<NetworkHelper>()
++        every { network.client } returns OkHttpClient.Builder().addInterceptor {
++            assertEquals(url, it.request().url.toString())
++            Response.Builder().request(it.request()).protocol(Protocol.HTTP_1_1)
++                .message("OK").code(200).body(body.toResponseBody()).build()
++        }.build()
++        return ExtensionRepoService(network, Json { ignoreUnknownKeys = true })
++    }
++
++    @Test
++    fun addSavesMetadataAndRechecksSignerOnRefresh() = runBlocking {
++        val data = mockk<ExtensionRepoRepository>(relaxed = true)
++        coEvery { data.getAll() } returns emptyList()
++        val service = service(gzip, key)
++        assertEquals(CreateExtensionRepo.Result.Success, CreateExtensionRepo(data, service).await(key))
++        coVerify { data.insertRepo(key, "Examples", "EX", "https://example.org", sha) }
++        assertEquals(entry, service.catalog(index.metadata(key)).entries.single())
++        assertThrows(IllegalArgumentException::class.java) {
++            runBlocking { service.catalog(index.metadata(key).copy(signingKeyFingerprint = "b".repeat(64))) }
++        }
++        Unit
++    }
++
++    @Test
++    fun combinedSourceApiDrivesBothLegacyActions() = runBlocking {
++        val source = CatalogAdapter(object : Source {
++            override val name = "Test"
++            override val id = 123L
++            override val lang = "ar"
++            override suspend fun getMangaUpdate(
++                manga: SManga,
++                chapters: List<SChapter>,
++                fetchDetails: Boolean,
++                fetchChapters: Boolean,
++            ): SMangaUpdate {
++                if (fetchDetails) manga.title = "Example"
++                return SMangaUpdate(manga, if (fetchChapters) listOf(SChapter.create()) else chapters)
++            }
++        })
++        assertEquals("Example", source.getMangaDetails(SManga.create()).title)
++        assertEquals(1, source.getChapterList(SManga.create()).size)
++    }
++
++    @Test
++    fun replayOperatorSuppliedCatalogIfPresent() = runBlocking {
++        val path = System.getenv("ORPHEUS_REPO_FIXTURE") ?: return@runBlocking
++        val service = service(File(path).readBytes(), git)
++        val meta = requireNotNull(service.fetchRepoDetails(requireNotNull(RepoAddress.parse(RepoAddress.KEIYOUSHI))))
++        assertEquals("Keiyoushi", meta.name)
++        val catalog = service.catalog(meta)
++        val extensions = catalog.toAvailable(meta)
++        println("Decoded ${catalog.entries.size}, mapped ${extensions.size}, Arabic ${extensions.count { it.lang == "ar" }}")
++        assertTrue(extensions.size > 100)
++        assertTrue(extensions.any { it.lang == "ar" && it.pkgName.endsWith(".azora") })
++        assertTrue(extensions.all { it.downloadUrl?.startsWith("https://") == true })
++    }
++}
+--- a/Orpheus/domain/src/main/java/mihon/domain/extensionrepo/interactor/CreateExtensionRepo.kt
++++ b/Orpheus/domain/src/main/java/mihon/domain/extensionrepo/interactor/CreateExtensionRepo.kt
+@@ -5,23 +5,19 @@
+ import mihon.domain.extensionrepo.model.ExtensionRepo
+ import mihon.domain.extensionrepo.repository.ExtensionRepoRepository
+ import mihon.domain.extensionrepo.service.ExtensionRepoService
+-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
++import mihon.domain.extensionrepo.service.RepoAddress
+ import tachiyomi.core.common.util.system.logcat
+ 
+ class CreateExtensionRepo(
+     private val repository: ExtensionRepoRepository,
+     private val service: ExtensionRepoService,
+ ) {
+-    private val repoRegex = """^https://.*/index\.min\.json$""".toRegex()
+-
+     suspend fun await(indexUrl: String): Result {
+-        val formattedIndexUrl = indexUrl.toHttpUrlOrNull()
+-            ?.toString()
+-            ?.takeIf { it.matches(repoRegex) }
+-            ?: return Result.InvalidUrl
+-
+-        val baseUrl = formattedIndexUrl.removeSuffix("/index.min.json")
+-        return service.fetchRepoDetails(baseUrl)?.let { insert(it) } ?: Result.InvalidUrl
++        val key = RepoAddress.parse(indexUrl) ?: return Result.InvalidUrl
++        if (repository.getAll().any { RepoAddress.parse(RepoAddress.indexUrl(it.baseUrl)) == key }) {
++            return Result.RepoAlreadyExists
++        }
++        return service.fetchRepoDetails(key)?.let { insert(it) } ?: Result.Error
+     }
+ 
+     private suspend fun insert(repo: ExtensionRepo): Result {
+--- a/Orpheus/domain/src/main/java/mihon/domain/extensionrepo/service/ExtensionRepoDto.kt
++++ b/Orpheus/domain/src/main/java/mihon/domain/extensionrepo/service/ExtensionRepoDto.kt
+@@ -11,7 +11,7 @@
+ @Serializable
+ data class ExtensionRepoDto(
+     val name: String,
+-    val shortName: String?,
++    val shortName: String? = null,
+     val website: String,
+     val signingKeyFingerprint: String,
+ )
+--- a/Orpheus/domain/src/main/java/mihon/domain/extensionrepo/service/ExtensionRepoService.kt
++++ b/Orpheus/domain/src/main/java/mihon/domain/extensionrepo/service/ExtensionRepoService.kt
+@@ -4,33 +4,64 @@
+ import eu.kanade.tachiyomi.network.NetworkHelper
+ import eu.kanade.tachiyomi.network.awaitSuccess
+ import eu.kanade.tachiyomi.network.parseAs
++import kotlinx.coroutines.CancellationException
+ import kotlinx.serialization.json.Json
+ import logcat.LogPriority
+ import mihon.domain.extensionrepo.model.ExtensionRepo
+ import tachiyomi.core.common.util.lang.withIOContext
+ import tachiyomi.core.common.util.system.logcat
++import java.io.InputStream
++import java.util.concurrent.ConcurrentHashMap
+ 
+ class ExtensionRepoService(
+     networkHelper: NetworkHelper,
+     private val json: Json,
+ ) {
+     val client = networkHelper.client
++    private val pending = ConcurrentHashMap<String, Pair<Long, RepoIndex>>()
+ 
+-    suspend fun fetchRepoDetails(
+-        repo: String,
+-    ): ExtensionRepo? {
+-        return withIOContext {
+-            try {
+-                with(json) {
+-                    client.newCall(GET("$repo/repo.json"))
+-                        .awaitSuccess()
+-                        .parseAs<ExtensionRepoMetaDto>()
+-                        .toExtensionRepo(baseUrl = repo)
+-                }
+-            } catch (e: Exception) {
+-                logcat(LogPriority.ERROR, e) { "Failed to fetch repo details" }
+-                null
+-            }
++    private suspend fun <T> read(url: String, decode: (InputStream) -> T): T {
++        requireNotNull(RepoAddress.https(url))
++        return client.newCall(GET(url)).awaitSuccess().use {
++            require(it.request.url.isHttps)
++            decode(it.body.byteStream())
+         }
+     }
++
++    suspend fun fetchRepoDetails(repo: String): ExtensionRepo? = withIOContext {
++        try {
++            val key = RepoAddress.canonical(repo)
++            if (key.endsWith("/index.pb")) {
++                val index = read(key, RepoIndex::read)
++                val metadata = index.metadata(repo)
++                // Reuse the just-validated response for the following extension refresh.
++                if (pending.size >= 3) pending.clear()
++                pending[key] = System.nanoTime() to index
++                metadata
++            } else {
++                with(json) {
++                    client.newCall(GET("$key/repo.json")).awaitSuccess().use { response ->
++                        require(response.request.url.isHttps)
++                        response.parseAs<ExtensionRepoMetaDto>().toExtensionRepo(repo)
++                    }
++                }
++            }
++        } catch (e: CancellationException) {
++            throw e
++        } catch (e: Exception) {
++            logcat(LogPriority.ERROR, e) { "Failed to fetch repo details" }
++            null
++        }
++    }
++
++    suspend fun catalog(repo: ExtensionRepo): RepoIndex.Catalog {
++        val key = RepoAddress.canonical(repo.baseUrl)
++        val index = pending.remove(key)?.takeIf { System.nanoTime() - it.first < 30_000_000_000L }?.second
++            ?: read(key, RepoIndex::read)
++        val metadata = index.metadata(repo.baseUrl)
++        require(metadata.signingKeyFingerprint.equals(repo.signingKeyFingerprint, true)) {
++            "Repository signing key changed"
++        }
++        return index.catalog ?: read(requireNotNull(index.catalogUrl), RepoIndex::readCatalog)
++    }
+ }
+--- /dev/null
++++ b/Orpheus/domain/src/main/java/mihon/domain/extensionrepo/service/RepoIndex.kt
+@@ -0,0 +1,132 @@
++@file:OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
++
++package mihon.domain.extensionrepo.service
++
++import kotlinx.serialization.Serializable
++import kotlinx.serialization.protobuf.ProtoBuf
++import kotlinx.serialization.protobuf.ProtoNumber
++import mihon.domain.extensionrepo.model.ExtensionRepo
++import okhttp3.HttpUrl
++import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
++import java.io.BufferedInputStream
++import java.io.ByteArrayOutputStream
++import java.io.InputStream
++import java.util.zip.GZIPInputStream
++
++/** JSON rows retain their original directory key. New protobuf rows use the full index URL.
++ * This keeps the database, restore format and remove action compatible with 2.0.0. */
++object RepoAddress {
++    const val KEIYOUSHI = "https://github.com/keiyoushi/extensions/raw/repo/index.pb"
++    private const val KEI_BASE = "https://raw.githubusercontent.com/keiyoushi/extensions/repo"
++    private const val KEI_SHA = "9add655a78e96c4ec7a53ef89dccb557cb5d767489fac5e785d671a5a75d4da2"
++
++    fun https(input: String): HttpUrl? = input.toHttpUrlOrNull()?.takeIf {
++        it.isHttps && it.username.isEmpty() && it.password.isEmpty() &&
++            input.none { ch -> ch.isISOControl() || ch == '\\' }
++    }
++
++    fun parse(input: String): String? {
++        val url = https(input.trim()) ?: return null
++        if (url.query != null && url.query !in listOf("raw=true", "raw=1")) return null
++        val segments = url.encodedPathSegments.dropLastWhile { it.isEmpty() }
++        val file = segments.lastOrNull() ?: return null
++        if (file != "index.pb" && file != "index.min.json") return null
++        val builder = url.newBuilder().query(null).fragment(null)
++        var path = segments
++        if (url.host == "github.com") {
++            if (url.port != 443 || segments.size < 5 || segments[2] !in listOf("raw", "blob")) return null
++            builder.host("raw.githubusercontent.com")
++            path = segments.take(2) + segments.drop(3)
++        }
++        if (builder.build().host == "raw.githubusercontent.com" && path.take(4).takeLast(2) == listOf("refs", "heads")) {
++            path = path.take(2) + path.drop(4)
++        }
++        val base = builder.encodedPath("/" + path.dropLast(1).joinToString("/")).build().toString().trimEnd('/')
++        if (base.equals(KEI_BASE, ignoreCase = true)) return "$KEI_BASE/index.pb"
++        return if (file == "index.pb") "$base/index.pb" else base
++    }
++
++    fun indexUrl(key: String): String = if (key.endsWith("/index.pb")) key else "$key/index.min.json"
++
++    fun canonical(key: String): String = requireNotNull(parse(indexUrl(key)))
++
++    fun checkKey(key: String, sha: String) {
++        require(sha.matches(Regex("[a-fA-F0-9]{64}"))) { "Invalid signing fingerprint" }
++        if (key == "$KEI_BASE/index.pb") require(sha.equals(KEI_SHA, true)) { "Unexpected Keiyoushi certificate" }
++    }
++}
++
++@Serializable
++data class RepoIndex(
++    @ProtoNumber(1) val name: String,
++    @ProtoNumber(2) val badge: String = "",
++    @ProtoNumber(3) val fingerprint: String,
++    @ProtoNumber(4) val contact: Contact,
++    @ProtoNumber(101) val catalog: Catalog? = null,
++    @ProtoNumber(102) val catalogUrl: String? = null,
++) {
++    @Serializable
++    data class Contact(@ProtoNumber(1) val website: String)
++
++    @Serializable
++    data class Catalog(@ProtoNumber(1) val entries: List<Entry> = emptyList())
++
++    @Serializable
++    data class Entry(
++        @ProtoNumber(1) val name: String,
++        @ProtoNumber(2) val pkg: String,
++        @ProtoNumber(3) val resources: Resources,
++        @ProtoNumber(4) val api: String,
++        @ProtoNumber(5) val code: Long,
++        @ProtoNumber(6) val version: String,
++        @ProtoNumber(7) val warning: Int = 0,
++        @ProtoNumber(8) val sources: List<Source> = emptyList(),
++    )
++
++    @Serializable
++    data class Resources(@ProtoNumber(1) val apk: String, @ProtoNumber(2) val icon: String = "")
++
++    @Serializable
++    data class Source(
++        @ProtoNumber(1) val id: Long,
++        @ProtoNumber(2) val name: String,
++        @ProtoNumber(3) val lang: String,
++        @ProtoNumber(4) val url: String = "",
++    )
++
++    fun metadata(key: String): ExtensionRepo {
++        RepoAddress.checkKey(RepoAddress.canonical(key), fingerprint)
++        require(name.isNotBlank() && RepoAddress.https(contact.website) != null)
++        require(catalog != null || catalogUrl?.let(RepoAddress::https) != null)
++        return ExtensionRepo(key, name, badge.ifBlank { null }, contact.website, fingerprint.lowercase())
++    }
++
++    companion object {
++        private const val LIMIT = 12 * 1024 * 1024
++
++        fun read(input: InputStream): RepoIndex = ProtoBuf.decodeFromByteArray(serializer(), unpack(input))
++
++        fun readCatalog(input: InputStream): Catalog =
++            ProtoBuf.decodeFromByteArray(Catalog.serializer(), unpack(input))
++
++        // Some servers set Content-Encoding, others serve gzipped bytes directly.
++        private fun unpack(input: InputStream): ByteArray {
++            val source = BufferedInputStream(input)
++            source.mark(2)
++            val compressed = source.read() == 0x1f && source.read() == 0x8b
++            source.reset()
++            val stream = if (compressed) GZIPInputStream(source) else source
++            return stream.use {
++                val output = ByteArrayOutputStream()
++                val buffer = ByteArray(16384)
++                while (true) {
++                    val n = it.read(buffer)
++                    if (n < 0) break
++                    require(output.size() + n <= LIMIT) { "Extension catalog too large" }
++                    output.write(buffer, 0, n)
++                }
++                output.toByteArray()
++            }
++        }
++    }
++}
+--- a/Orpheus/i18n/src/commonMain/moko-resources/ar/strings.xml
++++ b/Orpheus/i18n/src/commonMain/moko-resources/ar/strings.xml
+@@ -764,7 +764,10 @@
+     <string name="ext_revoke_trust">إبطال الإضافات غير الموثوق بها</string>
+     <string name="label_extension_repos">مستودع الإضافات</string>
+     <string name="label_add_repo_input">رابط المستودع</string>
+-    <string name="action_add_repo_message">إضافة مستودعات إضافية إلى %s. يجب أن يكون هذا الرابط ينتهي بـ \"index.min.json\".</string>
++    <string name="action_add_repo_message">ألصق رابط مستودع ملحقات عبر HTTPS في %s ينتهي بـ index.pb أو index.min.json.</string>
++    <string name="repo_use_keiyoushi">استخدام Keiyoushi</string>
++    <string name="repo_trust_notice">عند إضافة مستودع، ستثق بمفتاح توقيعه. أضف المستودعات الموثوقة فقط.</string>
++    <string name="repo_read_failed">تعذّرت قراءة المستودع أو التحقق منه. تأكد من الرابط والاتصال ثم أعد المحاولة.</string>
+     <string name="error_repo_exists">هذا المستودع موجود بالفعل!</string>
+     <string name="action_delete_repo">حذف المستودع</string>
+     <string name="invalid_repo_name">رابط المستودع غير صالح</string>
+--- a/Orpheus/i18n/src/commonMain/moko-resources/base/strings.xml
++++ b/Orpheus/i18n/src/commonMain/moko-resources/base/strings.xml
+@@ -367,7 +367,10 @@
+     <string name="information_empty_repos">You have no repos set.</string>
+     <string name="action_add_repo">Add repo</string>
+     <string name="label_add_repo_input">Repo URL</string>
+-    <string name="action_add_repo_message">Add additional repos to %s. This should be a URL that ends with \"index.min.json\".</string>
++    <string name="action_add_repo_message">Paste an HTTPS extension repo link for %s ending in index.pb or index.min.json.</string>
++    <string name="repo_use_keiyoushi">Use Keiyoushi</string>
++    <string name="repo_trust_notice">Adding a repo trusts its signing key. Only add repos you trust.</string>
++    <string name="repo_read_failed">Could not read or verify this repo. Check the URL and connection, then retry.</string>
+     <string name="error_repo_exists">This repo already exists!</string>
+     <string name="action_delete_repo">Delete repo</string>
+     <string name="invalid_repo_name">Invalid repo URL</string>
+--- a/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/CatalogueSource.kt
++++ b/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/CatalogueSource.kt
+@@ -15,7 +15,7 @@
+     /**
+      * Whether the source has support for latest updates.
+      */
+-    val supportsLatest: Boolean
++    override val supportsLatest: Boolean
+ 
+     /**
+      * Get a page with a list of manga.
+@@ -24,7 +24,7 @@
+      * @param page the page number to retrieve.
+      */
+     @Suppress("DEPRECATION")
+-    suspend fun getPopularManga(page: Int): MangasPage {
++    override suspend fun getPopularManga(page: Int): MangasPage {
+         return fetchPopularManga(page).awaitSingle()
+     }
+ 
+@@ -37,7 +37,7 @@
+      * @param filters the list of filters to apply.
+      */
+     @Suppress("DEPRECATION")
+-    suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
++    override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
+         return fetchSearchManga(page, query, filters).awaitSingle()
+     }
+ 
+@@ -48,14 +48,14 @@
+      * @param page the page number to retrieve.
+      */
+     @Suppress("DEPRECATION")
+-    suspend fun getLatestUpdates(page: Int): MangasPage {
++    override suspend fun getLatestUpdates(page: Int): MangasPage {
+         return fetchLatestUpdates(page).awaitSingle()
+     }
+ 
+     /**
+      * Returns the list of filters for the source.
+      */
+-    fun getFilterList(): FilterList
++    override fun getFilterList(): FilterList = FilterList()
+ 
+     @Deprecated(
+         "Use the non-RxJava API instead",
+--- a/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/Source.kt
++++ b/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/Source.kt
+@@ -1,6 +1,9 @@
+ package eu.kanade.tachiyomi.source
+ 
++import eu.kanade.tachiyomi.source.model.FilterList
++import eu.kanade.tachiyomi.source.model.MangasPage
+ import eu.kanade.tachiyomi.source.model.Page
++import eu.kanade.tachiyomi.source.model.SMangaUpdate
+ import eu.kanade.tachiyomi.source.model.SChapter
+ import eu.kanade.tachiyomi.source.model.SManga
+ import eu.kanade.tachiyomi.util.awaitSingle
+@@ -15,6 +18,24 @@
+      * ID for the source. Must be unique.
+      */
+     val id: Long
++
++    val supportsLatest: Boolean get() = false
++    fun getFilterList(): FilterList = FilterList()
++    suspend fun getPopularManga(page: Int): MangasPage = throw UnsupportedOperationException()
++    suspend fun getLatestUpdates(page: Int): MangasPage = throw UnsupportedOperationException()
++    suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage =
++        throw UnsupportedOperationException()
++
++    @Suppress("DEPRECATION")
++    suspend fun getMangaUpdate(
++        manga: SManga,
++        chapters: List<SChapter>,
++        fetchDetails: Boolean,
++        fetchChapters: Boolean,
++    ): SMangaUpdate = SMangaUpdate(
++        if (fetchDetails) fetchMangaDetails(manga).awaitSingle() else manga,
++        if (fetchChapters) fetchChapterList(manga).awaitSingle() else chapters,
++    )
+ 
+     /**
+      * Name of the source.
+@@ -33,7 +54,7 @@
+      */
+     @Suppress("DEPRECATION")
+     suspend fun getMangaDetails(manga: SManga): SManga {
+-        return fetchMangaDetails(manga).awaitSingle()
++        return getMangaUpdate(manga, emptyList(), true, false).manga
+     }
+ 
+     /**
+@@ -45,7 +66,7 @@
+      */
+     @Suppress("DEPRECATION")
+     suspend fun getChapterList(manga: SManga): List<SChapter> {
+-        return fetchChapterList(manga).awaitSingle()
++        return getMangaUpdate(manga, emptyList(), false, true).chapters
+     }
+ 
+     /**
+--- a/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SChapter.kt
++++ b/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SChapter.kt
+@@ -2,9 +2,13 @@
+ 
+ package eu.kanade.tachiyomi.source.model
+ 
++import kotlinx.serialization.json.JsonObject
++
+ import java.io.Serializable
+ 
+ interface SChapter : Serializable {
++
++    var memo: JsonObject
+ 
+     var url: String
+ 
+@@ -17,6 +21,7 @@
+     var scanlator: String?
+ 
+     fun copyFrom(other: SChapter) {
++        memo = other.memo
+         name = other.name
+         url = other.url
+         date_upload = other.date_upload
+--- a/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SChapterImpl.kt
++++ b/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SChapterImpl.kt
+@@ -2,7 +2,11 @@
+ 
+ package eu.kanade.tachiyomi.source.model
+ 
++import kotlinx.serialization.json.JsonObject
++
+ class SChapterImpl : SChapter {
++
++    override var memo: JsonObject = JsonObject(emptyMap())
+ 
+     override lateinit var url: String
+ 
+--- a/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt
++++ b/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt
+@@ -2,9 +2,13 @@
+ 
+ package eu.kanade.tachiyomi.source.model
+ 
++import kotlinx.serialization.json.JsonObject
++
+ import java.io.Serializable
+ 
+ interface SManga : Serializable {
++
++    var memo: JsonObject
+ 
+     var url: String
+ 
+@@ -32,6 +36,7 @@
+     }
+ 
+     fun copy() = create().also {
++        it.memo = memo
+         it.url = url
+         it.title = title
+         it.artist = artist
+--- a/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SMangaImpl.kt
++++ b/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SMangaImpl.kt
+@@ -2,7 +2,11 @@
+ 
+ package eu.kanade.tachiyomi.source.model
+ 
++import kotlinx.serialization.json.JsonObject
++
+ class SMangaImpl : SManga {
++
++    override var memo: JsonObject = JsonObject(emptyMap())
+ 
+     override lateinit var url: String
+ 
+--- /dev/null
++++ b/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SMangaUpdate.kt
+@@ -0,0 +1,3 @@
++package eu.kanade.tachiyomi.source.model
++
++class SMangaUpdate(val manga: SManga, val chapters: List<SChapter>)
+--- a/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/online/HttpSource.kt
++++ b/Orpheus/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/online/HttpSource.kt
+@@ -38,6 +38,8 @@
+      */
+     abstract val baseUrl: String
+ 
++    open fun getHomeUrl(): String = baseUrl
++
+     /**
+      * Version id used to generate the source id. If the site completely changes and urls are
+      * incompatible, you may increase this value and it'll be considered as a new source.
+@@ -122,14 +124,14 @@
+      *
+      * @param page the page number to retrieve.
+      */
+-    protected abstract fun popularMangaRequest(page: Int): Request
++    protected open fun popularMangaRequest(page: Int): Request = throw UnsupportedOperationException()
+ 
+     /**
+      * Parses the response from the site and returns a [MangasPage] object.
+      *
+      * @param response the response from the site.
+      */
+-    protected abstract fun popularMangaParse(response: Response): MangasPage
++    protected open fun popularMangaParse(response: Response): MangasPage = throw UnsupportedOperationException()
+ 
+     /**
+      * Returns an observable containing a page with a list of manga. Normally it's not needed to
+@@ -166,18 +168,18 @@
+      * @param query the search query.
+      * @param filters the list of filters to apply.
+      */
+-    protected abstract fun searchMangaRequest(
++    protected open fun searchMangaRequest(
+         page: Int,
+         query: String,
+         filters: FilterList,
+-    ): Request
++    ): Request = throw UnsupportedOperationException()
+ 
+     /**
+      * Parses the response from the site and returns a [MangasPage] object.
+      *
+      * @param response the response from the site.
+      */
+-    protected abstract fun searchMangaParse(response: Response): MangasPage
++    protected open fun searchMangaParse(response: Response): MangasPage = throw UnsupportedOperationException()
+ 
+     /**
+      * Returns an observable containing a page with a list of latest manga updates.
+@@ -198,14 +200,14 @@
+      *
+      * @param page the page number to retrieve.
+      */
+-    protected abstract fun latestUpdatesRequest(page: Int): Request
++    protected open fun latestUpdatesRequest(page: Int): Request = throw UnsupportedOperationException()
+ 
+     /**
+      * Parses the response from the site and returns a [MangasPage] object.
+      *
+      * @param response the response from the site.
+      */
+-    protected abstract fun latestUpdatesParse(response: Response): MangasPage
++    protected open fun latestUpdatesParse(response: Response): MangasPage = throw UnsupportedOperationException()
+ 
+     /**
+      * Get the updated details for a manga.
+@@ -216,7 +218,7 @@
+      */
+     @Suppress("DEPRECATION")
+     override suspend fun getMangaDetails(manga: SManga): SManga {
+-        return fetchMangaDetails(manga).awaitSingle()
++        return getMangaUpdate(manga, emptyList(), true, false).manga
+     }
+ 
+     @Deprecated("Use the non-RxJava API instead", replaceWith = ReplaceWith("getMangaDetails"))
+@@ -243,7 +245,7 @@
+      *
+      * @param response the response from the site.
+      */
+-    protected abstract fun mangaDetailsParse(response: Response): SManga
++    protected open fun mangaDetailsParse(response: Response): SManga = throw UnsupportedOperationException()
+ 
+     /**
+      * Get all the available chapters for a manga.
+@@ -254,7 +256,7 @@
+      */
+     @Suppress("DEPRECATION")
+     override suspend fun getChapterList(manga: SManga): List<SChapter> {
+-        return fetchChapterList(manga).awaitSingle()
++        return getMangaUpdate(manga, emptyList(), false, true).chapters
+     }
+ 
+     @Deprecated("Use the non-RxJava API instead", replaceWith = ReplaceWith("getChapterList"))
+@@ -281,14 +283,14 @@
+      *
+      * @param response the response from the site.
+      */
+-    protected abstract fun chapterListParse(response: Response): List<SChapter>
++    protected open fun chapterListParse(response: Response): List<SChapter> = throw UnsupportedOperationException()
+ 
+     /**
+      * Parses the response from the site and returns a SChapter Object.
+      *
+      * @param response the response from the site.
+      */
+-    protected abstract fun chapterPageParse(response: Response): SChapter
++    protected open fun chapterPageParse(response: Response): SChapter = throw UnsupportedOperationException()
+ 
+     /**
+      * Get the list of pages a chapter has. Pages should be returned
+@@ -326,7 +328,7 @@
+      *
+      * @param response the response from the site.
+      */
+-    protected abstract fun pageListParse(response: Response): List<Page>
++    protected open fun pageListParse(response: Response): List<Page> = throw UnsupportedOperationException()
+ 
+     /**
+      * Returns an observable with the page containing the source url of the image. If there's any
+@@ -362,7 +364,7 @@
+      *
+      * @param response the response from the site.
+      */
+-    protected abstract fun imageUrlParse(response: Response): String
++    protected open fun imageUrlParse(response: Response): String = throw UnsupportedOperationException()
+ 
+     /**
+      * Returns the response of the source image.
+--- a/Orpheus/tools/verify_release.py
++++ b/Orpheus/tools/verify_release.py
+@@ -1,4 +1,4 @@
+-"""Verify the signed Orpheus Manga 2.0.0 ARM64 package. No signing secrets needed."""
++"""Verify the signed Orpheus Manga 2.0.1 ARM64 package. No signing secrets needed."""
+ import argparse
+ import hashlib
+ import os
+@@ -46,7 +46,7 @@
+     run("zipalign", "-c", "-P", "16", "4", apk)
+     info = run("aapt2", "dump", "badging", apk)
+     for fragment in (
+-        "name='com.kronosera.orpheusmanga' versionCode='20000' versionName='2.0.0'",
++        "name='com.kronosera.orpheusmanga' versionCode='20001' versionName='2.0.1'",
+         "minSdkVersion:'26'", "targetSdkVersion:'37'", "native-code: 'arm64-v8a'",
+         "application-label:'Orpheus Manga'", "application-label-ar:'Orpheus Manga'",
+         "launchable-activity: name='eu.kanade.tachiyomi.ui.main.MainActivity'",
