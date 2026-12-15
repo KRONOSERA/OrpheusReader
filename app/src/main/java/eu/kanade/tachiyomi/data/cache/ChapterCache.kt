@@ -105,6 +105,13 @@ class ChapterCache(
         }
     }
 
+    /** Open once. The caller owns the snapshot even if a concurrent reader evicts the entry. */
+    internal fun openImage(imageUrl: String): DiskLruCache.Snapshot? = try {
+        diskCache.get(DiskUtil.hashKeyForDisk(imageUrl))
+    } catch (_: IOException) {
+        null
+    }
+
     /**
      * Returns true if image is in cache.
      *

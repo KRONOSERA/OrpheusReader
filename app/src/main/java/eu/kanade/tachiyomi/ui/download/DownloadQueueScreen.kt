@@ -10,11 +10,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.material3.rememberTopAppBarState
@@ -32,6 +34,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,6 +54,8 @@ import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.presentation.components.NestedMenuItem
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.databinding.DownloadListBinding
+import eu.kanade.tachiyomi.util.system.activeNetworkState
+import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.core.common.util.lang.launchUI
 import tachiyomi.i18n.MR
@@ -68,6 +73,30 @@ object DownloadQueueScreen : Screen() {
         val scope = rememberCoroutineScope()
         val screenModel = rememberScreenModel { DownloadQueueScreenModel() }
         val downloadList by screenModel.state.collectAsState()
+        val context = LocalContext.current
+        var confirmMobile by remember { mutableStateOf(false) }
+        var repairOnly by remember { mutableStateOf(false) }
+        fun repair(allowMobile: Boolean = false) {
+            if (screenModel.retryMissingImages(allowMobile) == 0) context.toast(MR.strings.or8_none)
+        }
+        if (confirmMobile && downloadList.isNotEmpty()) {
+            AlertDialog(
+                onDismissRequest = { confirmMobile = false },
+                title = { Text(stringResource(MR.strings.om_mobile_title)) },
+                text = { Text(stringResource(MR.strings.om_mobile_body)) },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            confirmMobile = false
+                            if (repairOnly) repair(allowMobile = true) else screenModel.allowMobileAndResume()
+                        },
+                    ) { Text(stringResource(MR.strings.om_mobile_resume)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmMobile = false }) { Text(stringResource(MR.strings.action_cancel)) }
+                },
+            )
+        }
         val downloadCount by remember {
             derivedStateOf { downloadList.sumOf { it.subItems.size } }
         }
@@ -188,6 +217,17 @@ object DownloadQueueScreen : Screen() {
                                         onClick = { sortExpanded = true },
                                     ),
                                     AppBar.OverflowAction(
+                                        title = stringResource(MR.strings.or8_repair),
+                                        onClick = {
+                                            if (!screenModel.hasMissingImages()) {
+                                                context.toast(MR.strings.or8_none)
+                                            } else if (screenModel.requiresMobileConsent(context.activeNetworkState())) {
+                                                repairOnly = true
+                                                confirmMobile = true
+                                            } else repair()
+                                        },
+                                    ),
+                                    AppBar.OverflowAction(
                                         title = stringResource(MR.strings.action_cancel_all),
                                         onClick = { screenModel.clearQueue() },
                                     ),
@@ -220,6 +260,9 @@ object DownloadQueueScreen : Screen() {
                     onClick = {
                         if (isRunning) {
                             screenModel.pauseDownloads()
+                        } else if (screenModel.requiresMobileConsent(context.activeNetworkState())) {
+                            repairOnly = false
+                            confirmMobile = true
                         } else {
                             screenModel.startDownloads()
                         }

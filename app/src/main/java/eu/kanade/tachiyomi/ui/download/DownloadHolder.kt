@@ -4,9 +4,14 @@ import android.view.View
 import androidx.recyclerview.widget.ItemTouchHelper
 import eu.davidea.viewholders.FlexibleViewHolder
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.download.failureText
+import eu.kanade.tachiyomi.data.download.imageNotFound
+import eu.kanade.tachiyomi.data.download.pendingNumbers
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.databinding.DownloadItemBinding
 import eu.kanade.tachiyomi.util.view.popupMenu
+import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.i18n.MR
 
 /**
  * Class used to hold the data of a download.
@@ -34,42 +39,25 @@ class DownloadHolder(private val view: View, val adapter: DownloadAdapter) :
      */
     fun bind(download: Download) {
         this.download = download
-        // Update the chapter name.
-        binding.chapterTitle.text = download.chapter.name
-
-        // Update the manga title
         binding.mangaFullTitle.text = download.manga.title
-
-        // Update the progress bar and the number of downloaded pages
-        val pages = download.pages
-        if (pages == null) {
-            binding.downloadProgress.progress = 0
-            binding.downloadProgress.max = 1
-            binding.downloadProgressText.text = ""
-        } else {
-            binding.downloadProgress.max = pages.size * 100
-            notifyProgress()
-            notifyDownloadedPages()
-        }
+        notifyProgress()
     }
 
-    /**
-     * Updates the progress bar of the download.
-     */
     fun notifyProgress() {
-        val pages = download.pages ?: return
-        if (binding.downloadProgress.max == 1) {
-            binding.downloadProgress.max = pages.size * 100
+        val snapshot = download.savedPages
+        val ready = if (snapshot.total == 0) download.savedNames.size else snapshot.ready
+        val total = download.knownPageCount ?: snapshot.total
+        binding.downloadProgress.max = total.coerceAtLeast(1)
+        binding.downloadProgress.setProgressCompat(ready, false)
+        binding.downloadProgressText.text = if (total > 0) "$ready/$total" else ""
+        val failed = download.status == Download.State.ERROR
+        binding.chapterTitle.maxLines = if (failed) 5 else 1
+        binding.chapterTitle.text = when {
+            failed -> "${download.chapter.name}\n${download.failureText(view.context)}"
+            total > 0 && ready == total && download.status == Download.State.DOWNLOADING ->
+                "${view.context.stringResource(MR.strings.om_finishing)} · ${download.chapter.name}"
+            else -> download.chapter.name
         }
-        binding.downloadProgress.setProgressCompat(download.totalProgress, true)
-    }
-
-    /**
-     * Updates the text field of the number of downloaded pages.
-     */
-    fun notifyDownloadedPages() {
-        val pages = download.pages ?: return
-        binding.downloadProgressText.text = "${download.downloadedImages}/${pages.size}"
     }
 
     override fun onItemReleased(position: Int) {
@@ -86,15 +74,31 @@ class DownloadHolder(private val view: View, val adapter: DownloadAdapter) :
     }
 
     private fun showPopupMenu(view: View) {
+        val item = download
+        val gaps = if (item.status == Download.State.ERROR && item.imageNotFound) item.pendingNumbers(8) else emptyList()
         view.popupMenu(
             menuRes = R.menu.download_single,
             initMenu = {
+                if (gaps.isNotEmpty()) {
+                    if (item.savedNames.isNotEmpty() && item.stageBase != null) {
+                        add(0, R.id.read_saved_pages, 0, view.context.stringResource(MR.strings.or8_read))
+                    }
+                    gaps.forEachIndexed { offset, number ->
+                        add(0, R.id.check_page_online, offset + 1, view.context.stringResource(MR.strings.or8_check, number))
+                    }
+                }
                 findItem(R.id.move_to_top).isVisible = bindingAdapterPosition > 1
                 findItem(R.id.move_to_bottom).isVisible =
                     bindingAdapterPosition != adapter.itemCount - 1
             },
             onMenuItemClick = {
-                adapter.downloadItemListener.onMenuItemClick(bindingAdapterPosition, this)
+                when (itemId) {
+                    R.id.read_saved_pages -> item.previewSaved(view.context)
+                    R.id.check_page_online -> gaps.getOrNull(order - 1)?.let {
+                        item.checkOnline(view.context, it)
+                    }
+                    else -> adapter.downloadItemListener.onMenuItemClick(bindingAdapterPosition, this)
+                }
             },
         )
     }

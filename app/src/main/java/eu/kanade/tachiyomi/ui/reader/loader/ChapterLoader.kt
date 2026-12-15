@@ -26,6 +26,8 @@ class ChapterLoader(
     private val downloadProvider: DownloadProvider,
     private val manga: Manga,
     private val source: Source,
+    private val savedPreview: Boolean = false,
+    private val checkingImage: Boolean = false,
 ) {
 
     /**
@@ -77,6 +79,9 @@ class ChapterLoader(
      */
     private fun getPageLoader(chapter: ReaderChapter): PageLoader {
         val dbChapter = chapter.chapter
+        if (savedPreview) {
+            return SavedPagesLoader(context, downloadManager, downloadProvider, manga, source, chapter)
+        }
         val isDownloaded = downloadManager.isChapterDownloaded(
             dbChapter.name,
             dbChapter.scanlator,
@@ -100,7 +105,9 @@ class ChapterLoader(
                     is Format.Epub -> EpubPageLoader(format.file.epubReader(context))
                 }
             }
-            source is HttpSource -> HttpPageLoader(chapter, source)
+            source is HttpSource -> HttpPageLoader(chapter, source, preloadSize = if (checkingImage) 0 else 4) { count, index, url ->
+                dbChapter.id?.let { downloadManager.readerPageCached(manga, it, dbChapter.url, count, index, url) }
+            }
             source is StubSource -> error(context.stringResource(MR.strings.source_not_installed, source.toString()))
             else -> error(context.stringResource(MR.strings.loader_not_implemented_error))
         }

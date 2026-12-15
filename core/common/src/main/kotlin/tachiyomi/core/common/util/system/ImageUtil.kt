@@ -215,16 +215,16 @@ object ImageUtil {
     /**
      * Splits tall images to improve performance of reader
      */
-    fun splitTallImage(tmpDir: UniFile, imageFile: UniFile, filenamePrefix: String): Boolean {
+    fun splitTallImage(tmpDir: UniFile, imageFile: UniFile, filenamePrefix: String): List<UniFile> {
         val imageSource = imageFile.openInputStream().use { Buffer().readFrom(it) }
         if (isAnimatedAndSupported(imageSource) || !isTallImage(imageSource)) {
-            return true
+            return listOf(imageFile)
         }
 
         val bitmapRegionDecoder = getBitmapRegionDecoder(imageSource.peek().inputStream())
         if (bitmapRegionDecoder == null) {
             logcat { "Failed to create new instance of BitmapRegionDecoder" }
-            return false
+            return listOf(imageFile)
         }
 
         val options = extractImageOptions(imageSource).apply {
@@ -232,35 +232,41 @@ object ImageUtil {
         }
         val splitDataList = options.splitData
 
+        val slices = mutableListOf<UniFile>()
         return try {
             splitDataList.forEach { splitData ->
                 val splitImageName = splitImageName(filenamePrefix, splitData.index)
                 // Remove pre-existing split if exists (this split shouldn't exist under normal circumstances)
                 tmpDir.findFile(splitImageName)?.delete()
 
-                val splitFile = tmpDir.createFile(splitImageName)!!
+                val splitFile = checkNotNull(tmpDir.createFile(splitImageName))
+                slices.add(splitFile)
+                check(splitFile.name == splitImageName)
 
                 val region = Rect(0, splitData.topOffset, splitData.splitWidth, splitData.bottomOffset)
 
                 splitFile.openOutputStream().use { outputStream ->
                     val splitBitmap = bitmapRegionDecoder.decodeRegion(region, options)
-                    splitBitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream)
-                    splitBitmap.recycle()
+                    try {
+                        check(splitBitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream))
+                    } finally {
+                        splitBitmap.recycle()
+                    }
                 }
+                check(findImageType { splitFile.openInputStream() } == ImageType.JPEG)
                 logcat {
                     "Success: Split #${splitData.index + 1} with topOffset=${splitData.topOffset} " +
                         "height=${splitData.splitHeight} bottomOffset=${splitData.bottomOffset}"
                 }
             }
-            imageFile.delete()
-            true
+            check(slices.isNotEmpty())
+            check(imageFile.delete())
+            slices
         } catch (e: Exception) {
             // Image splits were not successfully saved so delete them and keep the original image
-            splitDataList
-                .map { splitImageName(filenamePrefix, it.index) }
-                .forEach { tmpDir.findFile(it)?.delete() }
+            slices.forEach { it.delete() }
             logcat(LogPriority.ERROR, e)
-            false
+            listOf(imageFile)
         } finally {
             bitmapRegionDecoder.recycle()
         }

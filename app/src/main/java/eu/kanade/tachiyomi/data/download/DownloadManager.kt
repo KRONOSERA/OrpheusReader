@@ -62,7 +62,30 @@ class DownloadManager(
     internal fun retryRestore() = downloader.retryRestore()
 
     // For use by DownloadService only
-    suspend fun downloaderStart() = downloader.startAfterRestore()
+    suspend fun downloaderStart(retryErrors: Boolean = true, repairsOnly: Boolean = false) =
+        downloader.startAfterRestore(retryErrors, repairsOnly)
+    internal val completed get() = downloader.completed
+    internal fun clearCompleted() = downloader.clearCompleted()
+    internal fun pauseOne(item: Download) { downloader.hold(item, true) }
+    internal fun resumeOne(item: Download) {
+        if (downloader.hold(item, false) && !downloader.isRunning) DownloadJob.start(context, single = true)
+    }
+    internal fun confirmFolder(item: Download, name: String) {
+        if (downloader.useLegacy(item, name) && !downloader.isRunning) DownloadJob.start(context, single = true)
+    }
+    internal fun prioritize(item: Download) = downloader.prioritize(item)
+    internal fun retryMissingImages(): Int = downloader.retryMissingImages()
+    internal fun hasMissingImages() = queueState.value.any { it.canRepairImages() }
+
+    internal fun readerPageCached(
+        manga: Manga,
+        chapterId: Long,
+        chapterUrl: String,
+        count: Int,
+        index: Int,
+        imageUrl: String,
+    ) = downloader.readerPageCached(manga.source, manga.id, chapterId, chapterUrl, count, index, imageUrl)
+
     fun downloaderStop(reason: String? = null) = downloader.stop(reason)
 
     val isDownloaderRunning
@@ -74,11 +97,9 @@ class DownloadManager(
     fun startDownloads() {
         if (downloader.isRunning) return
 
-        if (DownloadJob.isRunning(context)) {
-            downloader.start()
-        } else {
-            DownloadJob.start(context)
-        }
+        // A finishing worker may still be RUNNING after its network monitor stopped.
+        // Route every manual resume through the worker and its current Wi-Fi policy.
+        DownloadJob.start(context)
     }
 
     /**
@@ -109,10 +130,14 @@ class DownloadManager(
 
     fun startDownloadNow(chapterId: Long) {
         val existingDownload = getQueuedDownloadOrNull(chapterId)
+        if (existingDownload != null) {
+            prioritize(existingDownload)
+            resumeOne(existingDownload)
+            return
+        }
         // If not in queue try to start a new download
-        val toAdd = existingDownload ?: runBlocking { Download.fromChapterId(chapterId) } ?: return
+        val toAdd = runBlocking { Download.fromChapterId(chapterId) } ?: return
         queueState.value.toMutableList().apply {
-            existingDownload?.let { remove(it) }
             add(0, toAdd)
             reorderQueue(this)
         }
@@ -436,7 +461,7 @@ class DownloadManager(
         .flatMapLatest { downloads ->
             downloads
                 .map { download ->
-                    download.progressFlow.drop(1).map { download }
+                    download.savedProgress.map { download }
                 }
                 .merge()
         }

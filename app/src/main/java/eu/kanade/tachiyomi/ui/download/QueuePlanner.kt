@@ -86,6 +86,7 @@ internal fun QueuePlanner(manager: DownloadManager, hasItems: Boolean) {
 @Composable
 internal fun RateLabel(item: Download) {
     val context = LocalContext.current
+    var remaining by remember(item) { mutableStateOf<Long?>(null) }
     val stats by produceState(TransferStats(0, null), item) {
         val started = SystemClock.elapsedRealtime()
         val baseline = item.progress
@@ -95,6 +96,10 @@ internal fun RateLabel(item: Download) {
             delay(1000)
             val now = SystemClock.elapsedRealtime()
             val current = item.receivedBytes.get()
+            val total = item.knownPageCount
+            remaining = if (total != null && item.expectedBytes.size == total) {
+                (item.expectedBytes.values.sum() - item.savedBytes - item.bytesInFlight.get()).coerceAtLeast(0)
+            } else null
             val speed = transferStats(current - bytes, now - mark, 0, 0)
             val eta = transferStats(current, now - started, baseline, item.progress)
             value = speed.copy(secondsLeft = eta.secondsLeft)
@@ -106,5 +111,11 @@ internal fun RateLabel(item: Download) {
         val rate = stringResource(MR.strings.o2_rate, Formatter.formatShortFileSize(context, stats.bytesPerSecond))
         val suffix = stats.secondsLeft?.let { " · " + stringResource(MR.strings.o2_eta, it) }.orEmpty()
         Text(rate + suffix, style = MaterialTheme.typography.bodySmall)
+    }
+    remaining?.takeIf { it > 0L }?.let {
+        Text(
+            stringResource(MR.strings.or7_left, Formatter.formatShortFileSize(context, it)),
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }

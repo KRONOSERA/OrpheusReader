@@ -1,14 +1,25 @@
-# Orpheus Manga 2.0.2
+# Orpheus Manga 2.0.8
 
-**13 December 2026 · ARM64 · Android 8.0 or newer**
+**15 December 2026 · ARM64 · Android 8.0 or newer**
 
-Package `com.kronosera.orpheusmanga`, version code `20002`. This release targets Android 17 (API 37) and uses the same signing certificate as 2.0.0. Orpheus Manga is an independent fork of Mihon 0.19.9. The upstream updater and automatic publishing workflows remain disabled.
+Package `com.kronosera.orpheusmanga`, version code `20008`. This release targets Android 17 (API 37) and uses the same signing certificate as 2.0.0. Orpheus Manga is an independent fork of Mihon 0.19.9. The upstream updater and automatic publishing workflows remain disabled.
 
-[Release notes, installation and upgrade advice](RELEASE-2.0.2.md) · [License](LICENSE) · [Mihon credits](MIHON-README.md)
+[Release notes, installation and upgrade advice](RELEASE-2.0.8.md) · [License](LICENSE) · [Mihon credits](MIHON-README.md)
+
+## Downloading chapters in 2.0.8
+
+Pause the queue before updating. Keep the existing folder, queue and cache. After installation, choose **Resume**. Allow the app to verify saved pages and finish saving the chapter before opening it offline.
+
+In **Settings → Downloads → Download profile**, choose **Balanced** for two chapters per source or **Performance** for three. Use **Data Saver** for one at a time. Each source shares its request limit. If a server requests a cooldown, other sources can continue.
+
+- Pause or resume individual chapters from their menus. The main pause and resume buttons control the queue.
+- For HTTP 404, use **Download queue → ⋮ → Retry missing pages**. If the page is still unavailable, try **Open page** from the chapter menu. Checking a page online can use mobile data.
+- **Read saved pages** opens an incomplete chapter offline. It marks missing images and leaves reading progress unchanged. Downloading finishes when every image is available.
+- **Allow and resume** switches off Wi-Fi only for current and future downloads. To restore the restriction, open **Settings → Downloads**.
 
 ## Source compatibility in 2.0.2
 
-Install directly over 2.0.1 and reopen an installed source. The shared network client now lets extensions configure their own compression. API 1.6 sources can load a title and its chapters together. No repository changes are required. See [the source compatibility notes](RELEASE-2.0.2.md).
+The shared network client now lets extensions configure their own compression. API 1.6 sources can load a title and its chapters together. No repository changes are required. See [the source compatibility notes](RELEASE-2.0.2.md).
 
 ## Extension repos in 2.0.1
 
@@ -150,7 +161,7 @@ Daily activity starts with version 1.2.0. Private sessions may run reminders loc
 
 - Open **Home → Manage sites** or **Explore → Sites**. Search installed web sources by domain, name or language code. Each row shows its extension icon. Tap an enabled row to open its native catalogue. Use the switch to change visibility, or the pin to prioritize a source. Turning on a hidden language requires confirmation because the language setting also affects other sources.
 - Clear the search field and hold a drag handle to reorder sources. Screen reader users can choose Move up or Move down. Home and search prioritize pins, then use the saved order. Explore keeps its language groups and applies the order within each group. Search still prioritizes results over empty matches.
-- The **Downloads** tab filters the live queue by status. Tap the controls icon for the original sorting, drag and cancellation tools. Pause and resume apply to the whole queue. Once paused or idle, **Retry failed and resume queue** retries failures and continues waiting chapters. Previously saved images are reused when available.
+- The **Downloads** tab groups chapters by status. The Completed list shows the last 50 chapters saved in this session. Clearing this list leaves your files in place.
 - **Downloads → Failed → Export anonymous error log** opens the Android document picker. The report contains the app version, queue positions, failure codes and page counts. It omits titles, links, exception messages and authentication information. Failure codes survive restarts. Page counts may be unavailable after restart.
 - Restoring a queue waits for source initialization. A temporarily missing extension keeps its stored queue records so they can be recovered on a later launch. Clearing the entire queue removes saved records.
 - The source list uses existing Mihon preferences and a new ordered list of source IDs. This version adds no website scrapers, bundled extensions or background extension installation.
@@ -181,17 +192,17 @@ Run from the project root with JDK 17 and ANDROID_HOME configured. The Android b
 ```sh
 ./gradlew :app:testReleaseUnitTest :data:verifySqlDelightMigration
 ./gradlew --max-workers=2 --no-parallel --no-daemon :app:assembleRelease
-"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ORPHEUS_KEYSTORE" --ks-key-alias orpheus --out OrpheusManga-2.0.2-arm64-v8a.apk app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
-python3 tools/verify_release.py OrpheusManga-2.0.2-arm64-v8a.apk
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ORPHEUS_KEYSTORE" --ks-key-alias orpheus --out OrpheusManga-2.0.8-arm64-v8a.apk app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
+python3 tools/verify_release.py OrpheusManga-2.0.8-arm64-v8a.apk
 ```
 
 The verification script expects the public 2.0.0 certificate. For an independently signed fork use its own certificate fingerprint with `--certificate`. The script reads the packaged manifest and network config, checks the signed artifact, and verifies the alignment of every native ARM64 library. It needs Python 3 and Android build tools 36.0.0.
 
 ## Verification and limits
 
-The host ran 121 release unit tests with zero failures or skips and verified SQLDelight debug and release migrations. Tests cover reader timing, source matching, Arabic normalization, scheduling, transfer estimates, smart shelves, reports, reading backup compatibility, repeat restoration and existing theme behavior. Release checks cover APK signature, identity, ABI, native segment alignment, packaged network policy and archive integrity.
+The [2.0.8 JVM test report](docs/tests-2.0.8.tsv) records 205 passing tests across 31 suites, including 90 downloader tests. The APK checks cover the signature, package, version, ABI, native alignment, network configuration and English and Arabic download messages.
 
-No phone or Android emulator was attached. Full installation, upgrade, notification behavior, runtime shader performance, live extensions, device backup and restore, TalkBack, and on-device frame times remain unverified. The build uses Android Gradle Plugin 8.13.2 with compile SDK 37, beyond its recommended API 36. The compiler reported optional AndroidX Window extension classes and a Glance widget stack-trace mapping warning. Verify widgets and device-specific window behavior before distributing publicly.
+The JVM results do not cover every Android storage provider or live extension. Verify installation, offline reading, widgets, notifications and accessibility on target devices.
 
 ## Device checks before distribution
 

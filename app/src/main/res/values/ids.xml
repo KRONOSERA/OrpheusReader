@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="reader_pager" type="id"/>
+    <item name="read_saved_pages" type="id"/>
+    <item name="check_page_online" type="id"/>
 </resources>

@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.ui.reader
 
 import android.app.Application
+import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.i18n.MR
 import android.net.Uri
 import androidx.annotation.IntRange
 import androidx.compose.runtime.Immutable
@@ -18,7 +20,6 @@ import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.database.models.toDomainChapter
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.DownloadProvider
-import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.saver.Image
 import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.saver.Location
@@ -147,8 +148,6 @@ class ReaderViewModel @JvmOverloads constructor(
      */
     private var chapterReadStartTime: Long? = null
 
-    private var chapterToDownload: Download? = null
-
     private val unfilteredChapterList by lazy {
         val manga = manga!!
         runBlocking { getChaptersByMangaId.await(manga.id, applyScanlatorFilter = false) }
@@ -158,6 +157,8 @@ class ReaderViewModel @JvmOverloads constructor(
      * Chapter list for the active manga. It's retrieved lazily and should be accessed for the first
      * time in a background thread to avoid blocking the UI.
      */
+    private var inspectingDownload = false
+
     private val chapterList by lazy {
         val manga = manga!!
         val chapters = runBlocking { getChaptersByMangaId.await(manga.id, applyScanlatorFilter = true) }
@@ -165,6 +166,8 @@ class ReaderViewModel @JvmOverloads constructor(
         val selectedChapter = chapters.find { it.id == chapterId }
             ?: error("Requested chapter of id $chapterId not found in chapter list")
 
+        // A download inspection is a single-chapter session, without tracking or preloading neighbours.
+        if (inspectingDownload) return@lazy listOf(ReaderChapter(selectedChapter))
         val chaptersForReader = when {
             (readerPreferences.skipRead.get() || readerPreferences.skipFiltered.get()) -> {
                 val filteredChapters = chapters.filterNot {
@@ -229,7 +232,7 @@ class ReaderViewModel @JvmOverloads constructor(
             .map(::ReaderChapter)
     }
 
-    private val incognitoMode: Boolean by lazy { getIncognitoState.await(manga?.source) }
+    private val incognitoMode: Boolean by lazy { inspectingDownload || getIncognitoState.await(manga?.source) }
     private val downloadAheadAmount = downloadPreferences.autoDownloadWhileReading.get()
 
     init {
@@ -253,9 +256,6 @@ class ReaderViewModel @JvmOverloads constructor(
         val currentChapters = state.value.viewerChapters
         if (currentChapters != null) {
             currentChapters.unref()
-            chapterToDownload?.let {
-                downloadManager.addDownloadsToStartOfQueue(listOf(it))
-            }
         }
     }
 
@@ -278,8 +278,15 @@ class ReaderViewModel @JvmOverloads constructor(
      * Initializes this presenter with the given [mangaId] and [initialChapterId]. This method will
      * fetch the manga from the database and initialize the initial chapter.
      */
-    suspend fun init(mangaId: Long, initialChapterId: Long): Result<Boolean> {
+    suspend fun init(
+        mangaId: Long,
+        initialChapterId: Long,
+        savedPreview: Boolean = false,
+        checkPage: Int = 0,
+        expectedPages: Int = 0,
+    ): Result<Boolean> {
         if (!needsInit()) return Result.success(true)
+        inspectingDownload = savedPreview || checkPage > 0
         return withIOContext {
             try {
                 val manga = getManga.await(mangaId)
@@ -290,9 +297,20 @@ class ReaderViewModel @JvmOverloads constructor(
 
                     val context = Injekt.get<Application>()
                     val source = sourceManager.getOrStub(manga.source)
-                    loader = ChapterLoader(context, downloadManager, downloadProvider, manga, source)
-
-                    loadChapter(loader!!, chapterList.first { chapterId == it.chapter.id })
+                    loader = ChapterLoader(context, downloadManager, downloadProvider, manga, source, savedPreview, checkPage > 0)
+                    val selected = chapterList.first { chapterId == it.chapter.id }
+                    if (inspectingDownload) {
+                        loader!!.loadChapter(selected)
+                        val count = selected.pages.orEmpty().size
+                        if (!savedPreview && (count != expectedPages || checkPage !in 1..count)) {
+                            throw java.io.IOException(context.stringResource(MR.strings.or8_changed))
+                        }
+                        if (chapterPageIndex !in 0 until count) {
+                            chapterPageIndex = if (savedPreview) 0 else checkPage - 1
+                        }
+                        selected.requestedPage = chapterPageIndex
+                    }
+                    loadChapter(loader!!, selected)
                     Result.success(true)
                 } else {
                     // Unlikely but okay
@@ -330,7 +348,6 @@ class ReaderViewModel @JvmOverloads constructor(
                 newChapters.ref()
                 it.viewerChapters?.unref()
 
-                chapterToDownload = cancelQueuedDownloads(newChapters.currChapter)
                 it.copy(
                     viewerChapters = newChapters,
                     bookmarked = newChapters.currChapter.chapter.bookmark,
@@ -501,16 +518,6 @@ class ReaderViewModel @JvmOverloads constructor(
     }
 
     /**
-     * Removes [currentChapter] from download queue
-     * if setting is enabled and [currentChapter] is queued for download
-     */
-    private fun cancelQueuedDownloads(currentChapter: ReaderChapter): Download? {
-        return downloadManager.getQueuedDownloadOrNull(currentChapter.chapter.id!!)?.also {
-            downloadManager.cancelQueuedDownloads(listOf(it))
-        }
-    }
-
-    /**
      * Determines if deleting option is enabled and nth to last chapter actually exists.
      * If both conditions are satisfied enqueues chapter for delete
      * @param currentChapter current chapter, which is going to be marked as read.
@@ -522,9 +529,6 @@ class ReaderViewModel @JvmOverloads constructor(
         // Determine which chapter should be deleted and enqueue
         val currentChapterPosition = chapterList.indexOf(currentChapter)
         val chapterToDelete = chapterList.getOrNull(currentChapterPosition - removeAfterReadSlots)
-
-        // If chapter is completely read, no need to download it
-        chapterToDownload = null
 
         if (chapterToDelete != null) {
             enqueueDeleteReadChapters(chapterToDelete)

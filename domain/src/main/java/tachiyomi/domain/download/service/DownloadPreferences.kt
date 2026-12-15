@@ -49,9 +49,31 @@ class DownloadPreferences(
         false,
     )
 
-    val parallelSourceLimit: Preference<Int> = preferenceStore.getInt("download_parallel_source_limit", 5)
+    val parallelSourceLimit: Preference<Int> = preferenceStore.getInt("download_parallel_source_limit", 2)
 
-    val parallelPageLimit: Preference<Int> = preferenceStore.getInt("download_parallel_page_limit", 5)
+    val parallelPageLimit: Preference<Int> = preferenceStore.getInt("download_parallel_page_limit", 3)
+
+    // Preserve the explicit limits selected in earlier versions.
+    val profile = preferenceStore.getString(
+        "orpheus_download_mode",
+        if (parallelSourceLimit.isSet() || parallelPageLimit.isSet()) "manual" else "balanced",
+    )
+    val chaptersPerSource = preferenceStore.getInt("orpheus_source_chapters", 2)
+    val activeChapters = preferenceStore.getInt("orpheus_active_chapters", 4)
+    val imageBudget = preferenceStore.getInt("orpheus_image_budget", 6)
+
+    fun limits(): DownloadLimits = when (profile.get()) {
+        "saver" -> DownloadLimits(1, 1, 1, 2, 2)
+        "fast" -> DownloadLimits(3, 3, 6, 4, 10)
+        "manual" -> DownloadLimits(
+            parallelSourceLimit.get().coerceIn(1, 10),
+            chaptersPerSource.get().coerceIn(1, 4),
+            activeChapters.get().coerceIn(1, 10),
+            parallelPageLimit.get().coerceIn(1, 15),
+            imageBudget.get().coerceIn(1, 15),
+        )
+        else -> DownloadLimits(2, 2, 4, 3, 6)
+    }
 
     companion object {
         private const val REMOVE_EXCLUDE_CATEGORIES_PREF_KEY = "remove_exclude_categories"
@@ -64,3 +86,11 @@ class DownloadPreferences(
         )
     }
 }
+
+data class DownloadLimits(
+    val sources: Int,
+    val perSource: Int,
+    val chapters: Int,
+    val sourceRequests: Int,
+    val totalRequests: Int,
+)

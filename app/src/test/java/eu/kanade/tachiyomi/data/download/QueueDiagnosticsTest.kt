@@ -56,9 +56,9 @@ class QueueDiagnosticsTest {
     @Test
     fun exportExcludesRawExceptions() {
         val secret = "https://private.example/page?a=secret"
-        val issue = Issue(7, FailureCode.classify(SocketTimeoutException(secret)), 3, 20)
+        val issue = Issue(7, FailureCode.classify(SocketTimeoutException(secret)), 3, 20, 9)
         val report = diagnosticText(listOf(issue, Issue(8, FailureCode.STORAGE, 0, null)))
         assertFalse("secret" in report)
-        assertEquals(listOf("7,TIMEOUT,3,20", "8,STORAGE,0,"), report.trim().lines().drop(2))
+        assertEquals(listOf("7,TIMEOUT,3,20,9,", "8,STORAGE,0,,,"), report.trim().lines().drop(2))
     }
 }

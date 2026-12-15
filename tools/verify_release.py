@@ -1,4 +1,4 @@
-"""Verify the signed Orpheus Manga 2.0.2 ARM64 package. No signing secrets needed."""
+"""Verify the signed Orpheus Manga 2.0.8 ARM64 package. No signing secrets needed."""
 import argparse
 import hashlib
 import os
@@ -75,7 +75,7 @@ def main():
     run("zipalign", "-c", "-P", "16", "4", apk)
     info = run("aapt2", "dump", "badging", apk)
     for fragment in (
-        "name='com.kronosera.orpheusmanga' versionCode='20002' versionName='2.0.2'",
+        "name='com.kronosera.orpheusmanga' versionCode='20008' versionName='2.0.8'",
         "minSdkVersion:'26'", "targetSdkVersion:'37'", "native-code: 'arm64-v8a'",
         "application-label:'Orpheus Manga'", "application-label-ar:'Orpheus Manga'",
         "launchable-activity: name='eu.kanade.tachiyomi.ui.main.MainActivity'",
@@ -86,6 +86,26 @@ def main():
     require(re.search(r"supportsRtl\(.*?\)=true", manifest), "RTL support")
     require(re.search(r"allowBackup\(.*?\)=false", manifest), "system backup")
     resources = run("aapt2", "dump", "resources", apk)
+    strings = Path(__file__).resolve().parents[1] / "i18n/src/commonMain/moko-resources/base/strings.xml"
+    required = re.findall(r'<string name="(or[78]_[a-z_]+)"', strings.read_text()) if strings.exists() else [
+        "or7_mode", "or7_limits", "or7_wait", "or7_legacy", "or7_done", "or7_developer", "or7_credits"
+    ]
+    require(len(required) >= 7, "release translations")
+    for key in (
+        *required,
+        "om_mobile_title", "om_mobile_body", "om_mobile_resume",
+        "om_copy_failed", "om_download_conflict", "download_notifier_text_only_wifi",
+    ):
+        match = re.search(
+            rf"resource 0x[0-9a-f]+ (?:\S+:)?string/{key}\n(.*?)(?=\n    resource |\Z)",
+            resources, re.DOTALL,
+        )
+        require(match is not None, "missing download message " + key)
+        translations = match.group(1)
+        require('() "' in translations and '(ar) "' in translations, "missing translation " + key)
+        if key == "download_notifier_text_only_wifi":
+            require("Downloads are set to Wi-Fi only" in translations, "obsolete Wi-Fi warning")
+    print("Verified English and Arabic download messages")
     entry = re.search(r"resource (0x[0-9a-f]+) (?:\S+:)?xml/network_security_config[^\n]*\n\s+.*?\(file\) ([^\s]+)", resources)
     require(entry is not None and "@" + entry.group(1) in manifest, "network config reference")
     config = run("aapt2", "dump", "xmltree", apk, "--file", entry.group(2))
@@ -93,6 +113,18 @@ def main():
     with zipfile.ZipFile(apk) as package:
         require(package.testzip() is None and "classes.dex" in package.namelist(), "archive integrity")
         check_network_classes(package)
+        profiles = {
+            b"https://www.facebook.com/Cronos.661",
+            b"https://www.instagram.com/cronos_661",
+            b"https://github.com/KRONOSERA",
+            b"CRONOS",
+        }
+        for name in package.namelist():
+            if re.fullmatch(r"classes[0-9]*\.dex", name):
+                image = package.read(name)
+                profiles = {value for value in profiles if value not in image}
+        require(not profiles, "missing developer name or profile links")
+        print("Verified CRONOS profile links and", len(required), "localized 2.0.8 strings")
         libs = sorted(path for path in package.namelist() if path.endswith(".so"))
         require(any(lib.endswith("libimagedecoder.so") for lib in libs), "missing image decoder")
         for lib in libs:

@@ -32,6 +32,8 @@ internal class HttpPageLoader(
     private val chapter: ReaderChapter,
     private val source: HttpSource,
     private val chapterCache: ChapterCache = Injekt.get(),
+    private val preloadSize: Int = 4,
+    private val onCached: (Int, Int, String) -> Unit = { _, _, _ -> },
 ) : PageLoader() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -40,8 +42,6 @@ internal class HttpPageLoader(
      * A queue used to manage requests one by one while allowing priorities.
      */
     private val queue = PriorityBlockingQueue<PriorityPage>()
-
-    private val preloadSize = 4
 
     init {
         scope.launchIO {
@@ -188,6 +188,16 @@ internal class HttpPageLoader(
 
             page.stream = { chapterCache.getImageFile(imageUrl).inputStream() }
             page.status = Page.State.Ready
+            // A reader cache hit should also help a chapter queued after the image was first loaded.
+            val pages = chapter.pages
+            if (pages != null && pages.getOrNull(page.index) === page && chapterCache.isImageInCache(imageUrl)) {
+                try {
+                    onCached(pages.size, page.index, imageUrl)
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    // An optional download hint must never prevent displaying a readable image.
+                }
+            }
         } catch (e: Throwable) {
             page.status = Page.State.Error(e)
             if (e is CancellationException) {

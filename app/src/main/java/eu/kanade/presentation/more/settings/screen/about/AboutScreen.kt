@@ -1,15 +1,25 @@
 package eu.kanade.presentation.more.settings.screen.about
 
 import android.content.Context
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import eu.kanade.tachiyomi.R
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,13 +35,11 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppBar
-import eu.kanade.presentation.more.LogoHeader
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.updater.AppUpdateChecker
-import eu.kanade.tachiyomi.data.updater.RELEASE_URL
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
 import eu.kanade.tachiyomi.util.CrashLogUtil
 import eu.kanade.tachiyomi.util.lang.toDateTimestampString
@@ -41,22 +49,17 @@ import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.updaterEnabled
 import kotlinx.coroutines.launch
 import logcat.LogPriority
-import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.LinkIcon
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.icons.CustomIcons
-import tachiyomi.presentation.core.icons.Discord
 import tachiyomi.presentation.core.icons.Facebook
 import tachiyomi.presentation.core.icons.Github
-import tachiyomi.presentation.core.icons.Reddit
-import tachiyomi.presentation.core.icons.X
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.Instant
@@ -72,6 +75,7 @@ object AboutScreen : Screen() {
         val uriHandler = LocalUriHandler.current
         val handleBack = LocalBackPress.current
         val navigator = LocalNavigator.currentOrThrow
+        var detail by remember { mutableStateOf<String?>(null) }
         var isCheckingUpdates by remember { mutableStateOf(false) }
 
         Scaffold(
@@ -87,20 +91,71 @@ object AboutScreen : Screen() {
                 contentPadding = contentPadding,
             ) {
                 item {
-                    LogoHeader(
-                        iconPadding = PaddingValues(vertical = 56.dp),
-                    )
+                    val colors = MaterialTheme.colorScheme
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.ic_launcher_foreground),
+                            contentDescription = null,
+                            modifier = Modifier.size(148.dp).background(
+                                Brush.radialGradient(listOf(colors.primary.copy(alpha = .18f), Color.Transparent)),
+                            ),
+                        )
+                        Text(stringResource(MR.strings.app_name), style = MaterialTheme.typography.headlineSmall)
+                        Text(
+                            stringResource(MR.strings.or7_developer) + " · CRONOS",
+                            color = colors.primary,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                    }
                 }
-
                 item {
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.version),
-                        subtitle = getVersionName(withBuildDate = true) + "\n" + stringResource(MR.strings.orpheus_attribution),
+                        subtitle = getVersionName(withBuildDate = true),
                         onPreferenceClick = {
-                            val deviceInfo = CrashLogUtil(context).getDebugInfo()
-                            context.copyToClipboard("Debug information", deviceInfo)
+                            context.copyToClipboard("Orpheus Manga", CrashLogUtil(context).getDebugInfo())
                         },
                     )
+                }
+                item {
+                    val failure = stringResource(MR.strings.or7_link_error)
+                    fun visit(url: String) {
+                        try {
+                            uriHandler.openUri(url)
+                        } catch (_: Exception) {
+                            context.toast(failure)
+                        }
+                    }
+                    Text(
+                        stringResource(MR.strings.or7_profile),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
+                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        shape = MaterialTheme.shapes.extraLarge,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+                    ) {
+                        Column(Modifier.padding(vertical = 4.dp)) {
+                            TextPreferenceWidget(
+                                title = "Facebook", subtitle = "Cronos.661", icon = CustomIcons.Facebook,
+                                onPreferenceClick = { visit("https://www.facebook.com/Cronos.661") },
+                            )
+                            TextPreferenceWidget(
+                                title = "Instagram", subtitle = "@cronos_661", icon = Icons.Outlined.PhotoCamera,
+                                onPreferenceClick = { visit("https://www.instagram.com/cronos_661") },
+                            )
+                            TextPreferenceWidget(
+                                title = "GitHub", subtitle = "KRONOSERA", icon = CustomIcons.Github,
+                                onPreferenceClick = { visit("https://github.com/KRONOSERA") },
+                            )
+                        }
+                    }
                 }
 
                 if (updaterEnabled) {
@@ -142,69 +197,33 @@ object AboutScreen : Screen() {
                     }
                 }
 
-                if (!BuildConfig.DEBUG) {
-                    item {
-                        TextPreferenceWidget(
-                            title = stringResource(MR.strings.whats_new),
-                            onPreferenceClick = { uriHandler.openUri(RELEASE_URL) },
-                        )
-                    }
-                }
-
                 item {
                     TextPreferenceWidget(
-                        title = stringResource(MR.strings.licenses),
+                        modifier = Modifier.padding(top = 10.dp),
+                        title = stringResource(MR.strings.whats_new),
+                        onPreferenceClick = { detail = "changes" },
+                    )
+                    TextPreferenceWidget(
+                        title = stringResource(MR.strings.privacy_policy),
+                        onPreferenceClick = { detail = "privacy" },
+                    )
+                    TextPreferenceWidget(
+                        title = stringResource(MR.strings.or7_credits),
                         onPreferenceClick = { navigator.push(OpenSourceLicensesScreen()) },
                     )
                 }
-
-                item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.privacy_policy),
-                        onPreferenceClick = { uriHandler.openUri("https://mihon.app/privacy/") },
-                    )
-                }
-
-                item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp),
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        LinkIcon(
-                            label = stringResource(MR.strings.website),
-                            icon = Icons.Outlined.Public,
-                            url = "https://mihon.app",
-                        )
-                        LinkIcon(
-                            label = "Discord",
-                            icon = CustomIcons.Discord,
-                            url = Constants.URL_DISCORD,
-                        )
-                        LinkIcon(
-                            label = "X",
-                            icon = CustomIcons.X,
-                            url = "https://x.com/mihonapp",
-                        )
-                        LinkIcon(
-                            label = "Facebook",
-                            icon = CustomIcons.Facebook,
-                            url = "https://facebook.com/mihonapp",
-                        )
-                        LinkIcon(
-                            label = "Reddit",
-                            icon = CustomIcons.Reddit,
-                            url = "https://www.reddit.com/r/mihonapp",
-                        )
-                        LinkIcon(
-                            label = "GitHub",
-                            icon = CustomIcons.Github,
-                            url = "https://github.com/mihonapp",
-                        )
-                    }
-                }
             }
+        }
+        if (detail != null) {
+            val privacy = detail == "privacy"
+            AlertDialog(
+                onDismissRequest = { detail = null },
+                title = { Text(stringResource(if (privacy) MR.strings.privacy_policy else MR.strings.whats_new)) },
+                text = { Text(stringResource(if (privacy) MR.strings.or7_privacy else MR.strings.or7_notes)) },
+                confirmButton = {
+                    TextButton(onClick = { detail = null }) { Text(stringResource(MR.strings.or7_close)) }
+                },
+            )
         }
     }
 

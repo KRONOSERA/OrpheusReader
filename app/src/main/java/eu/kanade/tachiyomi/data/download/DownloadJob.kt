@@ -28,6 +28,12 @@ import tachiyomi.domain.download.service.DownloadPreferences
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
+internal fun NetworkState.downloadBlock(wifiOnly: Boolean): Int? = when {
+    !isOnline -> R.string.download_notifier_no_network
+    wifiOnly && !isWifi -> R.string.download_notifier_text_only_wifi
+    else -> null
+}
+
 /**
  * This worker is used to manage the downloader. The system can decide to stop the worker, in
  * which case the downloader is also stopped. It's also stopped while there's no network available.
@@ -57,8 +63,13 @@ class DownloadJob(context: Context, workerParams: WorkerParameters) : CoroutineW
         val scheduled = inputData.getBoolean("deferred", false)
         val state = applicationContext.activeNetworkState()
         val wifi = downloadPreferences.downloadOnlyOverWifi.get()
-        if (scheduled && (!state.isOnline || (wifi && !state.isWifi))) return Result.retry()
-        if (!checkNetworkState(state, wifi) || !downloadManager.downloaderStart()) return Result.failure()
+        if (scheduled && state.downloadBlock(wifi) != null) return Result.retry()
+        if (!checkNetworkState(state, wifi)) return Result.failure()
+        val started = downloadManager.downloaderStart(
+            retryErrors = !inputData.getBoolean("single", false),
+            repairsOnly = inputData.getBoolean("repairsOnly", false),
+        )
+        if (!started) return Result.failure()
         setForegroundSafely()
         return coroutineScope {
             val networkLost = kotlinx.coroutines.CompletableDeferred<Boolean>()
@@ -66,9 +77,9 @@ class DownloadJob(context: Context, workerParams: WorkerParameters) : CoroutineW
                 combine(applicationContext.networkStateFlow(), downloadPreferences.downloadOnlyOverWifi.changes()) {
                     current, wifiOnly -> current to wifiOnly
                 }.first { (current, wifiOnly) ->
-                    if (current.isOnline && (!wifiOnly || current.isWifi)) false else {
+                    if (!downloadManager.isRunning) return@first true
+                    if (checkNetworkState(current, wifiOnly)) false else {
                         networkLost.complete(true)
-                        checkNetworkState(current, wifiOnly)
                         true
                     }
                 }
@@ -86,18 +97,9 @@ class DownloadJob(context: Context, workerParams: WorkerParameters) : CoroutineW
     }
 
     private fun checkNetworkState(state: NetworkState, requireWifi: Boolean): Boolean {
-        return if (state.isOnline) {
-            val noWifi = requireWifi && !state.isWifi
-            if (noWifi) {
-                downloadManager.downloaderStop(
-                    applicationContext.getString(R.string.download_notifier_text_only_wifi),
-                )
-            }
-            !noWifi
-        } else {
-            downloadManager.downloaderStop(applicationContext.getString(R.string.download_notifier_no_network))
-            false
-        }
+        val blocked = state.downloadBlock(requireWifi) ?: return true
+        downloadManager.downloaderStop(applicationContext.getString(blocked))
+        return false
     }
 
     companion object {
@@ -120,8 +122,9 @@ class DownloadJob(context: Context, workerParams: WorkerParameters) : CoroutineW
             }
         }
 
-        fun start(context: Context) {
+        fun start(context: Context, single: Boolean = false, repairsOnly: Boolean = false) {
             val request = OneTimeWorkRequestBuilder<DownloadJob>()
+                .setInputData(androidx.work.workDataOf("single" to single, "repairsOnly" to repairsOnly))
                 .addTag(TAG)
                 .build()
             WorkManager.getInstance(context)

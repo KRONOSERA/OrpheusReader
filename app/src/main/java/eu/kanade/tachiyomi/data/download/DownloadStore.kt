@@ -81,14 +81,25 @@ class DownloadStore(
         }
     }
 
-    /** Change only the reason. Do not resurrect a cancelled chapter or move it in the queue. */
+    /** Save the reason, expected count and committed filenames. Do not resurrect a cancelled chapter or move it in the queue. */
     @Synchronized
-    internal fun updateFailures(downloads: List<Download>) {
+    internal fun updateCheckpoint(downloads: List<Download>) {
         preferences.edit {
             for (download in downloads) {
                 val key = getKey(download)
                 val old = preferences.getString(key, null)?.let(::deserialize) ?: continue
-                putString(key, json.encodeToString(old.copy(failure = download.failure?.name)))
+                val updated = old.copy(
+                    failure = download.failure?.name,
+                    pageCount = download.knownPageCount,
+                    savedNames = download.savedNames,
+                    failedPage = download.failedPage,
+                    httpStatus = download.httpStatus,
+                    stageBase = download.stageBase,
+                    stageIdentity = download.stageIdentity,
+                    held = download.held.value,
+                    throttleCount = download.throttleCount,
+                )
+                putString(key, json.encodeToString(updated))
             }
         }
     }
@@ -110,13 +121,23 @@ class DownloadStore(
         val downloads = mutableListOf<Download>()
         if (objs.isNotEmpty()) {
             val cachedManga = mutableMapOf<Long, Manga?>()
-            for ((mangaId, chapterId, _, reason) in objs) {
+            for ((mangaId, chapterId, _, reason, count, saved, pageNumber, http, stage, identity, held, strikes) in objs) {
                 val manga = cachedManga.getOrPut(mangaId) {
                     getManga.await(mangaId)
                 } ?: continue
                 val source = sourceManager.get(manga.source) as? HttpSource ?: continue
                 val chapter = getChapter.await(chapterId) ?: continue
-                downloads.add(Download(source, manga, chapter).apply { failure = FailureCode.restore(reason) })
+                downloads.add(Download(source, manga, chapter).apply {
+                    failure = FailureCode.restore(reason)
+                    knownPageCount = count?.takeIf { it > 0 }
+                    savedNames = saved
+                    stageBase = stage
+                    stageIdentity = identity
+                    this.held.value = held
+                    throttleCount = strikes.coerceIn(0, 3)
+                    failedPage = pageNumber?.takeIf { it in 1..(knownPageCount ?: 0) }
+                    httpStatus = http?.takeIf { it in 100..599 }
+                })
             }
         }
 
@@ -132,7 +153,20 @@ class DownloadStore(
     private fun serialize(download: Download): String {
         val next = counter ?: ((savedRows().maxOfOrNull { it.order } ?: -1) + 1)
         counter = next + 1
-        val obj = DownloadObject(download.manga.id, download.chapter.id, next, download.failure?.name)
+        val obj = DownloadObject(
+            download.manga.id,
+            download.chapter.id,
+            next,
+            download.failure?.name,
+            download.knownPageCount,
+            download.savedNames,
+            download.failedPage,
+            download.httpStatus,
+            download.stageBase,
+            download.stageIdentity,
+            download.held.value,
+            download.throttleCount,
+        )
         return json.encodeToString(obj)
     }
 
@@ -163,4 +197,12 @@ internal data class DownloadObject(
     val chapterId: Long,
     val order: Int,
     val failure: String? = null,
+    val pageCount: Int? = null,
+    val savedNames: Map<Int, List<String>> = emptyMap(),
+    val failedPage: Int? = null,
+    val httpStatus: Int? = null,
+    val stageBase: String? = null,
+    val stageIdentity: String? = null,
+    val held: Boolean = false,
+    val throttleCount: Int = 0,
 )

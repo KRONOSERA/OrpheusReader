@@ -114,6 +114,10 @@ import java.io.ByteArrayOutputStream
 class ReaderActivity : BaseActivity() {
 
     companion object {
+        internal const val SAVED_PREVIEW = "orpheus.saved_preview"
+        internal const val CHECK_PAGE = "orpheus.check_page"
+        internal const val EXPECTED_PAGES = "orpheus.expected_pages"
+
         fun newIntent(context: Context, mangaId: Long?, chapterId: Long?): Intent {
             return Intent(context, ReaderActivity::class.java).apply {
                 putExtra("manga", mangaId)
@@ -244,7 +248,12 @@ class ReaderActivity : BaseActivity() {
             NotificationReceiver.dismissNotification(this, manga.hashCode(), Notifications.ID_NEW_CHAPTERS)
 
             lifecycleScope.launchNonCancellable {
-                val initResult = viewModel.init(manga, chapter)
+                val initResult = viewModel.init(
+                    manga, chapter,
+                    savedPreview = intent.getBooleanExtra(SAVED_PREVIEW, false),
+                    checkPage = intent.getIntExtra(CHECK_PAGE, 0),
+                    expectedPages = intent.getIntExtra(EXPECTED_PAGES, 0),
+                )
                 if (!initResult.getOrDefault(false)) {
                     val exception = initResult.exceptionOrNull() ?: IllegalStateException("Unknown err")
                     withUIContext {

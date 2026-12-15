@@ -12,6 +12,17 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+## Orpheus Manga 2.0.8 · 2026-12-15
+
+Changes since the previous public release, 2.0.2
+
+- Download chapters concurrently across sources with shared limits and per-source HTTP 429 cooldowns.
+- Verify saved pages, resume interrupted transfers and preserve staged files when chapter or scanlator names change.
+- Retry missing images, reuse matching reader cache entries and preview saved pages offline with visible gaps.
+- Pause, resume or prioritize individual chapters. Distinguish storage failures and Wi-Fi restrictions.
+- Find CRONOS profiles in About and upstream credits in the open-source licenses.
+- See the [upgrade and recovery guide](RELEASE-2.0.8.md).
+
 ## Orpheus Manga 2.0.0 · 2026-12-13
 
 - Added hands-free paged and webtoon reading, title-specific pacing and optional edge sharpening.

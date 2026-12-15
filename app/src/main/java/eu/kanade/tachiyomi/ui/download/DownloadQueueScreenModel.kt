@@ -5,27 +5,24 @@ import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.download.DownloadManager
+import eu.kanade.tachiyomi.data.download.downloadBlock
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.databinding.DownloadListBinding
-import eu.kanade.tachiyomi.source.model.Page
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import eu.kanade.tachiyomi.util.system.NetworkState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import tachiyomi.domain.download.service.DownloadPreferences
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 class DownloadQueueScreenModel(
     private val downloadManager: DownloadManager = Injekt.get(),
+    private val downloadPreferences: DownloadPreferences = Injekt.get(),
 ) : ScreenModel {
 
     private val _state = MutableStateFlow(emptyList<DownloadHeaderItem>())
@@ -37,11 +34,6 @@ class DownloadQueueScreenModel(
      * Adapter containing the active downloads.
      */
     var adapter: DownloadAdapter? = null
-
-    /**
-     * Map of jobs for active downloads.
-     */
-    private val progressJobs = mutableMapOf<Download, Job>()
 
     val listener = object : DownloadAdapter.DownloadItemListener {
         /**
@@ -132,10 +124,6 @@ class DownloadQueueScreenModel(
     }
 
     override fun onDispose() {
-        for (job in progressJobs.values) {
-            job.cancel()
-        }
-        progressJobs.clear()
         adapter = null
     }
 
@@ -144,6 +132,22 @@ class DownloadQueueScreenModel(
 
     fun getDownloadStatusFlow() = downloadManager.statusFlow()
     fun getDownloadProgressFlow() = downloadManager.progressFlow()
+
+    fun requiresMobileConsent(network: NetworkState): Boolean =
+        network.downloadBlock(downloadPreferences.downloadOnlyOverWifi.get()) == R.string.download_notifier_text_only_wifi
+
+    fun hasMissingImages() = downloadManager.hasMissingImages()
+
+    fun retryMissingImages(allowMobile: Boolean = false): Int {
+        if (!hasMissingImages()) return 0
+        if (allowMobile) downloadPreferences.downloadOnlyOverWifi.set(false)
+        return downloadManager.retryMissingImages()
+    }
+
+    fun allowMobileAndResume() {
+        downloadPreferences.downloadOnlyOverWifi.set(false)
+        startDownloads()
+    }
 
     fun startDownloads() {
         downloadManager.startDownloads()
@@ -185,76 +189,10 @@ class DownloadQueueScreenModel(
      *
      * @param download the download whose status has changed.
      */
-    fun onStatusChange(download: Download) {
-        when (download.status) {
-            Download.State.DOWNLOADING -> {
-                launchProgressJob(download)
-                // Initial update of the downloaded pages
-                onUpdateDownloadedPages(download)
-            }
-            Download.State.DOWNLOADED -> {
-                cancelProgressJob(download)
-                onUpdateProgress(download)
-                onUpdateDownloadedPages(download)
-            }
-            Download.State.ERROR -> cancelProgressJob(download)
-            else -> {
-                /* unused */
-            }
-        }
-    }
+    fun onStatusChange(download: Download) = onUpdateDownloadedPages(download)
 
-    /**
-     * Observe the progress of a download and notify the view.
-     *
-     * @param download the download to observe its progress.
-     */
-    private fun launchProgressJob(download: Download) {
-        val job = screenModelScope.launch {
-            while (download.pages == null) {
-                delay(50)
-            }
-
-            val progressFlows = download.pages!!.map(Page::progressFlow)
-            combine(progressFlows, Array<Int>::sum)
-                .distinctUntilChanged()
-                .debounce(50)
-                .collectLatest {
-                    onUpdateProgress(download)
-                }
-        }
-
-        // Avoid leaking jobs
-        progressJobs.remove(download)?.cancel()
-
-        progressJobs[download] = job
-    }
-
-    /**
-     * Unsubscribes the given download from the progress subscriptions.
-     *
-     * @param download the download to unsubscribe.
-     */
-    private fun cancelProgressJob(download: Download) {
-        progressJobs.remove(download)?.cancel()
-    }
-
-    /**
-     * Called when the progress of a download changes.
-     *
-     * @param download the download whose progress has changed.
-     */
-    private fun onUpdateProgress(download: Download) {
-        getHolder(download)?.notifyProgress()
-    }
-
-    /**
-     * Called when a page of a download is downloaded.
-     *
-     * @param download the download whose page has been downloaded.
-     */
     fun onUpdateDownloadedPages(download: Download) {
-        getHolder(download)?.notifyDownloadedPages()
+        getHolder(download)?.notifyProgress()
     }
 
     /**

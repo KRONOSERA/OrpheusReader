@@ -1,5 +1,17 @@
 package eu.kanade.tachiyomi.ui.download
 
+import android.os.SystemClock
+import android.text.format.Formatter
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.produceState
+import eu.kanade.tachiyomi.data.download.transferStats
+import eu.kanade.tachiyomi.util.system.activeNetworkState
+import kotlinx.coroutines.delay
+import tachiyomi.domain.download.service.DownloadPreferences
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -49,7 +61,11 @@ import eu.kanade.tachiyomi.data.download.Downloader
 import eu.kanade.tachiyomi.data.download.FailureCode
 import eu.kanade.tachiyomi.data.download.Issue
 import eu.kanade.tachiyomi.data.download.QueueGroup
+import eu.kanade.tachiyomi.data.download.canRepairImages
 import eu.kanade.tachiyomi.data.download.diagnosticText
+import eu.kanade.tachiyomi.data.download.imageNotFound
+import eu.kanade.tachiyomi.data.download.pendingNumbers
+import eu.kanade.tachiyomi.data.download.failureText
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.util.system.toast
@@ -88,31 +104,38 @@ private val QueueGroup.title
         QueueGroup.FAILED -> MR.strings.om_failed
     }
 
-private val FailureCode.description
-    get() = when (this) {
-        FailureCode.STORAGE -> MR.strings.om_storage
-        FailureCode.NO_SPACE -> MR.strings.download_insufficient_space
-        FailureCode.TIMEOUT -> MR.strings.om_timeout
-        FailureCode.CONNECTION -> MR.strings.om_connection
-        FailureCode.EMPTY -> MR.strings.page_list_empty_error
-        FailureCode.INCOMPLETE -> MR.strings.om_incomplete
-        FailureCode.INPUT_OUTPUT -> MR.strings.om_io
-        FailureCode.INTERRUPTED -> MR.strings.om_interrupted
-        FailureCode.OTHER -> MR.strings.download_notifier_unknown_error
-    }
-
 @Composable
 internal fun DownloadHub() {
     val manager = remember { Injekt.get<DownloadManager>() }
     val nav = LocalNavigator.currentOrThrow
+    val context = LocalContext.current
+    val prefs = remember { Injekt.get<DownloadPreferences>() }
     val restore by manager.restoreState.collectAsState()
     val rows by remember { manager.observeRows() }.collectAsState(initial = null)
     val running by remember { manager.isDownloaderRunning }.collectAsState(initial = manager.isRunning)
+    val finished by manager.completed.collectAsState()
     var group by rememberSaveable { mutableStateOf(QueueGroup.ALL) }
-    Column(
-        Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
+    var showCompleted by rememberSaveable { mutableStateOf(false) }
+    var confirm by remember { mutableStateOf<(() -> Unit)?>(null) }
+    fun resume(action: () -> Unit) {
+        val state = context.activeNetworkState()
+        if (prefs.downloadOnlyOverWifi.get() && state.isOnline && !state.isWifi) confirm = action else action()
+    }
+    if (confirm != null) {
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            text = { Text(stringResource(MR.strings.or7_wifi)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    prefs.downloadOnlyOverWifi.set(false)
+                    confirm?.invoke()
+                    confirm = null
+                }) { Text(stringResource(MR.strings.or7_allow)) }
+            },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(MR.strings.action_cancel)) } },
+        )
+    }
+    Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(MR.strings.pref_category_downloads),
@@ -133,54 +156,111 @@ internal fun DownloadHub() {
             LinearProgressIndicator(Modifier.fillMaxWidth())
             return@Column
         }
-        QueuePlanner(manager, snapshot.isNotEmpty())
         val groups = remember(snapshot) {
             QueueGroup.entries.associateWith { filter -> snapshot.filter { filter.includes(it.state) } }
         }
+        val active = groups.getValue(QueueGroup.ACTIVE)
+        val failed = groups.getValue(QueueGroup.FAILED)
+        val visible = groups.getValue(group)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(QueueGroup.entries.toList()) { filter ->
                 FilterChip(
-                    selected = group == filter,
-                    onClick = { group = filter },
+                    selected = !showCompleted && group == filter,
+                    onClick = { group = filter; showCompleted = false },
                     label = { Text(stringResource(filter.title) + "  " + groups.getValue(filter).size) },
                 )
             }
-        }
-        val failed = groups.getValue(QueueGroup.FAILED)
-        if (snapshot.isNotEmpty()) {
-            val action = when {
-                running -> MR.strings.action_pause
-                failed.isNotEmpty() -> MR.strings.om_retry
-                else -> MR.strings.action_resume
-            }
-            Button(
-                onClick = { if (running) manager.pauseDownloads() else manager.startDownloads() },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(action)) }
-        }
-        val visible = groups.getValue(group)
-        if (visible.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    stringResource(
-                        when (group) {
-                            QueueGroup.ALL -> MR.strings.om_empty_queue
-                            QueueGroup.ACTIVE -> MR.strings.om_empty_active
-                            QueueGroup.WAITING -> MR.strings.om_empty_waiting
-                            QueueGroup.FAILED -> MR.strings.om_empty_failed
-                        },
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            item {
+                FilterChip(
+                    selected = showCompleted, onClick = { showCompleted = true },
+                    label = { Text(stringResource(MR.strings.or7_done) + "  " + finished.size) },
                 )
             }
-        } else {
-            if (group == QueueGroup.FAILED) ExportIssues(failed)
+        }
+        androidx.compose.runtime.key(group, showCompleted) {
             LazyColumn(
+                modifier = Modifier.fillMaxWidth().weight(1f),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(bottom = 16.dp),
+                contentPadding = PaddingValues(vertical = 8.dp),
             ) {
-                items(visible, key = { it.item.chapter.id }) { row ->
-                    QueueCard(row) { nav.push(MangaScreen(row.item.manga.id)) }
+                if (showCompleted) {
+                    if (finished.isEmpty()) {
+                        item { EmptyDownloads(stringResource(MR.strings.or7_empty)) }
+                    } else {
+                        item {
+                            Text(stringResource(MR.strings.or7_recent), style = MaterialTheme.typography.bodySmall)
+                            TextButton(onClick = manager::clearCompleted) { Text(stringResource(MR.strings.or7_clear)) }
+                        }
+                        items(finished, key = { it.chapter.id }) { record ->
+                            Surface(
+                                onClick = { nav.push(MangaScreen(record.manga.id)) },
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                shape = MaterialTheme.shapes.large,
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(14.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    MangaCover.Book(data = record.manga.asMangaCover(), modifier = Modifier.width(56.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(record.manga.title, style = MaterialTheme.typography.titleMedium)
+                                        Text(record.chapter.name + " · " + record.source, style = MaterialTheme.typography.bodySmall)
+                                        if (record.bytes > 0) Text(
+                                            stringResource(MR.strings.or7_saved, Formatter.formatShortFileSize(context, record.bytes)),
+                                            color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    item("planner") { QueuePlanner(manager, snapshot.isNotEmpty()) }
+                    if (snapshot.isNotEmpty()) {
+                        item("controls") {
+                            if (active.isNotEmpty()) TotalRate(active)
+                            val action = when {
+                                running -> MR.strings.action_pause
+                                failed.isNotEmpty() -> MR.strings.om_retry
+                                else -> MR.strings.action_resume
+                            }
+                            Button(
+                                onClick = {
+                                    if (running) manager.pauseDownloads()
+                                    else resume { manager.startDownloads() }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text(stringResource(action)) }
+                        }
+                    }
+                    if (visible.isEmpty()) {
+                        item {
+                            EmptyDownloads(stringResource(when (group) {
+                                QueueGroup.ALL -> MR.strings.om_empty_queue
+                                QueueGroup.ACTIVE -> MR.strings.om_empty_active
+                                QueueGroup.WAITING -> MR.strings.om_empty_waiting
+                                QueueGroup.FAILED -> MR.strings.om_empty_failed
+                            }))
+                        }
+                    } else {
+                        if (group == QueueGroup.FAILED) {
+                            val repairCount = failed.count { it.item.canRepairImages() }
+                            if (repairCount > 0) item("repair") {
+                                OutlinedButton(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    onClick = { resume { manager.retryMissingImages() } },
+                                ) { Text(stringResource(MR.strings.or8_bulk, repairCount)) }
+                                Text(stringResource(MR.strings.or8_help), style = MaterialTheme.typography.bodySmall)
+                            }
+                            item("export") { ExportIssues(failed) }
+                        }
+                        items(visible, key = { it.item.chapter.id }) { row ->
+                            QueueCard(row, manager, { action -> resume(action) }) {
+                                nav.push(MangaScreen(row.item.manga.id))
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -188,47 +268,144 @@ internal fun DownloadHub() {
 }
 
 @Composable
-private fun QueueCard(row: QueueRow, open: () -> Unit) {
+private fun EmptyDownloads(message: String) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 48.dp), contentAlignment = Alignment.Center) {
+        Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun TotalRate(rows: List<QueueRow>) {
+    val context = LocalContext.current
+    val speed by produceState(0L, rows) {
+        var before = rows.sumOf { it.item.receivedBytes.get() }
+        var start = SystemClock.elapsedRealtime()
+        while (true) {
+            delay(1000)
+            val now = SystemClock.elapsedRealtime()
+            val bytes = rows.sumOf { it.item.receivedBytes.get() }
+            value = transferStats(bytes - before, now - start, 0, 0).bytesPerSecond
+            before = bytes
+            start = now
+        }
+    }
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.large) {
+        Text(
+            stringResource(MR.strings.or7_total, rows.size, stringResource(MR.strings.o2_rate, Formatter.formatShortFileSize(context, speed))),
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
+}
+
+@Composable
+private fun QueueCard(row: QueueRow, manager: DownloadManager, resume: (() -> Unit) -> Unit, open: () -> Unit) {
     val item = row.item
+    val held by item.held.collectAsState()
+    val until by item.deferredUntil.collectAsState()
+    val context = LocalContext.current
+    var confirm by remember(item) { mutableStateOf<String?>(null) }
+    confirm?.let { directory ->
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(stringResource(MR.strings.or7_legacy)) },
+            text = { Text(stringResource(MR.strings.or7_check) + "\n\n" + item.chapter.name + "\n" + directory) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirm = null
+                    resume { manager.confirmFolder(item, directory) }
+                }) { Text(stringResource(MR.strings.or7_adopt)) }
+            },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(MR.strings.action_cancel)) } },
+        )
+    }
     Surface(
-        onClick = open,
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            MangaCover.Book(data = item.manga.asMangaCover(), modifier = Modifier.width(60.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(item.manga.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    item.chapter.name + " · " + item.source.name,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                when (row.state) {
-                    Download.State.ERROR -> Text(
-                        stringResource((row.reason ?: FailureCode.OTHER).description),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.fillMaxWidth().clickable(onClick = open).padding(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MangaCover.Book(data = item.manga.asMangaCover(), modifier = Modifier.width(60.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(item.manga.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        item.chapter.name + " · " + item.source.name,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
-                    Download.State.DOWNLOADING -> {
-                        val percent by remember(item) { item.progressFlow }.collectAsState(item.progress)
-                        Text(
-                            stringResource(MR.strings.om_active) + " · " + percent.coerceIn(0, 100) + "%",
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                        RateLabel(item)
-                        LinearProgressIndicator(
-                            progress = { percent.coerceIn(0, 100) / 100f },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                    val saved by remember(item) { item.savedProgress }.collectAsState(item.savedPages)
+                    val ready = if (saved.total == 0) item.savedNames.size else saved.ready
+                    val total = if (saved.total == 0) item.knownPageCount ?: 0 else saved.total
+                    if (total > 0) {
+                        val progress = (ready.toFloat() / total).coerceIn(0f, 1f)
+                        Text("$ready/$total", style = MaterialTheme.typography.labelMedium)
+                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
                     }
-                    else -> Text(stringResource(MR.strings.om_waiting), color = MaterialTheme.colorScheme.primary)
+                    when {
+                        held -> Text(stringResource(MR.strings.or7_pause), color = MaterialTheme.colorScheme.primary)
+                        row.state == Download.State.ERROR -> Text(
+                            if (item.httpStatus == 429) stringResource(MR.strings.or7_exhausted) else item.failureText(context),
+                            color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
+                        )
+                        row.state == Download.State.DOWNLOADING -> {
+                            Text(
+                                if (saved.percent == 100) stringResource(MR.strings.om_finishing)
+                                else stringResource(MR.strings.om_active) + " · ${saved.percent}%",
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                            RateLabel(item)
+                        }
+                        until > 0L -> {
+                            val seconds by produceState(0, until) {
+                                do {
+                                    value = ((until - System.currentTimeMillis() + 999L) / 1000L)
+                                        .coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
+                                    if (value > 0) delay(1000)
+                                } while (value > 0)
+                            }
+                            Text(stringResource(MR.strings.or7_wait, seconds), style = MaterialTheme.typography.bodySmall)
+                        }
+                        else -> Text(stringResource(MR.strings.om_waiting), color = MaterialTheme.colorScheme.primary)
+                    }
+                    if (item.savedBytes > 0) Text(
+                        stringResource(MR.strings.or7_saved, Formatter.formatShortFileSize(context, item.savedBytes)),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (held || row.state == Download.State.ERROR) {
+                    TextButton(onClick = { resume { manager.resumeOne(item) } }) {
+                        Text(stringResource(if (held) MR.strings.action_resume else MR.strings.action_retry))
+                    }
+                } else {
+                    TextButton(onClick = { manager.pauseOne(item) }) { Text(stringResource(MR.strings.action_pause)) }
+                }
+                if (row.state == Download.State.ERROR && item.imageNotFound) {
+                    if (item.savedNames.isNotEmpty() && item.stageBase != null) {
+                        TextButton(onClick = { item.previewSaved(context) }) {
+                            Text(stringResource(MR.strings.or8_read))
+                        }
+                    }
+                    for (number in item.pendingNumbers(8)) {
+                        TextButton(onClick = { item.checkOnline(context, number) }) {
+                            Text(stringResource(MR.strings.or8_check, number))
+                        }
+                    }
+                }
+                if (row.position > 1 && row.state != Download.State.DOWNLOADING) {
+                    TextButton(onClick = { manager.prioritize(item) }) { Text(stringResource(MR.strings.or7_next)) }
+                }
+                item.legacyCandidate?.takeIf { row.state == Download.State.ERROR }?.let { candidate ->
+                    TextButton(onClick = { confirm = candidate }) { Text(stringResource(MR.strings.or7_legacy)) }
                 }
             }
         }
@@ -243,7 +420,15 @@ private fun ExportIssues(failed: List<QueueRow>) {
         if (uri != null) {
             val report = diagnosticText(
                 failed.map {
-                    Issue(it.position, it.reason ?: FailureCode.OTHER, it.item.downloadedImages, it.item.pages?.size)
+                    val download = it.item
+                    Issue(
+                        it.position,
+                        it.reason ?: FailureCode.OTHER,
+                        if (download.pages == null) download.savedNames.size else download.downloadedImages,
+                        download.knownPageCount,
+                        download.failedPage,
+                        download.httpStatus,
+                    )
                 },
             )
             scope.launch {

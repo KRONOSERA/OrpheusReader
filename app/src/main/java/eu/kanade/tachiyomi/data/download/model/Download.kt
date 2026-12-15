@@ -3,14 +3,13 @@ package eu.kanade.tachiyomi.data.download.model
 import eu.kanade.tachiyomi.data.download.FailureCode
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import tachiyomi.domain.chapter.interactor.GetChapter
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.manga.interactor.GetManga
@@ -27,15 +26,48 @@ data class Download(
     @Volatile
     internal var failure: FailureCode? = null
 
+    @Volatile
+    internal var failedPage: Int? = null
+
+    @Volatile
+    internal var httpStatus: Int? = null
+
+    @Volatile internal var stageBase: String? = null
+    @Volatile internal var stageIdentity: String? = null
+    @Volatile internal var legacyCandidate: String? = null
+    internal val held = MutableStateFlow(false)
+    internal val deferredUntil = MutableStateFlow(0L)
+    @Volatile internal var throttleCount = 0
+    @Volatile internal var retryMissingImages = false
+    // Cache hints belong to this exact queue entry and never enter the persisted checkpoint.
+    internal val readerImages = java.util.concurrent.ConcurrentHashMap<Int, String>()
+    @Volatile internal var savedBytes = 0L
+    internal val bytesInFlight = java.util.concurrent.atomic.AtomicLong()
+    internal val expectedBytes = java.util.concurrent.ConcurrentHashMap<Int, Long>()
     internal val receivedBytes = java.util.concurrent.atomic.AtomicLong()
     @Volatile
-    var pages: List<Page>? = null
+    internal var knownPageCount: Int? = null
 
-    val totalProgress: Int
-        get() = pages?.sumOf(Page::progress) ?: 0
+    // Relative generated filenames only. No expiring URLs, cookies or absolute paths.
+    @Volatile
+    internal var savedNames: Map<Int, List<String>> = emptyMap()
 
-    val downloadedImages: Int
-        get() = pages?.count { it.status == Page.State.Ready } ?: 0
+    private val pageLists = MutableStateFlow<List<Page>?>(null)
+    var pages: List<Page>?
+        get() = pageLists.value
+        set(value) {
+            knownPageCount = value?.size ?: knownPageCount
+            pageLists.value = value
+        }
+
+    data class SavedPages(val ready: Int, val total: Int) {
+        val percent: Int get() = if (total == 0) 0 else ready * 100 / total
+    }
+
+    val savedPages: SavedPages
+        get() = pages.orEmpty().let { list -> SavedPages(list.count { it.status == Page.State.Ready }, list.size) }
+
+    val downloadedImages: Int get() = savedPages.ready
 
     @Transient
     private val _statusFlow = MutableStateFlow(State.NOT_DOWNLOADED)
@@ -48,26 +80,20 @@ data class Download(
             _statusFlow.value = status
         }
 
-    @Transient
-    val progressFlow = flow {
-        if (pages == null) {
-            emit(0)
-            while (pages == null) {
-                delay(50)
+    // A completed network response may still fail to save. Observe only committed pages,
+    // including replacement page lists loaded after a retry.
+    internal val savedProgress = pageLists.flatMapLatest { list ->
+        if (list.isNullOrEmpty()) {
+            flowOf(SavedPages(0, 0))
+        } else {
+            combine(list.map(Page::statusFlow)) { states ->
+                SavedPages(states.count { it == Page.State.Ready }, states.size)
             }
         }
+    }.distinctUntilChanged()
 
-        val progressFlows = pages!!.map(Page::progressFlow)
-        emitAll(combine(progressFlows) { it.average().toInt() })
-    }
-        .distinctUntilChanged()
-        .debounce(50)
-
-    val progress: Int
-        get() {
-            val pages = pages ?: return 0
-            return pages.map(Page::progress).average().toInt()
-        }
+    val progressFlow = savedProgress.map { it.percent }.distinctUntilChanged()
+    val progress: Int get() = savedPages.percent
 
     enum class State(val value: Int) {
         NOT_DOWNLOADED(0),

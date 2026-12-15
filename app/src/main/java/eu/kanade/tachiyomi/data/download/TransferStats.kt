@@ -18,3 +18,10 @@ internal fun transferStats(bytes: Long, millis: Long, startPercent: Int, percent
     } else null
     return TransferStats(rate, eta)
 }
+
+internal data class FinishedChapter(
+    val manga: tachiyomi.domain.manga.model.Manga,
+    val chapter: tachiyomi.domain.chapter.model.Chapter,
+    val source: String,
+    val bytes: Long,
+)

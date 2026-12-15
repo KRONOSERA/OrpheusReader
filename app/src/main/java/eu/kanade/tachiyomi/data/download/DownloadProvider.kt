@@ -108,7 +108,7 @@ class DownloadProvider(
     ): UniFile? {
         val mangaDir = findMangaDir(mangaTitle, source)
         return getValidChapterDirNames(chapterName, chapterScanlator, chapterUrl).asSequence()
-            .mapNotNull { mangaDir?.findFile(it) }
+            .mapNotNull { mangaDir?.publishedChapter(it) }
             .firstOrNull()
     }
 
@@ -123,7 +123,7 @@ class DownloadProvider(
         val mangaDir = findMangaDir(manga.title, source) ?: return null to emptyList()
         return mangaDir to chapters.mapNotNull { chapter ->
             getValidChapterDirNames(chapter.name, chapter.scanlator, chapter.url).asSequence()
-                .mapNotNull { mangaDir.findFile(it) }
+                .mapNotNull { mangaDir.publishedChapter(it) }
                 .firstOrNull()
         }
     }
@@ -255,4 +255,10 @@ class DownloadProvider(
             }
         }
     }
+}
+
+/** A provider without rename exposes the destination during copy. Hide it until verified. */
+internal fun UniFile.publishedChapter(name: String): UniFile? {
+    val chapter = findFile(name) ?: return null
+    return chapter.takeIf { document(VerifiedStorage.chapterReceipt(name)) == null }
 }

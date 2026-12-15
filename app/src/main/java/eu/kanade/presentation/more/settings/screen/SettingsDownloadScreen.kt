@@ -39,7 +39,12 @@ object SettingsDownloadScreen : SearchableSettings {
         val downloadPreferences = remember { Injekt.get<DownloadPreferences>() }
         val parallelSourceLimit by downloadPreferences.parallelSourceLimit.collectAsState()
         val parallelPageLimit by downloadPreferences.parallelPageLimit.collectAsState()
-        return listOf(
+        val profile by downloadPreferences.profile.collectAsState()
+        val chaptersPerSource by downloadPreferences.chaptersPerSource.collectAsState()
+        val activeChapters by downloadPreferences.activeChapters.collectAsState()
+        val imageBudget by downloadPreferences.imageBudget.collectAsState()
+        val limits = downloadPreferences.limits()
+        return listOfNotNull(
             Preference.PreferenceItem.SwitchPreference(
                 preference = downloadPreferences.downloadOnlyOverWifi,
                 title = stringResource(MR.strings.connected_to_wifi),
@@ -53,19 +58,55 @@ object SettingsDownloadScreen : SearchableSettings {
                 title = stringResource(MR.strings.split_tall_images),
                 subtitle = stringResource(MR.strings.split_tall_images_summary),
             ),
-            Preference.PreferenceItem.SliderPreference(
-                value = parallelSourceLimit,
-                valueRange = 1..10,
-                title = stringResource(MR.strings.pref_download_concurrent_sources),
-                onValueChanged = { downloadPreferences.parallelSourceLimit.set(it) },
+            Preference.PreferenceItem.ListPreference(
+                preference = downloadPreferences.profile,
+                title = stringResource(MR.strings.or7_mode),
+                entries = persistentMapOf(
+                    "saver" to stringResource(MR.strings.or7_saver),
+                    "balanced" to stringResource(MR.strings.or7_balanced),
+                    "fast" to stringResource(MR.strings.or7_fast),
+                    "manual" to stringResource(MR.strings.or7_manual),
+                ),
+                subtitleProvider = { value, entries ->
+                    entries[value].orEmpty() + "\n" + stringResource(
+                        MR.strings.or7_limits, limits.sources, limits.perSource, limits.chapters,
+                        limits.sourceRequests, limits.totalRequests,
+                    )
+                },
             ),
-            Preference.PreferenceItem.SliderPreference(
-                value = parallelPageLimit,
-                valueRange = 1..15,
-                title = stringResource(MR.strings.pref_download_concurrent_pages),
-                subtitle = stringResource(MR.strings.pref_download_concurrent_pages_summary),
-                onValueChanged = { downloadPreferences.parallelPageLimit.set(it) },
+            Preference.PreferenceItem.InfoPreference(
+                title = stringResource(MR.strings.or7_auto),
             ),
+            if (profile == "manual") Preference.PreferenceGroup(
+                title = stringResource(MR.strings.or7_advanced),
+                preferenceItems = persistentListOf(
+                    Preference.PreferenceItem.SliderPreference(
+                        value = parallelSourceLimit.coerceIn(1, 10), valueRange = 1..10,
+                        title = stringResource(MR.strings.pref_download_concurrent_sources),
+                        onValueChanged = { downloadPreferences.parallelSourceLimit.set(it) },
+                    ),
+                    Preference.PreferenceItem.SliderPreference(
+                        value = chaptersPerSource.coerceIn(1, 4), valueRange = 1..4,
+                        title = stringResource(MR.strings.or7_chapters),
+                        onValueChanged = { downloadPreferences.chaptersPerSource.set(it) },
+                    ),
+                    Preference.PreferenceItem.SliderPreference(
+                        value = activeChapters.coerceIn(1, 10), valueRange = 1..10,
+                        title = stringResource(MR.strings.or7_total_chapters),
+                        onValueChanged = { downloadPreferences.activeChapters.set(it) },
+                    ),
+                    Preference.PreferenceItem.SliderPreference(
+                        value = parallelPageLimit.coerceIn(1, 15), valueRange = 1..15,
+                        title = stringResource(MR.strings.or7_source_requests),
+                        onValueChanged = { downloadPreferences.parallelPageLimit.set(it) },
+                    ),
+                    Preference.PreferenceItem.SliderPreference(
+                        value = imageBudget.coerceIn(1, 15), valueRange = 1..15,
+                        title = stringResource(MR.strings.or7_total_requests),
+                        onValueChanged = { downloadPreferences.imageBudget.set(it) },
+                    ),
+                ),
+            ) else null,
             getDeleteChaptersGroup(
                 downloadPreferences = downloadPreferences,
                 categories = allCategories,

@@ -378,20 +378,19 @@ class DownloadCache(
                             .associate { it.name!! to MangaDirectory(it) }
 
                         sourceDir.mangaDirs.values.forEach { mangaDir ->
-                            val chapterDirs = mangaDir.dir?.listFiles().orEmpty()
-                                .mapNotNull {
-                                    when {
-                                        // Ignore incomplete downloads
-                                        it.name?.endsWith(Downloader.TMP_DIR_SUFFIX) == true -> null
-                                        // Folder of images
-                                        it.isDirectory -> it.name
-                                        // CBZ files
-                                        it.isFile && it.extension == "cbz" -> it.nameWithoutExtension
-                                        // Anything else is irrelevant
-                                        else -> null
-                                    }
+                            val entries = mangaDir.dir?.listFiles().orEmpty()
+                            val staging = entries.mapNotNull { it.name }
+                                .filter { it.endsWith(Downloader.TMP_DIR_SUFFIX) }.toHashSet()
+                            val chapterDirs = entries.mapNotNull { entry ->
+                                val name = entry.name ?: return@mapNotNull null
+                                when {
+                                    name.endsWith(Downloader.TMP_DIR_SUFFIX) -> null
+                                    staging.isNotEmpty() && VerifiedStorage.chapterReceipt(name) in staging -> null
+                                    entry.isDirectory -> name
+                                    entry.isFile && entry.extension == "cbz" -> entry.nameWithoutExtension
+                                    else -> null
                                 }
-                                .toMutableSet()
+                            }.toMutableSet()
 
                             mangaDir.chapterDirs = chapterDirs
                         }

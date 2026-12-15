@@ -286,6 +286,8 @@ class WebtoonPageHolder(
         }
 
         val imageUrl = page?.imageUrl
+        errorLayout?.actionRetry?.isVisible =
+            page?.chapter?.pageLoader !is eu.kanade.tachiyomi.ui.reader.loader.SavedPagesLoader
         errorLayout?.actionOpenInWebView?.isVisible = imageUrl != null
         if (imageUrl != null) {
             if (imageUrl.startsWith("http", true)) {

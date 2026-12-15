@@ -11,7 +11,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/KRONOSERA/OrpheusReader?style=flat-square&color=ffb3c4&labelColor=251d24)](https://github.com/KRONOSERA/OrpheusReader/commits/main)
 [![Open issues](https://img.shields.io/github/issues/KRONOSERA/OrpheusReader?style=flat-square&color=ffb3c4&labelColor=251d24)](https://github.com/KRONOSERA/OrpheusReader/issues)
 
-### [Get the APK](https://github.com/KRONOSERA/OrpheusReader/releases)　·　[Try 26 themes](https://kronosera.github.io/OrpheusReader/#themes)　·　[Reader guide](GUIDE.md)
+### [Get the latest APK](https://github.com/KRONOSERA/OrpheusReader/releases/latest)　·　[Try 26 themes](https://kronosera.github.io/OrpheusReader/#themes)　·　[Reader guide](GUIDE.md)
 
 Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0](LICENSE)
 
@@ -25,20 +25,20 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
 | Reader | Switch between pages and continuous scrolling. Set a pace of 5–60 seconds and touch the screen to pause. |
 | Theme studio | Preview 26 palettes in light and dark mode, use AMOLED black, or create and share a custom palette. |
 | Reading statistics | Check active days, streaks and goals over 30 days. Export a CSV without book titles or source URLs. |
-| Downloads | Schedule a queue, choose Wi-Fi only and follow per-chapter transfer speeds. |
+| Downloads | Run chapters in parallel, schedule the queue and retry missing images while keeping saved pages. |
 | Arabic support | Use the right-to-left interface, search enabled Arabic catalogues and jump to a page with Arabic digits. |
 
 ## Install
 
-1. Open [Releases](https://github.com/KRONOSERA/OrpheusReader/releases) and download the **arm64-v8a.apk** asset for your phone.
+1. Open [the latest stable release](https://github.com/KRONOSERA/OrpheusReader/releases/latest) and download the **arm64-v8a.apk** asset for your phone.
 2. Open the APK. Android lists the app as **Orpheus Manga**. Select a dedicated storage folder.
 3. Open **Home → Local manga** for your own comics. For online reading, review a trusted publisher under **Explore → Extensions → ⋮ → Extension repos**. No extension repository is enabled by default.
 
 > [!IMPORTANT]
-> Back up your library before upgrading. The signed 2.0.2 build installs over the matching 2.0.1 release. The old 0.2.3 build has a different signature and database. Uninstalling it can erase reading data.
+> Back up your library before upgrading. Pause active downloads and choose **Update** over your signed 2.0.x installation. Keep your queue, cache and download folder. The old 0.2.3 build has a different signature and database. Uninstalling it can erase reading data.
 
-> [!WARNING]
-> Some 2.0.2 downloads stop near the end and start from zero when resumed. Check that chapters open offline. [Report a download problem](https://github.com/KRONOSERA/OrpheusReader/issues/new/choose) with the app version, Android version and steps to reproduce.
+> [!TIP]
+> For an HTTP 404 in 2.0.8, use **Download queue → ⋮ → Retry missing pages**. You can also open the missing page online or preview saved pages offline. [Report a download problem](https://github.com/KRONOSERA/OrpheusReader/issues/new/choose) with the app version, Android version and steps to reproduce.
 
 ## دليل سريع
 
@@ -47,12 +47,13 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
 - لقراءة ملفاتك، اختر مجلدًا خاصًا بالتطبيق ثم افتح «الرئيسية ← المانغا المحلية».
 - لتخصيص الألوان، افتح «المزيد ← الإعدادات ← المظهر».
 - لمراجعة وقت القراءة والأهداف، افتح «المزيد ← الإحصاءات».
-- قد تتوقف بعض التنزيلات في 2.0.2 وتبدأ من الصفر عند الاستئناف. تأكد من فتح الفصول دون إنترنت.
+- إذا ظهر الخطأ 404، افتح قائمة انتظار التنزيلات واختر «إعادة محاولة تنزيل الصفحات المفقودة». يمكنك أيضًا قراءة الصفحات المحفوظة دون اتصال.
 
 ## Release history
 
 | Version | Highlights |
 | --- | --- |
+| [2.0.8](RELEASE-2.0.8.md) | Adds parallel downloads, verified resume, missing image recovery and offline previews of incomplete chapters. |
 | [2.0.2](RELEASE-2.0.2.md) | Fixes the compression conflict when opening compatible sources and combines requests for details and chapters. |
 | [2.0.1](RELEASE-2.0.1.md) | Adds repository shortcuts and support for newer extension catalogues. |
 | [2.0.0](RELEASE-2.0.0.md) | Introduces smart shelves, automatic reading, scheduled downloads and monthly reports. |
@@ -60,7 +61,7 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
 <details>
 <summary>Build, verify and contribute</summary>
 
-The [guide](GUIDE.md) includes Gradle build commands and instructions for checking APKs. The [2.0.2 test report](RELEASE-2.0.2.md) records 121 passing unit tests and two successful database migration checks. Live site behavior depends on the extension and device.
+The [guide](GUIDE.md) includes Gradle build commands and instructions for checking APKs. The [2.0.8 test report](docs/tests-2.0.8.tsv) records 205 passing JVM tests, including 90 downloader tests. Live site behavior depends on the extension and device.
 
 The package is `com.kronosera.orpheusmanga`. Verify the release file against its SHA256SUMS.txt asset. The signing certificate SHA-256 fingerprint is
 
