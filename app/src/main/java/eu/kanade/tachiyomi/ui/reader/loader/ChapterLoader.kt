@@ -28,6 +28,7 @@ class ChapterLoader(
     private val source: Source,
     private val savedPreview: Boolean = false,
     private val checkingImage: Boolean = false,
+    private val localFiles: Map<Long, com.hippo.unifile.UniFile>? = null,
 ) {
 
     /**
@@ -79,6 +80,11 @@ class ChapterLoader(
      */
     private fun getPageLoader(chapter: ReaderChapter): PageLoader {
         val dbChapter = chapter.chapter
+        localFiles?.let { files ->
+            val file = files[dbChapter.id]?.takeIf { it.exists() }
+                ?: throw java.io.IOException(context.stringResource(MR.strings.om22_missing))
+            return if (file.isDirectory) DirectoryPageLoader(file) else ArchivePageLoader(file.archiveReader(context))
+        }
         if (savedPreview) {
             return SavedPagesLoader(context, downloadManager, downloadProvider, manga, source, chapter)
         }

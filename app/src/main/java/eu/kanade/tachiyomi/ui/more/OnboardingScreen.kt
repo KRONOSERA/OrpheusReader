@@ -39,6 +39,10 @@ class OnboardingScreen : Screen() {
 
         OnboardingScreen(
             onComplete = finishOnboarding,
+            onImportMihon = {
+                finishOnboarding()
+                navigator.push(eu.kanade.tachiyomi.ui.download.ImportScreen())
+            },
             onRestoreBackup = {
                 finishOnboarding()
                 SearchableSettings.highlightKey = restoreSettingKey

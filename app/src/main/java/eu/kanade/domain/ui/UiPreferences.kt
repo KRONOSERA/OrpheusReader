@@ -30,6 +30,9 @@ class UiPreferences(
 
     val themeDarkAmoled: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_dark_amoled_key", true)
 
+    val startPage = preferenceStore.getString("orpheus_start", "home")
+    val homeLayout = preferenceStore.getString("orpheus_home_layout", "")
+    val sidebarLayout = preferenceStore.getString("orpheus_sidebar_layout", "")
     val hiddenShelves = preferenceStore.getStringSet("orpheus_hidden_shelves", emptySet())
     val customThemes = preferenceStore.getString("orpheus_themes_v1", "[]")
     val themeFavorites = preferenceStore.getString("orpheus_theme_favorites", "")

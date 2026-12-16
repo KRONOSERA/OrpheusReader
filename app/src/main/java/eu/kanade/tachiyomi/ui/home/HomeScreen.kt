@@ -21,6 +21,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.base.BasePreferences
+import eu.kanade.tachiyomi.data.download.DownloadManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -82,8 +87,15 @@ object HomeScreen : Screen() {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
+        val start = remember {
+            when (Injekt.get<UiPreferences>().startPage.get()) {
+                "library" -> LibraryTab
+                "explore" -> BrowseTab
+                else -> OrpheusTab
+            }
+        }
         TabNavigator(
-            tab = OrpheusTab,
+            tab = start,
             key = TabNavigatorKey,
         ) { tabNavigator ->
             // Provide usable navigator to content screen
@@ -162,13 +174,13 @@ object HomeScreen : Screen() {
                                 }
                                 BrowseTab
                             }
-                            is Tab.More -> MoreTab
+                            is Tab.More -> if (it.toDownloads) tabNavigator.current else MoreTab
                         }
 
                         if (it is Tab.Library && it.mangaIdToOpen != null) {
                             navigator.push(MangaScreen(it.mangaIdToOpen))
                         }
-                        if (it is Tab.More && it.toDownloads) {
+                        if (it is Tab.More && it.toDownloads && navigator.lastItem != DownloadQueueScreen) {
                             navigator.push(DownloadQueueScreen)
                         }
                     }
@@ -186,7 +198,9 @@ object HomeScreen : Screen() {
         NavigationBarItem(
             selected = selected,
             onClick = {
-                if (!selected) {
+                if (tab == DownloadsTab) {
+                    if (navigator.lastItem != DownloadQueueScreen) navigator.push(DownloadQueueScreen)
+                } else if (!selected) {
                     tabNavigator.current = tab
                 } else {
                     scope.launch { tab.onReselect(navigator) }
@@ -214,7 +228,9 @@ object HomeScreen : Screen() {
         NavigationRailItem(
             selected = selected,
             onClick = {
-                if (!selected) {
+                if (tab == DownloadsTab) {
+                    if (navigator.lastItem != DownloadQueueScreen) navigator.push(DownloadQueueScreen)
+                } else if (!selected) {
                     tabNavigator.current = tab
                 } else {
                     scope.launch { tab.onReselect(navigator) }
@@ -238,6 +254,16 @@ object HomeScreen : Screen() {
         BadgedBox(
             badge = {
                 when {
+                    tab == DownloadsTab -> {
+                        val queue by remember { Injekt.get<DownloadManager>().queueState }.collectAsState()
+                        val mode = remember { Injekt.get<BasePreferences>().incognitoMode }
+                        val hide = remember { Injekt.get<eu.kanade.tachiyomi.core.security.PrivacyPreferences>().hideHomePreviews }
+                        val incognito by remember { mode.changes() }.collectAsState(mode.get())
+                        val hidden by remember { hide.changes() }.collectAsState(hide.get())
+                        if (!incognito && !hidden && queue.isNotEmpty()) {
+                            Badge { Text(if (queue.size > 99) "99+" else queue.size.toString()) }
+                        }
+                    }
                     tab is OrpheusTab -> {
                         val count by produceState(initialValue = 0) {
                             val pref = Injekt.get<LibraryPreferences>()

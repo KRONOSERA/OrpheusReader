@@ -12,6 +12,14 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+## Orpheus Manga 2.2.0 · 2026-12-16
+
+- Restore the classic queue when opening Downloads from the bottom bar, the sidebar or a notification. Move advanced actions to Download tools.
+- Search saved chapters in Offline library and keep navigation within chapters available on the device.
+- Preview a Mihon backup before importing new titles and link a downloads folder without moving the files.
+- Open Smart shelves from Library filters. Keep the Library toolbar black with the pure black theme enabled.
+- Reorder shortcuts and Home sections, hide optional items and select a start screen. See the [navigation and import guide](RELEASE-2.2.0.md).
+
 ## Orpheus Manga 2.1.0 · 2026-12-16
 
 - Check GitHub daily or manually under More → About → App updates. Choose Stable or Beta and review notes before downloading.

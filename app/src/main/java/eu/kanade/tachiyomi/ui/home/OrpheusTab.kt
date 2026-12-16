@@ -34,13 +34,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AddLink
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Update
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -80,17 +76,16 @@ import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import coil3.compose.AsyncImage
 import eu.kanade.domain.base.BasePreferences
-import eu.kanade.domain.source.interactor.GetEnabledSources
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.R
-import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
-import eu.kanade.tachiyomi.ui.browse.SitePicker
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreenModel.Listing
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
-import eu.kanade.tachiyomi.ui.download.DownloadHub
+import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
+import eu.kanade.tachiyomi.ui.download.OfflineScreen
+import tachiyomi.presentation.core.util.collectAsState
 import eu.kanade.tachiyomi.ui.history.HistoryTab
 import eu.kanade.tachiyomi.ui.library.LibraryTab
 import eu.kanade.tachiyomi.ui.main.MainActivity
@@ -118,7 +113,7 @@ data object DownloadsTab : Tab {
 
     @Composable
     override fun Content() {
-        DownloadHub()
+        DownloadQueueScreen.Content()
     }
 }
 
@@ -156,15 +151,13 @@ data object OrpheusTab : Tab {
 private fun HomeFeed(shelf: ReadingShelf?, offline: Boolean, masked: Boolean = false, retry: () -> Unit) {
     val nav = LocalNavigator.currentOrThrow
     val tabs = LocalTabNavigator.current
-    val queue by remember { Injekt.get<DownloadManager>().queueState }.collectAsState()
-    val sources by remember { Injekt.get<GetEnabledSources>().subscribe() }.collectAsState(initial = emptyList())
-    val online = remember(sources) { sources.filterNot { it.isLocal() || it.isStub }.distinctBy { it.id } }
-    var picker by remember { mutableStateOf(false) }
-    if (picker) SitePicker { picker = false }
-    var customize by remember { mutableStateOf(false) }
-    val settings = remember { Injekt.get<eu.kanade.domain.ui.UiPreferences>().hiddenShelves }
-    val hidden by remember { settings.changes() }.collectAsState(settings.get())
-    if (customize) CustomizeHome(hidden, settings::set) { customize = false }
+    val prefs = remember { Injekt.get<eu.kanade.domain.ui.UiPreferences>() }
+    val sidebar by prefs.sidebarLayout.collectAsState()
+    val feed by prefs.homeLayout.collectAsState()
+    val destinations = remember(sidebar) { NavigationLayout.decode(sidebar, NavigationLayout.drawer).filter { it.visible } }
+    val sections = remember(feed) {
+        NavigationLayout.decode(feed, NavigationLayout.home, prefs.hiddenShelves.get()).filter { it.visible }.map { it.id }
+    }
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     ModalNavigationDrawer(
@@ -180,35 +173,39 @@ private fun HomeFeed(shelf: ReadingShelf?, offline: Boolean, masked: Boolean = f
                 } else {
                     Spacer(Modifier.height(122.dp))
                 }
-                NavigationDrawerItem(
-                    label = { Text(stringResource(MR.strings.o2_collections)) }, selected = false,
-                    onClick = { scope.launch { drawer.close(); nav.push(SmartShelves()) } },
-                )
-                NavigationDrawerItem(
-                    label = { Text(stringResource(MR.strings.o2_personal)) }, selected = false,
-                    onClick = { scope.launch { drawer.close(); customize = true } },
-                )
-                val destinations = listOf(LibraryTab, BrowseTab, DownloadsTab, HistoryTab, UpdatesTab)
-                destinations.forEach { tab ->
+                destinations.forEach { entry ->
                     NavigationDrawerItem(
-                        label = { Text(tab.options.title) }, selected = false,
-                        onClick = { scope.launch { drawer.close(); tabs.current = tab } },
+                        label = { Text(stringResource(layoutTitle(entry.id))) }, selected = false,
+                        onClick = {
+                            scope.launch {
+                                drawer.close()
+                                when (entry.id) {
+                                    "library" -> tabs.current = LibraryTab
+                                    "offline" -> nav.push(OfflineScreen)
+                                    "explore" -> tabs.current = BrowseTab
+                                    "queue" -> nav.push(DownloadQueueScreen)
+                                    "history" -> tabs.current = HistoryTab
+                                    "updates" -> tabs.current = UpdatesTab
+                                    "smart" -> nav.push(SmartShelves())
+                                    "local" -> nav.push(BrowseSourceScreen(LocalSource.ID, Listing.Popular.query))
+                                    "sites" -> { BrowseTab.showSites(); tabs.current = BrowseTab }
+                                    "extensions" -> { BrowseTab.showExtension(); tabs.current = BrowseTab }
+                                    "themes" -> nav.push(ThemeStudio())
+                                    "stats" -> nav.push(StatsScreen())
+                                }
+                            }
+                        },
                     )
                 }
+                androidx.compose.material3.HorizontalDivider(Modifier.padding(16.dp))
                 NavigationDrawerItem(
-                    label = { Text(stringResource(MR.strings.om_manage)) }, selected = false,
-                    onClick = { scope.launch { drawer.close(); BrowseTab.showSites(); tabs.current = BrowseTab } },
-                )
-                NavigationDrawerItem(
-                    label = { Text(stringResource(MR.strings.omf_studio)) }, selected = false,
-                    onClick = { scope.launch { drawer.close(); nav.push(ThemeStudio()) } },
+                    label = { Text(stringResource(MR.strings.om22_layout)) }, selected = false,
+                    onClick = { scope.launch { drawer.close(); nav.push(LayoutSettingsScreen) } },
                 )
             }
         },
     ) {
-        HomeList(shelf, offline, masked, retry, nav, tabs, queue, online, hidden, { picker = true }) {
-            scope.launch { drawer.open() }
-        }
+        HomeList(shelf, offline, masked, retry, nav, tabs, sections) { scope.launch { drawer.open() } }
     }
 }
 
@@ -217,10 +214,7 @@ private fun HomeList(
     shelf: ReadingShelf?, offline: Boolean, masked: Boolean, retry: () -> Unit,
     nav: cafe.adriel.voyager.navigator.Navigator,
     tabs: cafe.adriel.voyager.navigator.tab.TabNavigator,
-    queue: List<eu.kanade.tachiyomi.data.download.model.Download>,
-    online: List<tachiyomi.domain.source.model.Source>,
-    hidden: Set<String>,
-    find: () -> Unit,
+    sections: List<String>,
     openDrawer: () -> Unit,
 ) {
     LazyColumn(
@@ -243,12 +237,6 @@ private fun HomeList(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
-                IconButton(onClick = { tabs.current = HistoryTab }) {
-                    Icon(Icons.Outlined.History, stringResource(MR.strings.label_recent_manga))
-                }
-                IconButton(onClick = { tabs.current = UpdatesTab }) {
-                    Icon(Icons.Outlined.Update, stringResource(MR.strings.label_recent_updates))
-                }
                 if (!offline) {
                     IconButton(onClick = { nav.push(GlobalSearchScreen()) }) {
                         Icon(Icons.Outlined.Search, stringResource(MR.strings.action_global_search))
@@ -256,123 +244,42 @@ private fun HomeList(
                 }
             }
         }
-        item("spotlight") {
-            when {
-                masked -> Surface(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                ) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(stringResource(MR.strings.omx_hidden), style = MaterialTheme.typography.titleLarge)
-                        Button(onClick = { tabs.current = LibraryTab }) { Text(stringResource(MR.strings.label_library)) }
+        if (masked || shelf == null || shelf.failed) {
+            item("status") {
+                when {
+                    masked -> Surface(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                    ) {
+                        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(stringResource(MR.strings.omx_hidden), style = MaterialTheme.typography.titleLarge)
+                            Button(onClick = { tabs.current = LibraryTab }) { Text(stringResource(MR.strings.label_library)) }
+                        }
                     }
-                }
-                shelf == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                shelf.failed -> Column(Modifier.padding(horizontal = 20.dp)) {
-                    Text(stringResource(MR.strings.orpheus_error))
-                    TextButton(onClick = retry) { Text(stringResource(MR.strings.action_retry)) }
-                }
-                else -> Spotlight(shelf, offline)
-            }
-        }
-        if (!masked && queue.isNotEmpty()) {
-            item("queue") {
-                Surface(
-                    onClick = { tabs.current = DownloadsTab },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                ) {
-                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(Icons.Outlined.Download, null)
-                        Text(stringResource(MR.strings.orpheus_queue), Modifier.weight(1f))
-                        Text(queue.size.toString(), fontWeight = FontWeight.Bold)
+                    shelf == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                    shelf.failed -> Column(Modifier.padding(horizontal = 20.dp)) {
+                        Text(stringResource(MR.strings.orpheus_error))
+                        TextButton(onClick = retry) { Text(stringResource(MR.strings.action_retry)) }
                     }
                 }
             }
-        }
-        if (!masked && shelf != null && shelf.added.isNotEmpty()) {
-            item("smart") {
-                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item { AssistChip(onClick = { nav.push(SmartShelves()) }, label = { Text(stringResource(MR.strings.o2_collections)) }) }
-                    item { AssistChip(onClick = { nav.push(SmartShelves(1)) }, label = { Text(stringResource(MR.strings.o2_reading)) }) }
-                    item { AssistChip(onClick = { nav.push(SmartShelves(5)) }, label = { Text(stringResource(MR.strings.o2_near)) }) }
+        } else {
+            val rows = mapOf("recent" to shelf.recent, "updated" to shelf.updated, "suggestions" to shelf.suggestions)
+            val available = sections.filter {
+                it == "continue" || (!rows[it].isNullOrEmpty() && (it != "updated" || !offline))
+            }
+            available.forEach { part ->
+                item(part) {
+                    if (part == "continue") Spotlight(shelf, offline)
+                    else CoverRow(stringResource(layoutTitle(part)), rows.getValue(part))
                 }
             }
-        }
-        if (!offline) {
-            item("sources") {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    item {
-                        AssistChip(
-                            onClick = { find() },
-                            label = { Text(stringResource(MR.strings.orpheus_find)) },
-                            leadingIcon = { Icon(Icons.Outlined.AddLink, null) },
-                        )
-                    }
-                    item {
-                        AssistChip(
-                            onClick = {
-                                BrowseTab.showSites()
-                                tabs.current = BrowseTab
-                            },
-                            label = { Text(stringResource(MR.strings.om_manage)) },
-                        )
-                    }
-                    item {
-                        AssistChip(
-                            onClick = {
-                                BrowseTab.showExtension()
-                                tabs.current = BrowseTab
-                            },
-                            label = { Text(stringResource(MR.strings.label_extensions)) },
-                        )
-                    }
-                    item {
-                        AssistChip(
-                            onClick = { nav.push(StatsScreen()) },
-                            label = { Text(stringResource(MR.strings.label_stats)) },
-                        )
-                    }
-                    item {
-                        AssistChip(
-                            onClick = { nav.push(BrowseSourceScreen(LocalSource.ID, Listing.Popular.query)) },
-                            label = { Text(stringResource(MR.strings.orpheus_local)) },
-                        )
-                    }
+            if (available.isEmpty()) item {
+                TextButton(onClick = { nav.push(LayoutSettingsScreen) }, modifier = Modifier.padding(horizontal = 16.dp)) {
+                    Text(stringResource(MR.strings.om22_layout))
                 }
             }
-        }
-        if ("updated" !in hidden && shelf != null && shelf.updated.isNotEmpty() && !offline) {
-            item("updated") { CoverRow(stringResource(MR.strings.orpheus_updated), shelf.updated) }
-        }
-        if ("sites" !in hidden && !masked && online.isNotEmpty() && !offline) {
-            item("catalogues") {
-                SectionTitle(stringResource(MR.strings.orpheus_popular))
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(online, key = { it.id }) { source ->
-                        AssistChip(
-                            onClick = { nav.push(BrowseSourceScreen(source.id, Listing.Popular.query)) },
-                            label = { Text(source.visualName) },
-                        )
-                    }
-                }
-            }
-        }
-        if ("added" !in hidden && shelf != null && shelf.added.isNotEmpty()) {
-            item("added") {
-                CoverRow(stringResource(if (offline) MR.strings.orpheus_offline else MR.strings.orpheus_added), shelf.added)
-            }
-        }
-        if ("suggestions" !in hidden && shelf != null && shelf.suggestions.isNotEmpty()) {
-            item("related") { CoverRow(stringResource(MR.strings.orpheus_suggested), shelf.suggestions) }
         }
     }
 }

@@ -28,6 +28,7 @@ import tachiyomi.presentation.core.screens.InfoScreen
 fun OnboardingScreen(
     onComplete: () -> Unit,
     onRestoreBackup: () -> Unit,
+    onImportMihon: () -> Unit,
 ) {
     val slideDistance = rememberSlideDistance()
 
@@ -37,7 +38,7 @@ fun OnboardingScreen(
             ThemeStep(),
             StorageStep(),
             PermissionStep(),
-            GuidesStep(onRestoreBackup = onRestoreBackup),
+            GuidesStep(onRestoreBackup = onRestoreBackup, onImportMihon = onImportMihon),
         )
     }
     val isLastStep = currentStep == steps.lastIndex

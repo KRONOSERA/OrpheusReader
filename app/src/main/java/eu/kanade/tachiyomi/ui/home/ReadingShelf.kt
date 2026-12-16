@@ -25,6 +25,7 @@ import uy.kohesive.injekt.api.get
 internal data class ReadingShelf(
     val last: HistoryWithRelations? = null,
     val resumeId: Long? = null,
+    val recent: List<LibraryManga> = emptyList(),
     val added: List<LibraryManga> = emptyList(),
     val updated: List<LibraryManga> = emptyList(),
     val suggestions: List<LibraryManga> = emptyList(),
@@ -88,6 +89,8 @@ internal fun buildShelf(
     return ReadingShelf(
         last = last,
         resumeId = resumeId,
+        recent = if (recent.isNotEmpty()) recent.mapNotNull { byId[it] }
+            else entries.filter { it.lastRead > 0 }.sortedByDescending { it.lastRead }.take(10),
         added = entries.sortedByDescending { it.manga.dateAdded }.take(20),
         updated = entries.filter { it.unreadCount > 0 && it.chapterFetchedAt > it.manga.dateAdded }
             .sortedByDescending { it.chapterFetchedAt }.take(20),

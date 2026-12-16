@@ -77,7 +77,7 @@ private fun LibraryRegularToolbar(
     scrollBehavior: TopAppBarScrollBehavior?,
 ) {
     val pillAlpha = if (isSystemInDarkTheme()) 0.12f else 0.08f
-    val decorated = searchQuery == null && eu.kanade.presentation.theme.LocalThemeSpec.current.effects != null
+    val decorated = !eu.kanade.presentation.theme.LocalPureBlack.current && searchQuery == null && eu.kanade.presentation.theme.LocalThemeSpec.current.effects != null
     SearchToolbar(
         modifier = if (decorated) Modifier.activeArt(header = true) else Modifier,
         headerColor = if (decorated) androidx.compose.ui.graphics.Color.Transparent else null,

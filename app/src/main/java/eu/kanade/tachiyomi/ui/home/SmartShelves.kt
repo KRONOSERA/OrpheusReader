@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -66,7 +65,11 @@ internal fun shelfItems(data: List<LibraryManga>, filter: Int, query: String): L
     }
 }
 
-private data class ShelfResult(val items: List<LibraryManga>, val failed: Boolean = false)
+private data class ShelfResult(
+    val items: List<LibraryManga>,
+    val failed: Boolean = false,
+    val sources: List<Long> = emptyList(),
+)
 
 internal class SmartShelves(private val initial: Int = 0) : Screen() {
     @Composable
@@ -86,7 +89,8 @@ internal class SmartShelves(private val initial: Int = 0) : Screen() {
                 if (offline) entries.filter { it.manga.isLocal() || manager.getDownloadCount(it.manga) > 0 } else entries
             }.flowOn(Dispatchers.IO)
         }
-        val state = rememberLazyShelf(library, filter, query)
+        var selectedSource by rememberSaveable { mutableStateOf<Long?>(null) }
+        val state = rememberLazyShelf(library, filter, query, selectedSource)
         Scaffold(topBar = {
             AppBar(title = stringResource(MR.strings.o2_collections), navigateUp = nav::pop, scrollBehavior = it)
         }) { padding ->
@@ -98,12 +102,21 @@ internal class SmartShelves(private val initial: Int = 0) : Screen() {
                         FilterChip(filter == i, { filter = i }, { Text(stringResource(label)) })
                     }
                 }
+                if (state != null && (state.sources.size > 1 || selectedSource != null)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selectedSource == null, { selectedSource = null }, { Text(stringResource(MR.strings.om22_sources)) })
+                        state.sources.forEach { id ->
+                            FilterChip(selectedSource == id, { selectedSource = if (selectedSource == id) null else id },
+                                { Text(sources.getOrStub(id).toString()) })
+                        }
+                    }
+                }
                 if (filter == 6) Text(stringResource(MR.strings.o2_duplicate_hint), style = MaterialTheme.typography.bodySmall)
                 when {
                     state == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
                     state.failed -> Button(onClick = { attempt++ }) { Text(stringResource(MR.strings.action_retry)) }
                     state.items.isEmpty() -> Text(stringResource(MR.strings.o2_empty))
-                    else -> key(filter, query) {
+                    else -> key(filter, query, selectedSource) {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
                             items(state.items, key = { it.id }) { entry ->
                                 Surface(onClick = { nav.push(MangaScreen(entry.id)) }, shape = MaterialTheme.shapes.large,
@@ -134,35 +147,21 @@ internal class SmartShelves(private val initial: Int = 0) : Screen() {
 }
 
 @Composable
-private fun rememberLazyShelf(library: Flow<List<LibraryManga>>, filter: Int, query: String): ShelfResult? {
+private fun rememberLazyShelf(
+    library: Flow<List<LibraryManga>>, filter: Int, query: String, source: Long?,
+): ShelfResult? {
+    val sourceFilter by rememberUpdatedState(source)
     val currentFilter by rememberUpdatedState(filter)
     val input by rememberUpdatedState(query)
     return key(library) {
         remember(library) {
-            combine(library, snapshotFlow { currentFilter to input }) { entries, options ->
-                ShelfResult(shelfItems(entries, options.first, options.second))
+            combine(library, snapshotFlow { Triple(currentFilter, input, sourceFilter) }) { entries, options ->
+                val filtered = shelfItems(entries, options.first, options.second)
+                ShelfResult(
+                    items = if (options.third == null) filtered else filtered.filter { it.manga.source == options.third },
+                    sources = entries.map { it.manga.source }.distinct(),
+                )
             }.flowOn(Dispatchers.Default).catch { emit(ShelfResult(emptyList(), true)) }
         }.collectAsState(initial = null).value
     }
-}
-
-@Composable
-internal fun CustomizeHome(hidden: Set<String>, change: (Set<String>) -> Unit, close: () -> Unit) {
-    val choices = listOf("updated" to MR.strings.orpheus_updated, "sites" to MR.strings.orpheus_popular,
-        "added" to MR.strings.orpheus_added, "suggestions" to MR.strings.orpheus_suggested)
-    AlertDialog(onDismissRequest = close, title = { Text(stringResource(MR.strings.o2_personal)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                choices.forEach { (id, name) ->
-                    Surface(onClick = { change(if (id in hidden) hidden - id else hidden + id) }) {
-                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(name), Modifier.weight(1f))
-                            Switch(id !in hidden, onCheckedChange = null)
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = close) { Text(stringResource(MR.strings.action_close)) } },
-    )
 }

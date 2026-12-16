@@ -1,14 +1,27 @@
-# Orpheus Manga 2.1.0
+# Orpheus Manga 2.2.0
 
 **16 December 2026 · ARM64 · Android 8.0 or newer**
 
-Package `com.kronosera.orpheusmanga`, version code `20100`. This release targets Android 17 (API 37) and uses the same signing certificate as 2.0.0. Orpheus Manga is an independent fork of Mihon 0.19.9. Orpheus checks the KRONOSERA/OrpheusReader GitHub repository for updates. Automatic publishing remains disabled.
+Package `com.kronosera.orpheusmanga`, version code `20200`. This release targets Android 17 (API 37) and uses the same signing certificate as 2.0.0. Orpheus Manga is an independent fork of Mihon 0.19.9. Orpheus checks the KRONOSERA/OrpheusReader GitHub repository for updates. Automatic publishing remains disabled.
 
-[Release notes, installation and upgrade advice](RELEASE-2.1.0.md) · [License](LICENSE) · [Mihon credits](MIHON-README.md)
+[Release notes, installation and upgrade advice](RELEASE-2.2.0.md) · [License](LICENSE) · [Mihon credits](MIHON-README.md)
 
-## App updates in 2.1.0
+## Finding your library and downloads
 
-Open **More → About → App updates** to check GitHub, switch channels, manage daily checks and read release notes. See the [upgrade guide](RELEASE-2.1.0.md) for installation instructions, package tests and publishing conventions. Extension updates remain separate.
+| To do this | Open |
+| --- | --- |
+| Pause or resume transfers | Downloads, the sidebar queue shortcut or a download notification |
+| Browse saved chapters | Sidebar → Offline library, or Downloads → ⋮ → Offline library |
+| Inspect failed chapters | Downloads → ⋮ → Download tools → Failed |
+| Find Smart shelves | Library → Filter → Smart shelves |
+| Review a Mihon backup or link a folder | Settings → Data and storage → Import from Mihon |
+| Pick a start screen or enable the Local shortcut | Settings → Appearance → Customize Home and sidebar |
+
+When the queue is empty, use the toolbar icons for Download tools and Offline library. For the differences between linked files and imported records, see the [Mihon import guide](RELEASE-2.2.0.md#bring-a-library-from-mihon).
+
+## App updates
+
+Open **More → About → App updates** to check GitHub, switch channels, manage daily checks and read release notes. See the [current upgrade guide](RELEASE-2.2.0.md) and [updater conventions](RELEASE-2.1.0.md). Extension updates remain separate.
 
 ## Downloading chapters
 
@@ -43,14 +56,14 @@ Filter installed sites by Arabic, enabled or disabled status, Latest support or 
 
 ### Library, downloads and storage
 
-- Open **Home → Smart shelves** to find titles in progress, untouched titles, caught-up titles, bookmarked chapters, titles with up to five unread chapters remaining and possible duplicates. Search by title, author or genre. Duplicate matching normalizes spelling and punctuation. It cannot determine whether two translations are equivalent. Review a migration manually. No automatic merge or deletion occurs.
-- **Downloads** shows per-chapter transfer rates for active network transfers. The remaining time estimate appears after sufficient progress. Large or uneven pages can cause it to change. Previously cached pages do not contribute to network speed.
+- Open **Library → Filter → Smart shelves** to find titles in progress, untouched titles, caught-up titles, bookmarked chapters, titles with up to five unread chapters remaining and possible duplicates. Search by title, author or genre. Duplicate matching normalizes spelling and punctuation. It cannot determine whether two translations are equivalent. Review a migration manually. No automatic merge or deletion occurs.
+- **Downloads → ⋮ → Download tools** shows per-chapter transfer rates for active network transfers. The remaining time estimate appears after sufficient progress. Large or uneven pages can cause it to change. Previously cached pages do not contribute to network speed.
 - **Schedule downloads** pauses the current queue and requests one future start in local time. Picking a time that has passed schedules tomorrow. Wi-Fi only follows the live setting. WorkManager retries a deferred start when the required network is unavailable. Android may delay execution. Resume starts immediately. Cancel schedule keeps the queue.
 - Use **Storage and cleanup** for the existing storage dashboard, download directory and cache controls. Failures can be retried from the queue. The new queue checks prevent repeated chapter IDs.
 
 ### Reading insights and personalization
 
-**Home menu → Customize Home** controls the updates, popular sources, recent additions and recommendation rows. Recommendations rank unread titles by genre overlap with up to five recent titles. Scoring runs locally and excludes private sources. This version uses no remote AI, accounts or API keys for recommendations.
+**Customize Home and sidebar** controls Continue reading, Recently read, New chapters and optional recommendations. Recommendations rank unread titles by genre overlap with up to five recent titles. Scoring runs locally and excludes private sources. This version uses no remote AI, accounts or API keys for recommendations.
 
 **More → Statistics** adds a rolling 30-day summary with active days, longest streak, average time per active day, goals reached, comparison between the two most recent seven-day periods and milestones. Active days require at least one minute. Achievement counts use your current goal. Export saves a CSV with dates, durations and goal values. It contains no manga titles, page marks, source names or URLs. The existing opt-out and clear controls apply.
 
@@ -163,10 +176,10 @@ Daily activity starts with version 1.2.0. Private sessions may run reminders loc
 
 ## Changes in 1.1.0
 
-- Open **Home → Manage sites** or **Explore → Sites**. Search installed web sources by domain, name or language code. Each row shows its extension icon. Tap an enabled row to open its native catalogue. Use the switch to change visibility, or the pin to prioritize a source. Turning on a hidden language requires confirmation because the language setting also affects other sources.
+- Open **Explore → Manage sites**. Search installed web sources by domain, name or language code. Each row shows its extension icon. Tap an enabled row to open its native catalogue. Use the switch to change visibility, or the pin to prioritize a source. Turning on a hidden language requires confirmation because the language setting also affects other sources.
 - Clear the search field and hold a drag handle to reorder sources. Screen reader users can choose Move up or Move down. Home and search prioritize pins, then use the saved order. Explore keeps its language groups and applies the order within each group. Search still prioritizes results over empty matches.
-- The **Downloads** tab groups chapters by status. The Completed list shows the last 50 chapters saved in this session. Clearing this list leaves your files in place.
-- **Downloads → Failed → Export anonymous error log** opens the Android document picker. The report contains the app version, queue positions, failure codes and page counts. It omits titles, links, exception messages and authentication information. Failure codes survive restarts. Page counts may be unavailable after restart.
+- The **Download tools** screen groups chapters by status. The Completed list shows the last 50 chapters saved in this session. Clearing this list leaves your files in place.
+- **Downloads → ⋮ → Download tools → Failed → Export anonymous error log** opens the Android document picker. The report contains the app version, queue positions, failure codes and page counts. It omits titles, links, exception messages and authentication information. Failure codes survive restarts. Page counts may be unavailable after restart.
 - Restoring a queue waits for source initialization. A temporarily missing extension keeps its stored queue records so they can be recovered on a later launch. Clearing the entire queue removes saved records.
 - The source list uses existing Mihon preferences and a new ordered list of source IDs. This version adds no website scrapers, bundled extensions or background extension installation.
 
@@ -174,7 +187,7 @@ Daily activity starts with version 1.2.0. Private sessions may run reminders loc
 
 - A separate application ID, `com.kronosera.orpheusmanga`, with a `.dev` suffix for debug builds. Keep the internal namespace and extension contracts. Choose a separate storage folder when testing alongside Mihon. The earlier Orpheus 0.2.x database is not imported automatically.
 - A crimson Scarecrow reading an open book, AMOLED defaults, and the Home, Library, Explore, Downloads and More destinations. History and Updates are in the Home toolbar. Updates also appear as the Home badge.
-- Continue reading uses the last history entry and Mihon’s next-chapter rules. Genre suggestions use local library data. Popular shortcuts load a source only when tapped. The queue opens directly from Home or Downloads.
+- Continue reading uses the last history entry and Mihon’s next-chapter rules. Genre suggestions use local library data. Open Downloads to manage the queue. Use Appearance settings to customize the sidebar.
 - Home and Explore → Sources offer **Find a site**. Paste a domain or a web address. Orpheus drops paths, credentials are rejected, and the normalized domain is compared locally against installed extension sources. Choose the matching language to open the native catalogue. If nothing matches, check source languages or search the configured repositories for the domain. Review and trust extensions yourself.
 - No sites or repositories are bundled. A URL alone cannot make an unsupported website work. The picker never loads the pasted page. Use authorized sources only. The upstream browser remains available for explicit actions such as logging in to a supported source.
 - English and Arabic resources cover the new interface. Existing user theme, reading and language controls remain available.
@@ -196,15 +209,24 @@ Run from the project root with JDK 17 and ANDROID_HOME configured. The Android b
 ```sh
 ./gradlew :app:testReleaseUnitTest :domain:testReleaseUnitTest :data:verifySqlDelightMigration
 ./gradlew --max-workers=2 --no-parallel --no-daemon :app:assembleRelease
-"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ORPHEUS_KEYSTORE" --ks-key-alias orpheus --out OrpheusManga-2.1.0-arm64-v8a.apk app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
-python3 tools/verify_release.py OrpheusManga-2.1.0-arm64-v8a.apk
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ORPHEUS_KEYSTORE" --ks-key-alias orpheus --out OrpheusManga-2.2.0-arm64-v8a.apk app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
+python3 tools/verify_release.py OrpheusManga-2.2.0-arm64-v8a.apk
 ```
 
 The verification script expects the public 2.0.0 certificate. For an independently signed fork use its own certificate fingerprint with `--certificate`. The script reads the packaged manifest and network config, checks the signed artifact, and verifies the alignment of every native ARM64 library. It needs Python 3 and Android build tools 36.0.0.
 
 ## Verification and limits
 
-The [2.1.0 JVM test report](docs/tests-2.1.0.tsv) covers the app and domain suites, including downloader and updater tests. The optional package test uses the installed Android build tools to inspect a saved APK. The APK checks cover the signature, package, version, ABI, native alignment, network configuration and English and Arabic download and update messages.
+The [2.2.0 JVM test report](docs/tests-2.2.0.tsv) covers the app and domain suites, including downloader and updater tests. The optional package test uses the installed Android build tools to inspect a saved APK. The APK checks cover the signature, package, version, ABI, native alignment, network configuration and English and Arabic download and update messages.
+
+To exercise the updater, save GitHub’s `releases/latest` response in `latest.json`, the `releases?per_page=50` response in `releases.json` and the matching APK next to them. For a fixed 2.2.0 test after a later release, use the 2.2.0 tag response and its matching catalog snapshot.
+
+```sh
+export ORPHEUS_METADATA="$PWD/latest.json"
+export ORPHEUS_CATALOG="$PWD/releases.json"
+export ORPHEUS_APK="$PWD/OrpheusManga-2.2.0-arm64-v8a.apk"
+./gradlew -I tools/update-test.gradle :app:testReleaseUnitTest --tests '*PublishedUpdateTest'
+```
 
 The JVM results do not cover every Android storage provider or live extension. Verify installation, offline reading, widgets, notifications and accessibility on target devices.
 

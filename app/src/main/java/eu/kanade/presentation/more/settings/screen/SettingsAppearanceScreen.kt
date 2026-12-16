@@ -89,6 +89,10 @@ object SettingsAppearanceScreen : SearchableSettings {
             title = stringResource(MR.strings.pref_category_display),
             preferenceItems = persistentListOf(
                 Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.om22_layout),
+                    onClick = { navigator.push(eu.kanade.tachiyomi.ui.home.LayoutSettingsScreen) },
+                ),
+                Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_app_language),
                     onClick = { navigator.push(AppLanguageScreen()) },
                 ),

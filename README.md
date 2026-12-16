@@ -17,10 +17,17 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
 
 </div>
 
+## New in [2.2.0](RELEASE-2.2.0.md)
+
+Open **Downloads** for the classic queue. Its menu takes you to **Offline library** and **Download tools**. When the queue is empty, the same actions appear as icons. Find **Smart shelves** under **Library → Filter**.
+
+Switching from Mihon? Open **Settings → Data and storage → Import from Mihon**. Review a backup and link existing downloads before you confirm. Orpheus reads those files in place.
+
 ## Reading with Orpheus
 
 | Feature | What you can do |
 | --- | --- |
+| Home and sidebar | Choose a start screen and reorder or hide shortcuts under Settings → Appearance. |
 | Smart shelves | Resume a series, find bookmarked chapters or see titles with five or fewer unread chapters. |
 | Reader | Switch between pages and continuous scrolling. Set a pace of 5–60 seconds and touch the screen to pause. |
 | Theme studio | Preview 26 palettes in light and dark mode, use AMOLED black, or create and share a custom palette. |
@@ -33,10 +40,10 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
 
 1. Open [the latest stable release](https://github.com/KRONOSERA/OrpheusReader/releases/latest) and download the **arm64-v8a.apk** asset for your phone.
 2. Open the APK. Android lists the app as **Orpheus Manga**. Select a dedicated storage folder.
-3. Open **Home → Local manga** for your own comics. For online reading, review a trusted publisher under **Explore → Extensions → ⋮ → Extension repos**. No extension repository is enabled by default.
+3. For your own comics, enable **Local** in **Customize Home and sidebar**, then open it from the sidebar. For online reading, review a trusted publisher under **Explore → Extensions → ⋮ → Extension repos**. No extension repository is enabled by default.
 
 > [!IMPORTANT]
-> Back up your library before upgrading. Pause active downloads and choose **Update** over your signed 2.0.x installation. Keep your queue, cache and download folder. The old 0.2.3 build has a different signature and database. Uninstalling it can erase reading data.
+> Back up your library before upgrading. Pause active downloads. From 2.1.0 or 2.2.0 Beta 1, check **More → About → App updates**. From a signed 2.0.x installation, open the APK manually and choose **Update**. Keep your queue, cache and download folder. The old 0.2.3 build has a different signature and database. Uninstalling it can erase reading data.
 
 > [!TIP]
 > For an HTTP 404, use **Download queue → ⋮ → Retry missing pages**. You can also open the missing page online or preview saved pages offline. [Report a download problem](https://github.com/KRONOSERA/OrpheusReader/issues/new/choose) with the app version, Android version and steps to reproduce.
@@ -45,17 +52,19 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
 
 حمّل ملف APK لمعالجات ARM64 من [صفحة الإصدارات](https://github.com/KRONOSERA/OrpheusReader/releases). ستجد التطبيق باسم **Orpheus Manga**. احتفظ بنسخة احتياطية قبل التحديث، خصوصًا إذا كنت تستخدم الإصدار 0.2.3.
 
-- لقراءة ملفاتك، اختر مجلدًا خاصًا بالتطبيق ثم افتح «الرئيسية ← المانغا المحلية».
+- لقراءة ملفاتك، فعّل «محلي» من «تخصيص الرئيسية والقائمة الجانبية» ثم افتحه من القائمة الجانبية.
+- افتح «التنزيلات» للوصول إلى قائمة الانتظار، ومن قائمتها اختر «مكتبة بلا إنترنت» أو «أدوات التنزيل».
+- للوصول إلى «رفوف ذكية»، اضغط على أيقونة التصفية في المكتبة. لنقل مكتبتك من ميهون، افتح «الإعدادات ← البيانات والتخزين ← استيراد من ميهون».
 - لتخصيص الألوان، افتح «المزيد ← الإعدادات ← المظهر».
 - لمراجعة وقت القراءة والأهداف، افتح «المزيد ← الإحصاءات».
 - إذا ظهر الخطأ 404، افتح قائمة انتظار التنزيلات واختر «إعادة محاولة تنزيل الصفحات المفقودة». يمكنك أيضًا قراءة الصفحات المحفوظة دون اتصال.
-
 - للتحقّق من وجود تحديثات، افتح «المزيد ← حول التطبيق ← تحديثات التطبيق» واختر القناة المستقرة أو التجريبية.
 
 ## Release history
 
 | Version | Highlights |
 | --- | --- |
+| [2.2.0](RELEASE-2.2.0.md) | Restores the classic queue, adds offline reading and Mihon import, and puts layout controls in Appearance. |
 | [2.1.0](RELEASE-2.1.0.md) | Checks for releases on GitHub, displays notes and verifies updates before installation. |
 | [2.0.8](RELEASE-2.0.8.md) | Adds parallel downloads, verified resume, missing image recovery and offline previews of incomplete chapters. |
 | [2.0.2](RELEASE-2.0.2.md) | Fixes the compression conflict when opening compatible sources and combines requests for details and chapters. |
@@ -65,7 +74,7 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
 <details>
 <summary>Build, verify and contribute</summary>
 
-The [guide](GUIDE.md) includes Gradle build commands and instructions for checking APKs. The [2.1.0 test report](docs/tests-2.1.0.tsv) covers the app, the domain layer and APK verification. Live site behavior depends on the extension and device.
+The [guide](GUIDE.md) includes Gradle build commands and instructions for checking APKs. See the [2.2.0 regression tests](docs/tests-2.2.0.tsv) and [signed APK checks](docs/verified-2.2.0.txt). Live site behavior depends on the extension and device.
 
 The package is `com.kronosera.orpheusmanga`. Verify the release file against its SHA256SUMS.txt asset. The signing certificate SHA-256 fingerprint is
 

@@ -41,6 +41,7 @@ import tachiyomi.presentation.core.util.collectAsState
 
 @Composable
 fun LibrarySettingsDialog(
+    onCollections: () -> Unit,
     onDismissRequest: () -> Unit,
     screenModel: LibrarySettingsScreenModel,
     category: Category?,
@@ -59,9 +60,12 @@ fun LibrarySettingsDialog(
                 .verticalScroll(rememberScrollState()),
         ) {
             when (page) {
-                0 -> FilterPage(
-                    screenModel = screenModel,
-                )
+                0 -> {
+                    androidx.compose.material3.TextButton(onClick = { onDismissRequest(); onCollections() }) {
+                        androidx.compose.material3.Text(stringResource(MR.strings.o2_collections))
+                    }
+                    FilterPage(screenModel = screenModel)
+                }
                 1 -> SortPage(
                     category = category,
                     screenModel = screenModel,

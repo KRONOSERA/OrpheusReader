@@ -114,6 +114,7 @@ import java.io.ByteArrayOutputStream
 class ReaderActivity : BaseActivity() {
 
     companion object {
+        internal const val OFFLINE_SHELF = "orpheus.offline_shelf"
         internal const val SAVED_PREVIEW = "orpheus.saved_preview"
         internal const val CHECK_PAGE = "orpheus.check_page"
         internal const val EXPECTED_PAGES = "orpheus.expected_pages"
@@ -250,6 +251,7 @@ class ReaderActivity : BaseActivity() {
             lifecycleScope.launchNonCancellable {
                 val initResult = viewModel.init(
                     manga, chapter,
+                    offlineShelf = intent.getBooleanExtra(OFFLINE_SHELF, false),
                     savedPreview = intent.getBooleanExtra(SAVED_PREVIEW, false),
                     checkPage = intent.getIntExtra(CHECK_PAGE, 0),
                     expectedPages = intent.getIntExtra(EXPECTED_PAGES, 0),

@@ -26,7 +26,11 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.outlined.OfflinePin
+import androidx.compose.material.icons.outlined.Tune
+import eu.kanade.tachiyomi.data.download.Downloader
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,7 +61,6 @@ import eu.kanade.tachiyomi.databinding.DownloadListBinding
 import eu.kanade.tachiyomi.util.system.activeNetworkState
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.persistentListOf
-import tachiyomi.core.common.util.lang.launchUI
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -70,7 +73,6 @@ object DownloadQueueScreen : Screen() {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val scope = rememberCoroutineScope()
         val screenModel = rememberScreenModel { DownloadQueueScreenModel() }
         val downloadList by screenModel.state.collectAsState()
         val context = LocalContext.current
@@ -150,6 +152,14 @@ object DownloadQueueScreen : Screen() {
                     },
                     navigateUp = if (navigator.canPop) { { navigator.pop() } } else null,
                     actions = {
+                        if (downloadList.isEmpty()) {
+                            IconButton(onClick = { navigator.push(OfflineScreen) }) {
+                                Icon(Icons.Outlined.OfflinePin, stringResource(MR.strings.om22_offline))
+                            }
+                            IconButton(onClick = { navigator.push(QueueToolsScreen) }) {
+                                Icon(Icons.Outlined.Tune, stringResource(MR.strings.om22_tools))
+                            }
+                        }
                         if (downloadList.isNotEmpty()) {
                             var sortExpanded by remember { mutableStateOf(false) }
                             val onDismissRequest = { sortExpanded = false }
@@ -217,6 +227,14 @@ object DownloadQueueScreen : Screen() {
                                         onClick = { sortExpanded = true },
                                     ),
                                     AppBar.OverflowAction(
+                                        title = stringResource(MR.strings.om22_offline),
+                                        onClick = { navigator.push(OfflineScreen) },
+                                    ),
+                                    AppBar.OverflowAction(
+                                        title = stringResource(MR.strings.om22_tools),
+                                        onClick = { navigator.push(QueueToolsScreen) },
+                                    ),
+                                    AppBar.OverflowAction(
                                         title = stringResource(MR.strings.or8_repair),
                                         onClick = {
                                             if (!screenModel.hasMissingImages()) {
@@ -275,6 +293,18 @@ object DownloadQueueScreen : Screen() {
                 )
             },
         ) { contentPadding ->
+            val restore by screenModel.restore.collectAsState()
+            if (restore != Downloader.RestoreState.READY) {
+                if (restore == Downloader.RestoreState.LOADING) {
+                    androidx.compose.material3.LinearProgressIndicator(Modifier.padding(contentPadding).fillMaxWidth())
+                } else {
+                    androidx.compose.foundation.layout.Column(Modifier.padding(contentPadding).padding(20.dp)) {
+                        Text(stringResource(MR.strings.om_restore_error))
+                        TextButton(onClick = screenModel::retryRestore) { Text(stringResource(MR.strings.action_retry)) }
+                    }
+                }
+                return@Scaffold
+            }
             if (downloadList.isEmpty()) {
                 EmptyScreen(
                     stringRes = MR.strings.information_no_downloads,
@@ -291,6 +321,12 @@ object DownloadQueueScreen : Screen() {
             val bottom = with(density) { contentPadding.calculateBottomPadding().toPx().roundToInt() }
 
             Box(modifier = Modifier.nestedScroll(nestedScrollConnection)) {
+                LaunchedEffect(screenModel, "status") {
+                    screenModel.getDownloadStatusFlow().collect(screenModel::onStatusChange)
+                }
+                LaunchedEffect(screenModel, "progress") {
+                    screenModel.getDownloadProgressFlow().collect(screenModel::onUpdateDownloadedPages)
+                }
                 AndroidView(
                     modifier = Modifier.fillMaxWidth(),
                     factory = { context ->
@@ -301,15 +337,6 @@ object DownloadQueueScreen : Screen() {
                         screenModel.controllerBinding.root.layoutManager = LinearLayoutManager(context)
 
                         ViewCompat.setNestedScrollingEnabled(screenModel.controllerBinding.root, true)
-
-                        scope.launchUI {
-                            screenModel.getDownloadStatusFlow()
-                                .collect(screenModel::onStatusChange)
-                        }
-                        scope.launchUI {
-                            screenModel.getDownloadProgressFlow()
-                                .collect(screenModel::onUpdateDownloadedPages)
-                        }
 
                         screenModel.controllerBinding.root
                     },

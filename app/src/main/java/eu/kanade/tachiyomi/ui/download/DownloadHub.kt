@@ -28,7 +28,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.foundation.layout.navigationBarsPadding
+import eu.kanade.presentation.util.Screen
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -104,8 +106,13 @@ private val QueueGroup.title
         QueueGroup.FAILED -> MR.strings.om_failed
     }
 
+internal object QueueToolsScreen : Screen() {
+    @Composable
+    override fun Content() = DownloadHub()
+}
+
 @Composable
-internal fun DownloadHub() {
+private fun DownloadHub() {
     val manager = remember { Injekt.get<DownloadManager>() }
     val nav = LocalNavigator.currentOrThrow
     val context = LocalContext.current
@@ -135,15 +142,15 @@ internal fun DownloadHub() {
             dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(MR.strings.action_cancel)) } },
         )
     }
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(MR.strings.pref_category_downloads),
+                stringResource(MR.strings.om22_tools),
                 Modifier.weight(1f).semantics { heading() },
                 style = MaterialTheme.typography.headlineSmall,
             )
-            IconButton(onClick = { nav.push(DownloadQueueScreen) }) {
-                Icon(Icons.Outlined.Tune, stringResource(MR.strings.om_organize))
+            IconButton(onClick = { nav.pop() }) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(MR.strings.action_webview_back))
             }
         }
         val snapshot = rows

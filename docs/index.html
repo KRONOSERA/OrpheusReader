@@ -34,9 +34,9 @@
 <div class="kicker">01 &nbsp; / &nbsp; Inside the app</div>
 <h2>From your first page to your last.</h2>
 <div class="grid">
-<article><svg viewBox="0 0 32 32"><rect x="3" y="4" width="6" height="24" rx="1"/><path d="M13 4v24m4-21 6-2 6 21-6 2z"/></svg><h3>Smart shelves</h3><p>Find unfinished series, bookmarked chapters and titles with five or fewer chapters left to read.</p></article>
+<article><svg viewBox="0 0 32 32"><rect x="3" y="4" width="6" height="24" rx="1"/><path d="M13 4v24m4-21 6-2 6 21-6 2z"/></svg><h3>Smart shelves</h3><p>Open Library → Filter → Smart shelves to find unfinished series, bookmarks and nearly finished titles.</p></article>
 <article><svg viewBox="0 0 32 32"><path d="M16 8Q11 4 3 5v20q8-1 13 3 5-4 13-3V5Q21 4 16 8v20"/></svg><h3>Hands-free reading</h3><p>Choose paged or scrolling mode. Set 5 to 60 seconds per page or screen and tap to pause.</p></article>
-<article><svg viewBox="0 0 32 32"><path d="M16 3v18m-8-8 8 8 8-8M4 22v6h24v-6"/></svg><h3>Offline chapters</h3><p>Schedule a download over Wi-Fi and check the transfer speed. Local comics work without a catalogue.</p></article>
+<article><svg viewBox="0 0 32 32"><path d="M16 3v18m-8-8 8 8 8-8M4 22v6h24v-6"/></svg><h3>Offline chapters</h3><p>Browse saved chapters by title or storage size and resume reading offline. Link your existing Mihon downloads in place.</p></article>
 <article><svg viewBox="0 0 32 32"><path d="M4 4v24h25M10 21v-6m7 6V4m7 17V9"/></svg><h3>Reading history</h3><p>See 30 days of reading time, active days and streaks. Export your progress as a CSV without title names.</p></article>
 </div></section>
 <section id="themes">
@@ -53,10 +53,11 @@
 </div></section>
 <section id="install"><div class="kicker">03 &nbsp; / &nbsp; Get started</div><h2>Install Orpheus Manga.</h2>
 <p id="build">Download the ARM64 APK from the latest stable GitHub release. The app appears on your phone as <b>Orpheus Manga</b>.</p>
-<p class="warning"><b>Recover a download in 2.0.8</b> · If a page returns HTTP 404, choose <b>Download queue → ⋮ → Retry missing pages</b>. Keep your queue, download folder and cache when updating.</p>
+<p class="warning"><b>Upgrading to 2.2.0?</b> Back up your library and pause downloads. From 2.1.0 or Beta 1, open <b>More → About → App updates</b>. Choose <b>Update</b> and keep your storage folder.</p>
+<details><summary>Find a download or import a Mihon library</summary><p>Downloads opens the classic queue. Choose <b>⋮ → Offline library</b> for saved chapters or <b>⋮ → Download tools</b> for transfer details. If the queue is empty, use the toolbar icons.</p><p>Go to <b>Settings → Data and storage → Import from Mihon</b> to preview a backup and link existing downloads. Keep the original folder accessible. <a href="https://github.com/KRONOSERA/OrpheusReader/blob/main/RELEASE-2.2.0.md">Read the upgrade guide ↗</a></p></details>
 <details open><summary>Before installing</summary><p>Use an ARM64 phone running Android 8.0 or later. If you have 0.2.x, back up your comics and record your reading positions first. The signing certificate and database changed. An in-place upgrade from 0.2.3 will fail, and removing the old app can erase its data.</p></details>
-<details><summary>Open your first comic</summary><p>Choose a dedicated storage folder. Open <b>Home → Local manga</b> for your own files. Online catalogues require separate extensions. Only install extensions you trust.</p><p id="known">To add a repository, open Explore → Extensions → ⋮ → Extension repos → Add. Review the publisher before confirming.</p></details>
-<details lang="ar" dir="rtl"><summary>دليل التثبيت والقراءة بالعربية</summary><p>اختر ملف APK لمعالجات ARM64 على أندرويد 8 أو أحدث. يظهر التطبيق على هاتفك باسم Orpheus Manga. إذا كنت تستخدم الإصدار 0.2.3 فاحفظ ملفاتك وسجّل موضع القراءة قبل حذف التطبيق، لأن التوقيع وقاعدة البيانات تغيّرا.</p><p>إذا ظهر الخطأ 404، اختر «إعادة محاولة تنزيل الصفحات المفقودة» من قائمة انتظار التنزيلات. اختر مجلدًا خاصًا بالتطبيق ثم افتح «الرئيسية ← المانغا المحلية». لعرض إحصاءات القراءة افتح «المزيد ← الإحصاءات».</p></details>
+<details><summary>Open your first comic</summary><p>Choose a dedicated storage folder. Enable <b>Local</b> in <b>Customize Home and sidebar</b> to open your own comics from the sidebar. Online catalogues require separate extensions. Only install extensions you trust.</p><p id="known">To add a repository, open Explore → Extensions → ⋮ → Extension repos → Add. Review the publisher before confirming.</p></details>
+<details lang="ar" dir="rtl"><summary>دليل التثبيت والقراءة بالعربية</summary><p>اختر ملف APK لمعالجات ARM64 على أندرويد 8 أو أحدث. يظهر التطبيق على هاتفك باسم Orpheus Manga. إذا كنت تستخدم الإصدار 0.2.3 فاحفظ ملفاتك وسجّل موضع القراءة قبل حذف التطبيق، لأن التوقيع وقاعدة البيانات تغيّرا.</p><p>إذا ظهر الخطأ 404، اختر «إعادة محاولة تنزيل الصفحات المفقودة» من قائمة انتظار التنزيلات. افتح «التنزيلات» ثم اختر «مكتبة بلا إنترنت» من القائمة. لنقل مكتبتك من ميهون، افتح «الإعدادات ← البيانات والتخزين ← استيراد من ميهون». للوصول إلى «رفوف ذكية»، افتح أيقونة التصفية في المكتبة. لعرض إحصاءات القراءة افتح «المزيد ← الإحصاءات».</p></details>
 <a class="solid" id="all" href="https://github.com/KRONOSERA/OrpheusReader/releases">GitHub releases ↗</a></section>
 </main>
 <footer><span>KRONOSERA &nbsp; · &nbsp; Based on <a href="https://github.com/mihonapp/mihon">Mihon</a></span>

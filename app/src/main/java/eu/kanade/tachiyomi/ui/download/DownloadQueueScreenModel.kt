@@ -127,6 +127,9 @@ class DownloadQueueScreenModel(
         adapter = null
     }
 
+    internal val restore = downloadManager.restoreState
+    fun retryRestore() = downloadManager.retryRestore()
+
     val isDownloaderRunning = downloadManager.isDownloaderRunning
         .stateIn(screenModelScope, SharingStarted.WhileSubscribed(5000), false)
 
@@ -202,6 +205,7 @@ class DownloadQueueScreenModel(
      * @return the holder of the download or null if it's not bound.
      */
     private fun getHolder(download: Download): DownloadHolder? {
+        if (!::controllerBinding.isInitialized) return null
         return controllerBinding.root.findViewHolderForItemId(download.chapter.id) as? DownloadHolder
     }
 }

@@ -88,6 +88,10 @@ class ThemeRegistryTest {
             assertEquals(Color.Black, black.colors.background)
             assertEquals(Color.Black, black.colors.surface)
             assertEquals(Color.Black, black.readerBackground)
+            assertEquals(Color.Black, black.colors.surfaceTint)
+            assertEquals(Color.Black, black.colors.surfaceVariant)
+            assertEquals(Color.Black, black.colors.surfaceContainerLow)
+            assertEquals(Color.Black, black.colors.surfaceContainer)
             assertEquals(spec.dark.colors.primary, black.colors.primary)
         }
     }

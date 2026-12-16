@@ -4,6 +4,12 @@ allprojects {
             android.sourceSets.test.java.srcDir(new File(rootDir, "tools/update-test"))
         }
         tasks.withType(Test).configureEach {
+            inputs.file(System.getenv("ORPHEUS_METADATA"))
+            inputs.file(System.getenv("ORPHEUS_APK"))
+            if (System.getenv("ORPHEUS_CATALOG")) {
+                inputs.file(System.getenv("ORPHEUS_CATALOG"))
+                systemProperty "orpheus.catalog", System.getenv("ORPHEUS_CATALOG")
+            }
             systemProperty "orpheus.metadata", System.getenv("ORPHEUS_METADATA")
             systemProperty "orpheus.apk", System.getenv("ORPHEUS_APK")
         }

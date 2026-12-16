@@ -158,10 +158,13 @@ class ReaderViewModel @JvmOverloads constructor(
      * time in a background thread to avoid blocking the UI.
      */
     private var inspectingDownload = false
+    private var localFiles: Map<Long, com.hippo.unifile.UniFile>? = null
 
     private val chapterList by lazy {
         val manga = manga!!
-        val chapters = runBlocking { getChaptersByMangaId.await(manga.id, applyScanlatorFilter = true) }
+        val chapters = runBlocking {
+            getChaptersByMangaId.await(manga.id, applyScanlatorFilter = localFiles == null)
+        }.filter { localFiles?.containsKey(it.id) != false }
 
         val selectedChapter = chapters.find { it.id == chapterId }
             ?: error("Requested chapter of id $chapterId not found in chapter list")
@@ -169,7 +172,7 @@ class ReaderViewModel @JvmOverloads constructor(
         // A download inspection is a single-chapter session, without tracking or preloading neighbours.
         if (inspectingDownload) return@lazy listOf(ReaderChapter(selectedChapter))
         val chaptersForReader = when {
-            (readerPreferences.skipRead.get() || readerPreferences.skipFiltered.get()) -> {
+            localFiles == null && (readerPreferences.skipRead.get() || readerPreferences.skipFiltered.get()) -> {
                 val filteredChapters = chapters.filterNot {
                     when {
                         readerPreferences.skipRead.get() && it.read -> true
@@ -284,6 +287,7 @@ class ReaderViewModel @JvmOverloads constructor(
         savedPreview: Boolean = false,
         checkPage: Int = 0,
         expectedPages: Int = 0,
+        offlineShelf: Boolean = false,
     ): Result<Boolean> {
         if (!needsInit()) return Result.success(true)
         inspectingDownload = savedPreview || checkPage > 0
@@ -297,7 +301,16 @@ class ReaderViewModel @JvmOverloads constructor(
 
                     val context = Injekt.get<Application>()
                     val source = sourceManager.getOrStub(manga.source)
-                    loader = ChapterLoader(context, downloadManager, downloadProvider, manga, source, savedPreview, checkPage > 0)
+                    if (offlineShelf) {
+                        val inventory = eu.kanade.tachiyomi.data.offline.OfflineCatalog().scan(only = mangaId)
+                        localFiles = inventory.titles.singleOrNull()?.chapters.orEmpty().associate { it.chapter.id to it.file }
+                        if (localFiles?.containsKey(chapterId) != true) {
+                            throw java.io.IOException(context.stringResource(MR.strings.om22_missing))
+                        }
+                    }
+                    loader = ChapterLoader(
+                        context, downloadManager, downloadProvider, manga, source, savedPreview, checkPage > 0, localFiles,
+                    )
                     val selected = chapterList.first { chapterId == it.chapter.id }
                     if (inspectingDownload) {
                         loader!!.loadChapter(selected)
@@ -485,6 +498,7 @@ class ReaderViewModel @JvmOverloads constructor(
     }
 
     private fun downloadNextChapters() {
+        if (localFiles != null) return
         if (downloadAheadAmount == 0) return
         val manga = manga ?: return
 
@@ -523,6 +537,7 @@ class ReaderViewModel @JvmOverloads constructor(
      * @param currentChapter current chapter, which is going to be marked as read.
      */
     private fun deleteChapterIfNeeded(currentChapter: ReaderChapter) {
+        if (localFiles != null) return
         val removeAfterReadSlots = downloadPreferences.removeAfterReadSlots.get()
         if (removeAfterReadSlots == -1) return
 
@@ -922,6 +937,7 @@ class ReaderViewModel @JvmOverloads constructor(
      * will run in a background thread and errors are ignored.
      */
     private fun updateTrackChapterRead(readerChapter: ReaderChapter) {
+        if (localFiles != null) return
         if (incognitoMode) return
         if (!trackPreferences.autoUpdateTrack.get()) return
 
@@ -951,6 +967,7 @@ class ReaderViewModel @JvmOverloads constructor(
      * are ignored.
      */
     private fun deletePendingChapters() {
+        if (localFiles != null) return
         viewModelScope.launchNonCancellable {
             downloadManager.deletePendingChapters()
         }

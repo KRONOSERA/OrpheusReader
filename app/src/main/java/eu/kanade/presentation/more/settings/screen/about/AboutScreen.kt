@@ -210,7 +210,8 @@ object AboutScreen : Screen() {
                 }
             }
             else -> {
-                "Stable ${BuildConfig.VERSION_NAME}".let {
+                val channel = if ('-' in BuildConfig.VERSION_NAME) "Beta" else "Stable"
+                "$channel ${BuildConfig.VERSION_NAME}".let {
                     if (withBuildDate) {
                         "$it (${getFormattedBuildTime()})"
                     } else {

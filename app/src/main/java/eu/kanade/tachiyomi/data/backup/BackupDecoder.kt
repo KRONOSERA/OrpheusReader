@@ -21,7 +21,7 @@ class BackupDecoder(
     /**
      * Decode a potentially-gzipped backup.
      */
-    fun decode(uri: Uri): Backup {
+    fun decode(uri: Uri, maxBytes: Long? = null): Backup {
         return context.contentResolver.openInputStream(uri)!!.use { inputStream ->
             val source = inputStream.source().buffer()
 
@@ -35,7 +35,10 @@ class BackupDecoder(
                     throw IOException(context.stringResource(MR.strings.invalid_backup_file_json))
                 }
                 else -> source
-            }.use { it.readByteArray() }
+            }.use {
+                if (maxBytes != null && it.request(maxBytes + 1)) throw IOException("Backup size limit exceeded")
+                it.readByteArray()
+            }
 
             try {
                 parser.decodeFromByteArray(Backup.serializer(), backupString)

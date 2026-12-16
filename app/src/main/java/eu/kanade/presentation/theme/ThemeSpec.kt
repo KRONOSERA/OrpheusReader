@@ -40,7 +40,7 @@ internal data class ThemeVariant(
     val success: Color,
     val warning: Color,
 ) {
-    fun blackSurfaces(): ThemeVariant = if (colors.background == Color.Black && colors.surface == Color.Black) this else copy(
+    fun blackSurfaces(): ThemeVariant = copy(
         readerBackground = Color.Black,
         colors = colors.copy(
             background = Color.Black,
@@ -48,11 +48,12 @@ internal data class ThemeVariant(
             surface = Color.Black,
             onSurface = Color.White,
             surfaceDim = Color.Black,
-            surfaceBright = Color(0xFF232323),
-            surfaceVariant = Color(0xFF101010),
+            surfaceTint = Color.Black,
+            surfaceBright = Color.Black,
+            surfaceVariant = Color.Black,
             surfaceContainerLowest = Color.Black,
-            surfaceContainerLow = Color(0xFF080808),
-            surfaceContainer = Color(0xFF0C0C0C),
+            surfaceContainerLow = Color.Black,
+            surfaceContainer = Color.Black,
             surfaceContainerHigh = Color(0xFF131313),
             surfaceContainerHighest = Color(0xFF1B1B1B),
         ).readablePairs(),
@@ -79,6 +80,7 @@ internal data class ThemeSpec(
     }
 }
 
+internal val LocalPureBlack = staticCompositionLocalOf { false }
 internal val LocalThemeSpec = staticCompositionLocalOf<ThemeSpec> { error("ThemeSpec missing") }
 internal val LocalThemeVariant = staticCompositionLocalOf<ThemeVariant> { error("ThemeVariant missing") }
 

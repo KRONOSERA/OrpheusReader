@@ -107,9 +107,11 @@ data object LibraryTab : Tab {
             started
         }
 
+        val decorated = !eu.kanade.presentation.theme.LocalPureBlack.current &&
+            eu.kanade.presentation.theme.LocalThemeSpec.current.effects != null
         Scaffold(
-            modifier = Modifier.activeArt(header = false),
-            containerColor = if (eu.kanade.presentation.theme.LocalThemeSpec.current.effects != null) {
+            modifier = if (decorated) Modifier.activeArt(header = false) else Modifier,
+            containerColor = if (decorated) {
                 androidx.compose.ui.graphics.Color.Transparent
             } else androidx.compose.material3.MaterialTheme.colorScheme.background,
             contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
@@ -229,6 +231,7 @@ data object LibraryTab : Tab {
         when (val dialog = state.dialog) {
             is LibraryScreenModel.Dialog.SettingsSheet -> run {
                 LibrarySettingsDialog(
+                    onCollections = { navigator.push(eu.kanade.tachiyomi.ui.home.SmartShelves()) },
                     onDismissRequest = onDismissRequest,
                     screenModel = settingsScreenModel,
                     category = state.activeCategory,

@@ -19,6 +19,7 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
 internal class GuidesStep(
+    private val onImportMihon: () -> Unit,
     private val onRestoreBackup: () -> Unit,
 ) : OnboardingStep {
 
@@ -52,6 +53,9 @@ internal class GuidesStep(
             ) {
                 Text(stringResource(MR.strings.pref_restore_backup))
             }
+            androidx.compose.material3.OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = onImportMihon) {
+                Text(stringResource(MR.strings.om22_import))
+            }
         }
     }
 }
@@ -64,6 +68,7 @@ private fun GuidesStepPreview() {
     TachiyomiPreviewTheme {
         GuidesStep(
             onRestoreBackup = {},
+            onImportMihon = {},
         ).Content()
     }
 }

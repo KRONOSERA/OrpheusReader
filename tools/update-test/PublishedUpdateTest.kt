@@ -35,16 +35,38 @@ class PublishedUpdateTest {
         val previous = when (currentVersion) {
             "2.0.8" -> "2.0.7"
             "2.1.0" -> "2.0.8"
-            else -> error("Expected v2.0.8 or v2.1.0 fixture")
+            "2.2.0-beta.1", "2.2.0" -> "2.1.0"
+            else -> error("Unsupported update fixture")
         }
         val current = PackageIdentity(
-            "com.kronosera.orpheusmanga", previous, if (previous == "2.0.8") 20008 else 20007,
+            "com.kronosera.orpheusmanga", previous, when (previous) { "2.1.0" -> 20100; "2.0.8" -> 20008; else -> 20007 },
             26, UpdatePackage.CERTIFICATE,
         )
         runBlocking {
-            val feed = listOf(release)
-            assertNull(ReleaseCatalog.select(feed, Arguments("2.1.0", false)) { error("Unexpected request") })
-            val candidate = requireNotNull(ReleaseCatalog.select(feed, Arguments(previous, false)) { error("Missing digest") })
+            val feed = if (release.prerelease) {
+                listOf(release, release.copy(version = "v2.1.0", prerelease = false, assets = emptyList()))
+            } else listOf(release)
+            val stableVersion = if (release.prerelease) previous else currentVersion
+            assertNull(ReleaseCatalog.select(feed, Arguments(stableVersion, false)) { error("Unexpected request") })
+            if (currentVersion == "2.2.0") {
+                val catalog = System.getProperty("orpheus.catalog")?.takeIf { it.isNotBlank() }?.let {
+                    parser.decodeFromString<List<GithubRelease>>(File(it).readText())
+                } ?: feed
+                for (includeBeta in listOf(false, true)) {
+                    val channelFeed = if (includeBeta) feed + catalog else feed
+                    for (installed in listOf("2.1.0", "2.2.0-beta.1")) {
+                        val next = ReleaseCatalog.select(channelFeed, Arguments(installed, includeBeta)) {
+                            error("Missing SHA-256 in metadata")
+                        }
+                        assertEquals("v2.2.0", next?.version)
+                        assertEquals(release.assets.single { it.name.endsWith(".apk") }.size, next?.size)
+                    }
+                    assertNull(ReleaseCatalog.select(channelFeed, Arguments(currentVersion, includeBeta)) {
+                        error("Unexpected request for current version")
+                    })
+                }
+            }
+            val candidate = requireNotNull(ReleaseCatalog.select(feed, Arguments(previous, release.prerelease)) { error("Missing digest") })
             val store = UpdateFiles(folder)
             val percentages = mutableListOf<Int>()
             val result = apk.inputStream().use { stream ->
@@ -58,7 +80,13 @@ class PublishedUpdateTest {
                         .find(info)!!.destructured
                     val minSdk = Regex("minSdkVersion:'([0-9]+)'").find(info)!!.groupValues[1].toInt()
                     val actual = PackageIdentity(name, version, code.toLong(), minSdk, signer)
-                    UpdatePackage.check(current, actual, candidate, 37, info.contains("native-code: 'arm64-v8a'"))
+                    val arm64 = info.contains("native-code: 'arm64-v8a'")
+                    UpdatePackage.check(current, actual, candidate, 37, arm64)
+                    if (currentVersion == "2.2.0") {
+                        assertEquals(20200L, actual.code)
+                        val beta = current.copy(version = "2.2.0-beta.1", code = 20151L)
+                        UpdatePackage.check(beta, actual, candidate, 37, arm64)
+                    }
                 }
             }
             store.verify(result, candidate)

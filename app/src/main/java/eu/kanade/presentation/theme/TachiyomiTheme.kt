@@ -51,7 +51,7 @@ fun TachiyomiPreviewTheme(
 private fun ApplyTheme(spec: ThemeSpec, isAmoled: Boolean, content: @Composable () -> Unit, animate: Boolean = false) {
     val dark = isSystemInDarkTheme()
     val variant = remember(spec, dark, isAmoled) { spec.variant(dark, isAmoled) }
-    val colors = if (animate) transitionColors(variant.colors) else variant.colors
+    val colors = if (animate && !(dark && isAmoled)) transitionColors(variant.colors) else variant.colors
     val shapes = remember(spec.cornerRadius) {
         val radius = spec.cornerRadius
         Shapes(
@@ -62,7 +62,7 @@ private fun ApplyTheme(spec: ThemeSpec, isAmoled: Boolean, content: @Composable 
             extraLarge = RoundedCornerShape(radius * (7f / 3f)),
         )
     }
-    CompositionLocalProvider(LocalThemeSpec provides spec, LocalThemeVariant provides variant) {
+    CompositionLocalProvider(LocalThemeSpec provides spec, LocalThemeVariant provides variant, LocalPureBlack provides (dark && isAmoled)) {
         MaterialExpressiveTheme(colorScheme = colors, shapes = shapes, content = content)
     }
 }

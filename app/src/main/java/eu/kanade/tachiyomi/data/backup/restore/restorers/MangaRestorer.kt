@@ -78,6 +78,24 @@ class MangaRestorer(
         }
     }
 
+    /** Import only missing records. Keep history scoped to this manga even when URLs collide. */
+    internal suspend fun importMissing(entry: BackupManga, categories: List<BackupCategory>): Boolean =
+        handler.await(inTransaction = true) {
+            if (mangasQueries.getMangaByUrlAndSource(entry.url, entry.source).executeAsOneOrNull() != null) {
+                return@await false
+            }
+            val manga = restoreNewManga(entry.getMangaImpl())
+            restoreMangaDetails(
+                manga, entry.chapters, entry.categories, categories, emptyList(), emptyList(), entry.excludedScanlators,
+            )
+            for (event in entry.history) {
+                val chapter = chaptersQueries.getChapterByUrlAndMangaId(event.url, manga.id).executeAsOneOrNull()
+                    ?: continue
+                historyQueries.upsert(chapter._id, Date(event.lastRead), event.readDuration.coerceAtLeast(0))
+            }
+            true
+        }
+
     private suspend fun findExistingManga(backupManga: BackupManga): Manga? {
         return getMangaByUrlAndSourceId.await(backupManga.url, backupManga.source)
     }

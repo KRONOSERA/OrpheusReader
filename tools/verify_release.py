@@ -1,4 +1,4 @@
-"""Verify the signed Orpheus Manga 2.1.0 ARM64 package. No signing secrets needed."""
+"""Verify the signed Orpheus Manga 2.2.0 ARM64 package. No signing secrets needed."""
 import argparse
 import hashlib
 import os
@@ -75,7 +75,7 @@ def main():
     run("zipalign", "-c", "-P", "16", "4", apk)
     info = run("aapt2", "dump", "badging", apk)
     for fragment in (
-        "name='com.kronosera.orpheusmanga' versionCode='20100' versionName='2.1.0'",
+        "name='com.kronosera.orpheusmanga' versionCode='20200' versionName='2.2.0'",
         "minSdkVersion:'26'", "targetSdkVersion:'37'", "native-code: 'arm64-v8a'",
         "application-label:'Orpheus Manga'", "application-label-ar:'Orpheus Manga'",
         "launchable-activity: name='eu.kanade.tachiyomi.ui.main.MainActivity'",
@@ -88,11 +88,11 @@ def main():
     require(re.search(r"allowBackup\(.*?\)=false", manifest), "system backup")
     resources = run("aapt2", "dump", "resources", apk)
     strings = Path(__file__).resolve().parents[1] / "i18n/src/commonMain/moko-resources/base/strings.xml"
-    required = re.findall(r'<string name="((?:or[78]|up)_[a-z_]+)"', strings.read_text()) if strings.exists() else [
+    required = re.findall(r'<string name="((?:or[78]|up|om22)_[a-z_]+)"', strings.read_text()) if strings.exists() else [
         "or7_mode", "or7_limits", "or7_wait", "or7_legacy", "or7_done", "or7_developer", "or7_credits"
     ]
     require(len([k for k in required if k.startswith("up_")]) >= 34, "missing updater strings")
-    require(len(required) >= 7, "release translations")
+    require(len([k for k in required if k.startswith("om22_")]) >= 40, "missing shelf and import translations")
     for key in (
         *required,
         "om_mobile_title", "om_mobile_body", "om_mobile_resume",
@@ -132,7 +132,7 @@ def main():
                 image = package.read(name)
                 profiles = {value for value in profiles if value not in image}
         require(not profiles, "missing profiles or update contract")
-        print("Verified updater endpoints, pinned certificate, CRONOS profile links and", len(required), "localized 2.1.0 strings")
+        print("Verified updater endpoints, pinned certificate, CRONOS profile links and", len(required), "localized 2.2.0 strings")
         libs = sorted(path for path in package.namelist() if path.endswith(".so"))
         require(any(lib.endswith("libimagedecoder.so") for lib in libs), "missing image decoder")
         for lib in libs:

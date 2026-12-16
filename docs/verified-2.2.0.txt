@@ -1,0 +1,25 @@
+Verified English and Arabic download messages
+Verified extension networking classes and compression runtime
+Verified updater endpoints, pinned certificate, CRONOS profile links and 128 localized 2.2.0 strings
+package: name='com.kronosera.orpheusmanga' versionCode='20200' versionName='2.2.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+Verified signer SHA-256 937f5e2f7eac4b6ad7e7cc027d55c5647c93e73cb1b68571d659f9d4f8f6afef
+Verified 16 KiB alignment for 7 ARM64 native libraries
+APK SHA-256 9e5492fc46d9ecdbcc4c3b9b4eb535b821404c388d688cc89477b7f396c8c3ab
+
+Stable validation on 16 December 2026
+233 app tests and 60 domain tests passed in 41 suites with no skips or failures.
+Both SQLDelight migration checks passed. There are no schema changes in this release.
+The app, resources and dependency sources match 2.2.0-beta.1 with only versionName and versionCode changed in the app module.
+Local build identifier 14c766a. The app directory has Git tree ID 83d92e43d92617435e866472289fd94ef5a84c6b.
+The signing certificate matches both 2.1.0 (20100) and 2.2.0-beta.1 (20151).
+The manifest requests the same permissions as the two previous packages.
+
+PublishedUpdateTest passed with local GitHub-format metadata for this signed APK.
+Both channels select v2.2.0 from 2.1.0 and 2.2.0-beta.1. Neither offers it over 2.2.0.
+The integration test streams the package, checks the digest, inspects the signer, ABI and Android version fields, and verifies the saved bytes again.
+
+Build environment
+Gradle 9.4.1, JDK 17, Android platform 37, Build Tools 36.0.0. Offline Maven cache for OkHttp 5.4.0 and Zstandard 0.4.0.
+JVM tests used the Byte Buddy agent, cached Kotlin reflection and AndroidX test dependencies. The test-only overrides were excluded from assembly.
+The Android Gradle plugin warns about SDK 37 and R8 warns about optional AndroidX Window vendor classes.
+The owner tested Beta 1 on a physical device. The signed stable package underwent automated checks. Device installation was not part of those checks.
