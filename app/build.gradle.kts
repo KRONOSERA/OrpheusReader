@@ -26,8 +26,8 @@ android {
     defaultConfig {
         applicationId = "com.kronosera.orpheusmanga"
 
-        versionCode = 20008
-        versionName = "2.0.8"
+        versionCode = 20100
+        versionName = "2.1.0"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getLatestCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getLatestCommitSha()}\"")

@@ -1,0 +1,2965 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 8adde72..640963d 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -12,6 +12,13 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
+ 
+ ## [Unreleased]
+ 
++## Orpheus Manga 2.1.0 · 2026-12-16
++
++- Check GitHub daily or manually under More → About → App updates. Choose Stable or Beta and review notes before downloading.
++- Compare numeric versions in order. A later patch number on an older minor release cannot trigger a downgrade.
++- Download to private storage with progress and cancellation. Check the APK digest, package, version and signer before asking Android to install.
++- Add an English and Arabic update screen with in-app controls when notifications are off. See the [upgrade guide](RELEASE-2.1.0.md).
++
+ ## Orpheus Manga 2.0.8 · 2026-12-15
+ 
+ Changes since the previous public release, 2.0.2
+diff --git a/GUIDE.md b/GUIDE.md
+index ae56895..b681c8b 100644
+--- a/GUIDE.md
++++ b/GUIDE.md
+@@ -1,12 +1,16 @@
+-# Orpheus Manga 2.0.8
++# Orpheus Manga 2.1.0
+ 
+-**15 December 2026 · ARM64 · Android 8.0 or newer**
++**16 December 2026 · ARM64 · Android 8.0 or newer**
+ 
+-Package `com.kronosera.orpheusmanga`, version code `20008`. This release targets Android 17 (API 37) and uses the same signing certificate as 2.0.0. Orpheus Manga is an independent fork of Mihon 0.19.9. The upstream updater and automatic publishing workflows remain disabled.
++Package `com.kronosera.orpheusmanga`, version code `20100`. This release targets Android 17 (API 37) and uses the same signing certificate as 2.0.0. Orpheus Manga is an independent fork of Mihon 0.19.9. Orpheus checks the KRONOSERA/OrpheusReader GitHub repository for updates. Automatic publishing remains disabled.
+ 
+-[Release notes, installation and upgrade advice](RELEASE-2.0.8.md) · [License](LICENSE) · [Mihon credits](MIHON-README.md)
++[Release notes, installation and upgrade advice](RELEASE-2.1.0.md) · [License](LICENSE) · [Mihon credits](MIHON-README.md)
+ 
+-## Downloading chapters in 2.0.8
++## App updates in 2.1.0
++
++Open **More → About → App updates** to check GitHub, switch channels, manage daily checks and read release notes. See the [upgrade guide](RELEASE-2.1.0.md) for installation instructions, package tests and publishing conventions. Extension updates remain separate.
++
++## Downloading chapters
+ 
+ Pause the queue before updating. Keep the existing folder, queue and cache. After installation, choose **Resume**. Allow the app to verify saved pages and finish saving the chapter before opening it offline.
+ 
+@@ -190,17 +194,17 @@ The download queue uses [FlexibleAdapter](https://github.com/arkon/FlexibleAdapt
+ Run from the project root with JDK 17 and ANDROID_HOME configured. The Android build produces unsigned release archives. Use an owner-controlled signing key in a private directory outside the repository. Enter the password at the prompt. On hosts that restrict Java agent attachment, configure the Gradle test worker to preload the Byte Buddy agent resolved by MockK.
+ 
+ ```sh
+-./gradlew :app:testReleaseUnitTest :data:verifySqlDelightMigration
++./gradlew :app:testReleaseUnitTest :domain:testReleaseUnitTest :data:verifySqlDelightMigration
+ ./gradlew --max-workers=2 --no-parallel --no-daemon :app:assembleRelease
+-"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ORPHEUS_KEYSTORE" --ks-key-alias orpheus --out OrpheusManga-2.0.8-arm64-v8a.apk app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
+-python3 tools/verify_release.py OrpheusManga-2.0.8-arm64-v8a.apk
++"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ORPHEUS_KEYSTORE" --ks-key-alias orpheus --out OrpheusManga-2.1.0-arm64-v8a.apk app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
++python3 tools/verify_release.py OrpheusManga-2.1.0-arm64-v8a.apk
+ ```
+ 
+ The verification script expects the public 2.0.0 certificate. For an independently signed fork use its own certificate fingerprint with `--certificate`. The script reads the packaged manifest and network config, checks the signed artifact, and verifies the alignment of every native ARM64 library. It needs Python 3 and Android build tools 36.0.0.
+ 
+ ## Verification and limits
+ 
+-The [2.0.8 JVM test report](docs/tests-2.0.8.tsv) records 205 passing tests across 31 suites, including 90 downloader tests. The APK checks cover the signature, package, version, ABI, native alignment, network configuration and English and Arabic download messages.
++The [2.1.0 JVM test report](docs/tests-2.1.0.tsv) covers the app and domain suites, including downloader and updater tests. The optional package test uses the installed Android build tools to inspect a saved APK. The APK checks cover the signature, package, version, ABI, native alignment, network configuration and English and Arabic download and update messages.
+ 
+ The JVM results do not cover every Android storage provider or live extension. Verify installation, offline reading, widgets, notifications and accessibility on target devices.
+ 
+diff --git a/README.md b/README.md
+index 5265ae4..3400e83 100644
+--- a/README.md
++++ b/README.md
+@@ -26,6 +26,7 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
+ | Theme studio | Preview 26 palettes in light and dark mode, use AMOLED black, or create and share a custom palette. |
+ | Reading statistics | Check active days, streaks and goals over 30 days. Export a CSV without book titles or source URLs. |
+ | Downloads | Run chapters in parallel, schedule the queue and retry missing images while keeping saved pages. |
++| App updates | Choose Stable or Beta and review signed updates under More → About → App updates. |
+ | Arabic support | Use the right-to-left interface, search enabled Arabic catalogues and jump to a page with Arabic digits. |
+ 
+ ## Install
+@@ -38,7 +39,7 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
+ > Back up your library before upgrading. Pause active downloads and choose **Update** over your signed 2.0.x installation. Keep your queue, cache and download folder. The old 0.2.3 build has a different signature and database. Uninstalling it can erase reading data.
+ 
+ > [!TIP]
+-> For an HTTP 404 in 2.0.8, use **Download queue → ⋮ → Retry missing pages**. You can also open the missing page online or preview saved pages offline. [Report a download problem](https://github.com/KRONOSERA/OrpheusReader/issues/new/choose) with the app version, Android version and steps to reproduce.
++> For an HTTP 404, use **Download queue → ⋮ → Retry missing pages**. You can also open the missing page online or preview saved pages offline. [Report a download problem](https://github.com/KRONOSERA/OrpheusReader/issues/new/choose) with the app version, Android version and steps to reproduce.
+ 
+ ## دليل سريع
+ 
+@@ -49,10 +50,13 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
+ - لمراجعة وقت القراءة والأهداف، افتح «المزيد ← الإحصاءات».
+ - إذا ظهر الخطأ 404، افتح قائمة انتظار التنزيلات واختر «إعادة محاولة تنزيل الصفحات المفقودة». يمكنك أيضًا قراءة الصفحات المحفوظة دون اتصال.
+ 
++- للتحقّق من وجود تحديثات، افتح «المزيد ← حول التطبيق ← تحديثات التطبيق» واختر القناة المستقرة أو التجريبية.
++
+ ## Release history
+ 
+ | Version | Highlights |
+ | --- | --- |
++| [2.1.0](RELEASE-2.1.0.md) | Checks for releases on GitHub, displays notes and verifies updates before installation. |
+ | [2.0.8](RELEASE-2.0.8.md) | Adds parallel downloads, verified resume, missing image recovery and offline previews of incomplete chapters. |
+ | [2.0.2](RELEASE-2.0.2.md) | Fixes the compression conflict when opening compatible sources and combines requests for details and chapters. |
+ | [2.0.1](RELEASE-2.0.1.md) | Adds repository shortcuts and support for newer extension catalogues. |
+@@ -61,7 +65,7 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
+ <details>
+ <summary>Build, verify and contribute</summary>
+ 
+-The [guide](GUIDE.md) includes Gradle build commands and instructions for checking APKs. The [2.0.8 test report](docs/tests-2.0.8.tsv) records 205 passing JVM tests, including 90 downloader tests. Live site behavior depends on the extension and device.
++The [guide](GUIDE.md) includes Gradle build commands and instructions for checking APKs. The [2.1.0 test report](docs/tests-2.1.0.tsv) covers the app, the domain layer and APK verification. Live site behavior depends on the extension and device.
+ 
+ The package is `com.kronosera.orpheusmanga`. Verify the release file against its SHA256SUMS.txt asset. The signing certificate SHA-256 fingerprint is
+ 
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index 130d26c..47c9780 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -26,8 +26,8 @@ android {
+     defaultConfig {
+         applicationId = "com.kronosera.orpheusmanga"
+ 
+-        versionCode = 20008
+-        versionName = "2.0.8"
++        versionCode = 20100
++        versionName = "2.1.0"
+ 
+         buildConfigField("String", "COMMIT_COUNT", "\"${getLatestCommitCount()}\"")
+         buildConfigField("String", "COMMIT_SHA", "\"${getLatestCommitSha()}\"")
+diff --git a/app/src/main/java/eu/kanade/domain/DomainModule.kt b/app/src/main/java/eu/kanade/domain/DomainModule.kt
+index f871541..9891962 100644
+--- a/app/src/main/java/eu/kanade/domain/DomainModule.kt
++++ b/app/src/main/java/eu/kanade/domain/DomainModule.kt
+@@ -143,7 +143,7 @@ class DomainModule : InjektModule {
+         }
+ 
+         addSingletonFactory<ReleaseService> { ReleaseServiceImpl(get(), get()) }
+-        addFactory { GetApplicationRelease(get(), get()) }
++        addFactory { GetApplicationRelease(get()) }
+ 
+         addSingletonFactory<TrackRepository> { TrackRepositoryImpl(get()) }
+         addFactory { TrackChapter(get(), get(), get(), get()) }
+diff --git a/app/src/main/java/eu/kanade/presentation/more/NewUpdateScreen.kt b/app/src/main/java/eu/kanade/presentation/more/NewUpdateScreen.kt
+index f6b5f4b..2d84fbe 100644
+--- a/app/src/main/java/eu/kanade/presentation/more/NewUpdateScreen.kt
++++ b/app/src/main/java/eu/kanade/presentation/more/NewUpdateScreen.kt
+@@ -1,84 +1,229 @@
+ package eu.kanade.presentation.more
+ 
++import android.app.NotificationManager
++import android.text.format.Formatter
++import androidx.compose.foundation.layout.Arrangement
+ import androidx.compose.foundation.layout.Column
+-import androidx.compose.foundation.layout.Spacer
++import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.padding
+-import androidx.compose.foundation.layout.width
++import androidx.compose.foundation.selection.toggleable
+ import androidx.compose.material.icons.Icons
+-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+ import androidx.compose.material.icons.outlined.NewReleases
++import androidx.compose.material3.Button
++import androidx.compose.material3.Card
++import androidx.compose.material3.CardDefaults
++import androidx.compose.material3.FilterChip
+ import androidx.compose.material3.Icon
++import androidx.compose.material3.LinearProgressIndicator
+ import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.OutlinedButton
++import androidx.compose.material3.Switch
+ import androidx.compose.material3.Text
+ import androidx.compose.material3.TextButton
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.remember
++import androidx.compose.runtime.setValue
++import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+-import androidx.compose.ui.tooling.preview.PreviewLightDark
++import androidx.compose.ui.platform.LocalContext
++import androidx.compose.ui.semantics.LiveRegionMode
++import androidx.compose.ui.semantics.Role
++import androidx.compose.ui.semantics.liveRegion
++import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.unit.dp
++import androidx.core.app.NotificationManagerCompat
++import androidx.lifecycle.compose.LifecycleResumeEffect
++import eu.kanade.presentation.components.AppBar
+ import eu.kanade.presentation.manga.components.MarkdownRender
+-import eu.kanade.presentation.theme.TachiyomiPreviewTheme
++import eu.kanade.tachiyomi.BuildConfig
++import eu.kanade.tachiyomi.data.notification.Notifications
++import eu.kanade.tachiyomi.data.updater.UpdateState
+ import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
++import tachiyomi.domain.release.model.Release
++import tachiyomi.domain.release.model.UpdateProblem
+ import tachiyomi.i18n.MR
+-import tachiyomi.presentation.core.components.material.padding
++import tachiyomi.presentation.core.components.ScrollbarLazyColumn
++import tachiyomi.presentation.core.components.material.Scaffold
+ import tachiyomi.presentation.core.i18n.stringResource
+-import tachiyomi.presentation.core.screens.InfoScreen
++import java.text.DateFormat
++import java.text.NumberFormat
++import java.util.Date
+ 
+ @Composable
+-fun NewUpdateScreen(
+-    versionName: String,
+-    changelogInfo: String,
+-    onOpenInBrowser: () -> Unit,
+-    onRejectUpdate: () -> Unit,
+-    onAcceptUpdate: () -> Unit,
++internal fun UpdateContent(
++    state: UpdateState,
++    progress: Int?,
++    verifying: Boolean,
++    back: () -> Unit,
++    automatic: (Boolean) -> Unit,
++    selectBeta: (Boolean) -> Unit,
++    check: () -> Unit,
++    download: (Release) -> Unit,
++    cancel: () -> Unit,
++    install: (Release) -> Unit,
++    viewRelease: () -> Unit,
++    notifications: () -> Unit,
+ ) {
+-    InfoScreen(
+-        icon = Icons.Outlined.NewReleases,
+-        headingText = stringResource(MR.strings.update_check_notification_update_available),
+-        subtitleText = versionName,
+-        acceptText = stringResource(MR.strings.update_check_confirm),
+-        onAcceptClick = onAcceptUpdate,
+-        rejectText = stringResource(MR.strings.action_not_now),
+-        onRejectClick = onRejectUpdate,
+-    ) {
+-        Column(
+-            modifier = Modifier
+-                .fillMaxWidth()
+-                .padding(vertical = MaterialTheme.padding.large),
+-        ) {
+-            MarkdownRender(
+-                content = changelogInfo,
+-                flavour = GFMFlavourDescriptor(),
++    val context = LocalContext.current
++    val release = state.release
++    val busy = progress != null || state.checking || verifying
++    val colors = MaterialTheme.colorScheme
++    val type = MaterialTheme.typography
++    var muted by remember { mutableStateOf(false) }
++    LifecycleResumeEffect(Unit) {
++        val manager = NotificationManagerCompat.from(context)
++        muted = !manager.areNotificationsEnabled() ||
++            manager.getNotificationChannel(Notifications.CHANNEL_APP_UPDATE)?.importance == NotificationManager.IMPORTANCE_NONE
++        onPauseOrDispose {}
++    }
++    Scaffold(
++        topBar = { behavior ->
++            AppBar(
++                title = stringResource(MR.strings.channel_app_updates),
++                navigateUp = back,
++                scrollBehavior = behavior,
+             )
+-
+-            TextButton(
+-                onClick = onOpenInBrowser,
+-                modifier = Modifier.padding(top = MaterialTheme.padding.small),
+-            ) {
+-                Text(text = stringResource(MR.strings.update_check_open))
+-                Spacer(modifier = Modifier.width(MaterialTheme.padding.extraSmall))
+-                Icon(imageVector = Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
++        },
++    ) { padding ->
++        ScrollbarLazyColumn(contentPadding = padding) {
++            item {
++                Card(
++                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth(),
++                    shape = MaterialTheme.shapes.extraLarge,
++                    colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
++                ) {
++                    Column(
++                        modifier = Modifier.fillMaxWidth().padding(20.dp),
++                        verticalArrangement = Arrangement.spacedBy(12.dp),
++                    ) {
++                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
++                            Icon(Icons.Outlined.NewReleases, null, tint = colors.primary)
++                            Text(
++                                stringResource(MR.strings.up_installed) + " · " + BuildConfig.VERSION_NAME,
++                                style = type.labelLarge, color = colors.onSurfaceVariant,
++                            )
++                        }
++                        val title = when {
++                            verifying || progress == 100 -> MR.strings.up_verifying
++                            progress == -1 -> MR.strings.up_waiting
++                            progress != null -> MR.strings.update_check_notification_download_in_progress
++                            state.checking -> MR.strings.up_checking
++                            state.ready -> MR.strings.up_verified
++                            release != null -> MR.strings.up_available
++                            state.checkedAt > 0 && state.error == null -> MR.strings.up_current
++                            else -> MR.strings.channel_app_updates
++                        }
++                        Text(
++                            stringResource(title), style = type.headlineSmall,
++                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
++                        )
++                        if (release != null) {
++                            val size = remember(release.size) { Formatter.formatShortFileSize(context, release.size) }
++                            Text("Orpheus Manga ${release.versionName} · $size", color = colors.primary, style = type.titleMedium)
++                        }
++                        if (progress != null && progress in 0..99) {
++                            LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
++                            Text(NumberFormat.getPercentInstance().format(progress / 100.0), style = type.labelLarge)
++                        } else if (busy) {
++                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
++                        }
++                        if (state.checkedAt > 0) {
++                            val date = remember(state.checkedAt) {
++                                DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(state.checkedAt))
++                            }
++                            Text(stringResource(MR.strings.up_checked, date), style = type.bodySmall, color = colors.onSurfaceVariant)
++                        }
++                        state.error?.let { error ->
++                            Text(
++                                stringResource(errorMessage(error)), color = colors.error,
++                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
++                            )
++                        }
++                        if (progress != null) {
++                            OutlinedButton(onClick = cancel, modifier = Modifier.fillMaxWidth()) {
++                                Text(stringResource(MR.strings.action_cancel))
++                            }
++                        } else if (!busy) {
++                            if (release != null) {
++                                Button(
++                                    onClick = { if (state.ready) install(release) else download(release) },
++                                    modifier = Modifier.fillMaxWidth(),
++                                ) {
++                                    Text(stringResource(if (state.ready) MR.strings.action_install else MR.strings.action_download))
++                                }
++                            }
++                            OutlinedButton(onClick = check, modifier = Modifier.fillMaxWidth()) {
++                                Text(stringResource(if (state.checkedAt > 0) MR.strings.up_retry else MR.strings.check_for_updates))
++                            }
++                        }
++                    }
++                }
++            }
++            item {
++                Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
++                    Text(stringResource(MR.strings.up_channel), style = type.titleMedium)
++                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
++                        for (beta in listOf(false, true)) {
++                            FilterChip(
++                                selected = state.includeBeta == beta,
++                                onClick = { if (state.includeBeta != beta) selectBeta(beta) },
++                                enabled = !busy,
++                                label = { Text(stringResource(if (beta) MR.strings.up_beta else MR.strings.up_stable)) },
++                            )
++                        }
++                    }
++                    Text(
++                        stringResource(if (state.includeBeta) MR.strings.up_beta_hint else MR.strings.up_stable_hint),
++                        style = type.bodyMedium, color = colors.onSurfaceVariant,
++                    )
++                }
++                Row(
++                    Modifier.fillMaxWidth().toggleable(
++                        value = state.automatic, onValueChange = automatic, role = Role.Switch,
++                    ).padding(horizontal = 20.dp, vertical = 12.dp),
++                    horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically,
++                ) {
++                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
++                        Text(stringResource(MR.strings.up_automatic), style = type.titleMedium)
++                        Text(stringResource(MR.strings.up_schedule), style = type.bodyMedium, color = colors.onSurfaceVariant)
++                    }
++                    Switch(checked = state.automatic, onCheckedChange = null)
++                }
++                if (muted) {
++                    Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
++                        Text(stringResource(MR.strings.up_alerts), style = type.bodyMedium)
++                        TextButton(onClick = notifications) { Text(stringResource(MR.strings.up_notify_settings)) }
++                    }
++                }
++            }
++            item {
++                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
++                    if (release != null && release.info.isNotBlank()) {
++                        Text(stringResource(MR.strings.up_release_notes), style = type.titleMedium)
++                        MarkdownRender(
++                            content = release.info,
++                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
++                            flavour = remember { GFMFlavourDescriptor() },
++                            loadImages = false,
++                        )
++                    }
++                    TextButton(onClick = viewRelease) { Text(stringResource(MR.strings.up_source)) }
++                }
+             }
+         }
+     }
+ }
+ 
+-@PreviewLightDark
+-@Composable
+-private fun NewUpdateScreenPreview() {
+-    TachiyomiPreviewTheme {
+-        NewUpdateScreen(
+-            versionName = "v0.99.9",
+-            changelogInfo = """
+-                ## Yay
+-                Foobar
+-
+-                ### More info
+-                - Hello
+-                - World
+-            """.trimIndent(),
+-            onOpenInBrowser = {},
+-            onRejectUpdate = {},
+-            onAcceptUpdate = {},
+-        )
+-    }
++private fun errorMessage(problem: UpdateProblem) = when (problem) {
++    UpdateProblem.NETWORK -> MR.strings.up_network
++    UpdateProblem.RATE_LIMIT -> MR.strings.up_limit
++    UpdateProblem.CATALOG -> MR.strings.up_catalog
++    UpdateProblem.STORAGE -> MR.strings.up_storage
++    UpdateProblem.HASH -> MR.strings.up_hash
++    UpdateProblem.PACKAGE -> MR.strings.up_package
++    UpdateProblem.SIGNER -> MR.strings.up_signer
++    UpdateProblem.INSTALL -> MR.strings.up_install_error
+ }
+diff --git a/app/src/main/java/eu/kanade/presentation/more/settings/screen/about/AboutScreen.kt b/app/src/main/java/eu/kanade/presentation/more/settings/screen/about/AboutScreen.kt
+index 86dbb22..06bff16 100644
+--- a/app/src/main/java/eu/kanade/presentation/more/settings/screen/about/AboutScreen.kt
++++ b/app/src/main/java/eu/kanade/presentation/more/settings/screen/about/AboutScreen.kt
+@@ -1,6 +1,5 @@
+ package eu.kanade.presentation.more.settings.screen.about
+ 
+-import android.content.Context
+ import androidx.compose.foundation.Image
+ import androidx.compose.foundation.background
+ import androidx.compose.foundation.layout.Column
+@@ -15,17 +14,14 @@ import androidx.compose.ui.graphics.Brush
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.res.painterResource
+ import eu.kanade.tachiyomi.R
+-import androidx.compose.animation.AnimatedVisibility
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.material.icons.Icons
+-import androidx.compose.material3.CircularProgressIndicator
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.remember
+-import androidx.compose.runtime.rememberCoroutineScope
+ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.platform.LocalContext
+@@ -39,7 +35,6 @@ import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+ import eu.kanade.presentation.util.LocalBackPress
+ import eu.kanade.presentation.util.Screen
+ import eu.kanade.tachiyomi.BuildConfig
+-import eu.kanade.tachiyomi.data.updater.AppUpdateChecker
+ import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
+ import eu.kanade.tachiyomi.util.CrashLogUtil
+ import eu.kanade.tachiyomi.util.lang.toDateTimestampString
+@@ -47,12 +42,6 @@ import eu.kanade.tachiyomi.util.system.copyToClipboard
+ import eu.kanade.tachiyomi.util.system.isPreviewBuildType
+ import eu.kanade.tachiyomi.util.system.toast
+ import eu.kanade.tachiyomi.util.system.updaterEnabled
+-import kotlinx.coroutines.launch
+-import logcat.LogPriority
+-import tachiyomi.core.common.util.lang.withIOContext
+-import tachiyomi.core.common.util.lang.withUIContext
+-import tachiyomi.core.common.util.system.logcat
+-import tachiyomi.domain.release.interactor.GetApplicationRelease
+ import tachiyomi.i18n.MR
+ import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+ import tachiyomi.presentation.core.components.material.Scaffold
+@@ -70,13 +59,11 @@ object AboutScreen : Screen() {
+ 
+     @Composable
+     override fun Content() {
+-        val scope = rememberCoroutineScope()
+         val context = LocalContext.current
+         val uriHandler = LocalUriHandler.current
+         val handleBack = LocalBackPress.current
+         val navigator = LocalNavigator.currentOrThrow
+         var detail by remember { mutableStateOf<String?>(null) }
+-        var isCheckingUpdates by remember { mutableStateOf(false) }
+ 
+         Scaffold(
+             topBar = { scrollBehavior ->
+@@ -115,12 +102,26 @@ object AboutScreen : Screen() {
+                 item {
+                     TextPreferenceWidget(
+                         title = stringResource(MR.strings.version),
+-                        subtitle = getVersionName(withBuildDate = true),
++                        subtitle = if (updaterEnabled) {
++                            val label = if ('-' in BuildConfig.VERSION_NAME) MR.strings.up_beta else MR.strings.up_stable
++                            stringResource(label) + " " + BuildConfig.VERSION_NAME + " (" + getFormattedBuildTime() + ")"
++                        } else {
++                            getVersionName(withBuildDate = true)
++                        },
+                         onPreferenceClick = {
+                             context.copyToClipboard("Orpheus Manga", CrashLogUtil(context).getDebugInfo())
+                         },
+                     )
+                 }
++                if (updaterEnabled) {
++                    item {
++                        TextPreferenceWidget(
++                            title = stringResource(MR.strings.channel_app_updates),
++                            subtitle = stringResource(MR.strings.check_for_updates),
++                            onPreferenceClick = { navigator.push(NewUpdateScreen(refresh = true)) },
++                        )
++                    }
++                }
+                 item {
+                     val failure = stringResource(MR.strings.or7_link_error)
+                     fun visit(url: String) {
+@@ -158,45 +159,6 @@ object AboutScreen : Screen() {
+                     }
+                 }
+ 
+-                if (updaterEnabled) {
+-                    item {
+-                        TextPreferenceWidget(
+-                            title = stringResource(MR.strings.check_for_updates),
+-                            widget = {
+-                                AnimatedVisibility(visible = isCheckingUpdates) {
+-                                    CircularProgressIndicator(
+-                                        modifier = Modifier.size(28.dp),
+-                                        strokeWidth = 3.dp,
+-                                    )
+-                                }
+-                            },
+-                            onPreferenceClick = {
+-                                if (!isCheckingUpdates) {
+-                                    scope.launch {
+-                                        isCheckingUpdates = true
+-
+-                                        checkVersion(
+-                                            context = context,
+-                                            onAvailableUpdate = { result ->
+-                                                val updateScreen = NewUpdateScreen(
+-                                                    versionName = result.release.version,
+-                                                    changelogInfo = result.release.info,
+-                                                    releaseLink = result.release.releaseLink,
+-                                                    downloadLink = result.release.downloadLink,
+-                                                )
+-                                                navigator.push(updateScreen)
+-                                            },
+-                                            onFinish = {
+-                                                isCheckingUpdates = false
+-                                            },
+-                                        )
+-                                    }
+-                                }
+-                            },
+-                        )
+-                    }
+-                }
+-
+                 item {
+                     TextPreferenceWidget(
+                         modifier = Modifier.padding(top = 10.dp),
+@@ -219,7 +181,7 @@ object AboutScreen : Screen() {
+             AlertDialog(
+                 onDismissRequest = { detail = null },
+                 title = { Text(stringResource(if (privacy) MR.strings.privacy_policy else MR.strings.whats_new)) },
+-                text = { Text(stringResource(if (privacy) MR.strings.or7_privacy else MR.strings.or7_notes)) },
++                text = { Text(stringResource(if (privacy) MR.strings.up_privacy else MR.strings.up_notes)) },
+                 confirmButton = {
+                     TextButton(onClick = { detail = null }) { Text(stringResource(MR.strings.or7_close)) }
+                 },
+@@ -227,37 +189,6 @@ object AboutScreen : Screen() {
+         }
+     }
+ 
+-    /**
+-     * Checks version and shows a user prompt if an update is available.
+-     */
+-    private suspend fun checkVersion(
+-        context: Context,
+-        onAvailableUpdate: (GetApplicationRelease.Result.NewUpdate) -> Unit,
+-        onFinish: () -> Unit,
+-    ) {
+-        val updateChecker = AppUpdateChecker()
+-        withUIContext {
+-            try {
+-                when (val result = withIOContext { updateChecker.checkForUpdate(context, forceCheck = true) }) {
+-                    is GetApplicationRelease.Result.NewUpdate -> {
+-                        onAvailableUpdate(result)
+-                    }
+-                    is GetApplicationRelease.Result.NoNewUpdate -> {
+-                        context.toast(MR.strings.update_check_no_new_updates)
+-                    }
+-                    is GetApplicationRelease.Result.OsTooOld -> {
+-                        context.toast(MR.strings.update_check_eol)
+-                    }
+-                }
+-            } catch (e: Exception) {
+-                context.toast(e.message)
+-                logcat(LogPriority.ERROR, e)
+-            } finally {
+-                onFinish()
+-            }
+-        }
+-    }
+-
+     fun getVersionName(withBuildDate: Boolean): String {
+         return when {
+             BuildConfig.DEBUG -> {
+diff --git a/app/src/main/java/eu/kanade/tachiyomi/data/notification/NotificationReceiver.kt b/app/src/main/java/eu/kanade/tachiyomi/data/notification/NotificationReceiver.kt
+index e23b3f7..0c6b31c 100644
+--- a/app/src/main/java/eu/kanade/tachiyomi/data/notification/NotificationReceiver.kt
++++ b/app/src/main/java/eu/kanade/tachiyomi/data/notification/NotificationReceiver.kt
+@@ -72,8 +72,6 @@ class NotificationReceiver : BroadcastReceiver() {
+             ACTION_CANCEL_RESTORE -> cancelRestore(context)
+             // Cancel library update and dismiss notification
+             ACTION_CANCEL_LIBRARY_UPDATE -> cancelLibraryUpdate(context)
+-            // Start downloading app update
+-            ACTION_START_APP_UPDATE -> startDownloadAppUpdate(context, intent)
+             // Cancel downloading app update
+             ACTION_CANCEL_APP_UPDATE_DOWNLOAD -> cancelDownloadAppUpdate(context)
+             // Open reader activity
+@@ -178,11 +176,6 @@ class NotificationReceiver : BroadcastReceiver() {
+         LibraryUpdateJob.stop(context)
+     }
+ 
+-    private fun startDownloadAppUpdate(context: Context, intent: Intent) {
+-        val url = intent.getStringExtra(AppUpdateDownloadJob.EXTRA_DOWNLOAD_URL) ?: return
+-        AppUpdateDownloadJob.start(context, url)
+-    }
+-
+     private fun cancelDownloadAppUpdate(context: Context) {
+         AppUpdateDownloadJob.stop(context)
+     }
+@@ -241,7 +234,6 @@ class NotificationReceiver : BroadcastReceiver() {
+ 
+         private const val ACTION_CANCEL_LIBRARY_UPDATE = "$ID.$NAME.CANCEL_LIBRARY_UPDATE"
+ 
+-        private const val ACTION_START_APP_UPDATE = "$ID.$NAME.ACTION_START_APP_UPDATE"
+         private const val ACTION_CANCEL_APP_UPDATE_DOWNLOAD = "$ID.$NAME.CANCEL_APP_UPDATE_DOWNLOAD"
+ 
+         private const val ACTION_MARK_AS_READ = "$ID.$NAME.MARK_AS_READ"
+@@ -524,33 +516,6 @@ class NotificationReceiver : BroadcastReceiver() {
+             )
+         }
+ 
+-        /**
+-         * Returns [PendingIntent] that starts the [AppUpdateDownloadJob] to download an app update.
+-         *
+-         * @param context context of application
+-         * @return [PendingIntent]
+-         */
+-        internal fun downloadAppUpdatePendingBroadcast(
+-            context: Context,
+-            url: String,
+-            title: String? = null,
+-        ): PendingIntent {
+-            return Intent(context, NotificationReceiver::class.java).run {
+-                action = ACTION_START_APP_UPDATE
+-                putExtra(AppUpdateDownloadJob.EXTRA_DOWNLOAD_URL, url)
+-                title?.let { putExtra(AppUpdateDownloadJob.EXTRA_DOWNLOAD_TITLE, it) }
+-                PendingIntent.getBroadcast(
+-                    context,
+-                    0,
+-                    this,
+-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+-                )
+-            }
+-        }
+-
+-        /**
+-         *
+-         */
+         internal fun cancelDownloadAppUpdatePendingBroadcast(context: Context): PendingIntent {
+             val intent = Intent(context, NotificationReceiver::class.java).apply {
+                 action = ACTION_CANCEL_APP_UPDATE_DOWNLOAD
+diff --git a/app/src/main/java/eu/kanade/tachiyomi/data/updater/AppUpdateChecker.kt b/app/src/main/java/eu/kanade/tachiyomi/data/updater/AppUpdateChecker.kt
+index c678127..a636c7f 100644
+--- a/app/src/main/java/eu/kanade/tachiyomi/data/updater/AppUpdateChecker.kt
++++ b/app/src/main/java/eu/kanade/tachiyomi/data/updater/AppUpdateChecker.kt
+@@ -1,59 +1,189 @@
+ package eu.kanade.tachiyomi.data.updater
+ 
+ import android.content.Context
++import androidx.core.content.edit
++import androidx.work.Constraints
++import androidx.work.CoroutineWorker
++import androidx.work.ExistingPeriodicWorkPolicy
++import androidx.work.NetworkType
++import androidx.work.PeriodicWorkRequestBuilder
++import androidx.work.WorkerParameters
+ import eu.kanade.tachiyomi.BuildConfig
+-import eu.kanade.tachiyomi.util.system.isFossBuildType
+-import eu.kanade.tachiyomi.util.system.isPreviewBuildType
+-import tachiyomi.core.common.util.lang.withIOContext
++import eu.kanade.tachiyomi.util.system.updaterEnabled
++import eu.kanade.tachiyomi.util.system.workManager
++import kotlinx.coroutines.CancellationException
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.currentCoroutineContext
++import kotlinx.coroutines.ensureActive
++import kotlinx.coroutines.flow.MutableStateFlow
++import kotlinx.coroutines.flow.asStateFlow
++import kotlinx.coroutines.flow.update
++import kotlinx.coroutines.sync.Mutex
++import kotlinx.coroutines.sync.withLock
++import kotlinx.coroutines.withContext
++import kotlinx.serialization.json.Json
+ import tachiyomi.domain.release.interactor.GetApplicationRelease
++import tachiyomi.domain.release.model.Release
++import tachiyomi.domain.release.model.UpdateFailure
++import tachiyomi.domain.release.model.UpdateProblem
+ import uy.kohesive.injekt.injectLazy
++import java.io.File
++import java.util.concurrent.TimeUnit
+ 
+-class AppUpdateChecker {
+-
+-    private val getApplicationRelease: GetApplicationRelease by injectLazy()
+-
+-    suspend fun checkForUpdate(context: Context, forceCheck: Boolean = false): GetApplicationRelease.Result {
+-        // Disable app update checks for older Android versions that we're going to drop support for
+-        // if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+-        //     return GetApplicationRelease.Result.OsTooOld
+-        // }
+-
+-        return withIOContext {
+-            val result = getApplicationRelease.await(
+-                GetApplicationRelease.Arguments(
+-                    isFossBuildType,
+-                    isPreviewBuildType,
+-                    BuildConfig.COMMIT_COUNT.toInt(),
+-                    BuildConfig.VERSION_NAME,
+-                    GITHUB_REPO,
+-                    forceCheck,
+-                ),
+-            )
+-
+-            when (result) {
+-                is GetApplicationRelease.Result.NewUpdate -> AppUpdateNotifier(context).promptUpdate(result.release)
+-                else -> {}
++internal data class UpdateState(
++    val automatic: Boolean,
++    val includeBeta: Boolean,
++    val checkedAt: Long = 0L,
++    val release: Release? = null,
++    val ready: Boolean = false,
++    val checking: Boolean = false,
++    val error: UpdateProblem? = null,
++)
++
++internal fun automaticCheckDue(enabled: Boolean, lastCheck: Long, now: Long): Boolean =
++    enabled && (lastCheck <= 0L || now < lastCheck || now - lastCheck >= TimeUnit.HOURS.toMillis(23))
++
++/** One owner for foreground checks, periodic checks and the currently selected signed asset. */
++internal class AppUpdateChecker(private val context: Context) {
++    private val lookup: GetApplicationRelease by injectLazy()
++    private val prefs = context.getSharedPreferences("orpheus_updates", Context.MODE_PRIVATE)
++    internal val files = UpdateFiles(File(context.cacheDir, "app-updates"))
++    private val notifier = AppUpdateNotifier(context)
++    private val gate = Mutex()
++    private val snapshot = MutableStateFlow(restore())
++    val state = snapshot.asStateFlow()
++
++    private fun restore(): UpdateState {
++        val beta = prefs.getBoolean("beta", false)
++        val automatic = prefs.getBoolean("automatic", true)
++        if (prefs.getString("installed", null) != BuildConfig.VERSION_NAME) return UpdateState(automatic, beta)
++        val release = prefs.getString("candidate", null)?.let {
++            runCatching { Json.decodeFromString<Release>(it) }.getOrNull()
++                ?.takeIf { item -> item.eligible(BuildConfig.VERSION_NAME, beta) }
++        }
++        return UpdateState(
++            automatic, beta, prefs.getLong("checked", 0L), release,
++            ready = release != null && files.file(release).length() == release.size,
++        )
++    }
++
++    fun schedule() {
++        val work = context.workManager
++        if (!updaterEnabled || !state.value.automatic) {
++            work.cancelUniqueWork(CHECK)
++            return
++        }
++        val request = PeriodicWorkRequestBuilder<AppUpdateCheckJob>(24, TimeUnit.HOURS)
++            .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
++            .build()
++        work.enqueueUniquePeriodicWork(CHECK, ExistingPeriodicWorkPolicy.KEEP, request)
++    }
++
++    fun setAutomatic(enabled: Boolean) {
++        prefs.edit { putBoolean("automatic", enabled) }
++        snapshot.update { it.copy(automatic = enabled) }
++        schedule()
++    }
++
++    suspend fun channel(beta: Boolean) = withContext(Dispatchers.IO) {
++        gate.withLock {
++            if (beta == state.value.includeBeta) return@withLock
++            prefs.edit {
++                putBoolean("beta", beta)
++                remove("candidate")
++                remove("checked")
++                remove("notified")
+             }
++            snapshot.update { UpdateState(it.automatic, beta) }
++            notifier.clearResults()
++            files.prune(null)
++        }
++    }
+ 
+-            result
++    suspend fun check(manual: Boolean) = withContext(Dispatchers.IO) {
++        if (!updaterEnabled) return@withContext
++        gate.withLock {
++            val before = state.value
++            if (!manual && !automaticCheckDue(before.automatic, before.checkedAt, System.currentTimeMillis())) {
++                return@withLock
++            }
++            snapshot.update { it.copy(checking = true, error = null) }
++            try {
++                val found = lookup.await(GetApplicationRelease.Arguments(BuildConfig.VERSION_NAME, before.includeBeta))
++                currentCoroutineContext().ensureActive()
++                val now = System.currentTimeMillis()
++                val ready = found != null && files.file(found).length() == found.size
++                prefs.edit {
++                    putString("installed", BuildConfig.VERSION_NAME)
++                    putString("candidate", found?.let { Json.encodeToString(it) })
++                    putLong("checked", now)
++                }
++                snapshot.update { it.copy(checkedAt = now, release = found, ready = ready) }
++                files.prune(found)
++                if (before.release?.sha256 != found?.sha256 || found == null) notifier.clearResults()
++                if (found != null && !ready && !manual && state.value.automatic &&
++                    prefs.getString("notified", null) != found.sha256 && notifier.available(found)
++                ) {
++                    prefs.edit { putString("notified", found.sha256) }
++                }
++            } catch (e: CancellationException) {
++                throw e
++            } catch (e: Exception) {
++                problem((e as? UpdateFailure)?.problem ?: UpdateProblem.NETWORK)
++            } finally {
++                snapshot.update { it.copy(checking = false) }
++            }
+         }
+     }
+-}
+ 
+-val GITHUB_REPO: String by lazy {
+-    if (isPreviewBuildType) {
+-        "mihonapp/mihon-preview"
+-    } else {
+-        "mihonapp/mihon"
++    fun problem(error: UpdateProblem?) {
++        snapshot.update { it.copy(error = error) }
++    }
++
++    suspend fun save(sha: String, transfer: suspend (Release) -> Unit): Boolean = gate.withLock {
++        val current = state.value
++        val release = current.release ?: return@withLock false
++        if (!updaterEnabled || release.sha256 != sha ||
++            !release.eligible(BuildConfig.VERSION_NAME, current.includeBeta)
++        ) return@withLock false
++        problem(null)
++        transfer(release)
++        snapshot.update { it.copy(ready = true, error = null) }
++        notifier.ready(release)
++        true
+     }
+-}
+ 
+-val RELEASE_TAG: String by lazy {
+-    if (isPreviewBuildType) {
+-        "r${BuildConfig.COMMIT_COUNT}"
+-    } else {
+-        "v${BuildConfig.VERSION_NAME}"
++    suspend fun prepareInstall(release: Release): File = withContext(Dispatchers.IO) {
++        gate.withLock {
++            val current = state.value
++            if (!updaterEnabled || release != current.release || !current.ready ||
++                !release.eligible(BuildConfig.VERSION_NAME, current.includeBeta)
++            ) throw UpdateFailure(UpdateProblem.PACKAGE)
++            val file = files.file(release)
++            try {
++                files.verify(file, release)
++                UpdatePackage.checkAndroid(context, file, release)
++                file
++            } catch (e: CancellationException) {
++                throw e
++            } catch (e: Exception) {
++                file.delete()
++                snapshot.update { it.copy(ready = false) }
++                notifier.clearResults()
++                throw e
++            }
++        }
++    }
++
++    private companion object {
++        const val CHECK = "OrpheusReleaseCheck"
+     }
+ }
+ 
+-val RELEASE_URL = "https://github.com/$GITHUB_REPO/releases/tag/$RELEASE_TAG"
++class AppUpdateCheckJob(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
++    override suspend fun doWork(): Result {
++        val updates: AppUpdateChecker by injectLazy()
++        updates.check(manual = false)
++        return Result.success()
++    }
++}
+diff --git a/app/src/main/java/eu/kanade/tachiyomi/data/updater/AppUpdateDownloadJob.kt b/app/src/main/java/eu/kanade/tachiyomi/data/updater/AppUpdateDownloadJob.kt
+index c1aa466..5aa70ef 100644
+--- a/app/src/main/java/eu/kanade/tachiyomi/data/updater/AppUpdateDownloadJob.kt
++++ b/app/src/main/java/eu/kanade/tachiyomi/data/updater/AppUpdateDownloadJob.kt
+@@ -3,145 +3,113 @@ package eu.kanade.tachiyomi.data.updater
+ import android.content.Context
+ import android.content.pm.ServiceInfo
+ import android.os.Build
++import android.os.SystemClock
+ import androidx.work.Constraints
+ import androidx.work.CoroutineWorker
+ import androidx.work.ExistingWorkPolicy
+ import androidx.work.ForegroundInfo
+ import androidx.work.NetworkType
+ import androidx.work.OneTimeWorkRequestBuilder
++import androidx.work.WorkInfo
+ import androidx.work.WorkerParameters
+ import androidx.work.workDataOf
+ import eu.kanade.tachiyomi.data.notification.Notifications
+-import eu.kanade.tachiyomi.network.GET
+ import eu.kanade.tachiyomi.network.NetworkHelper
+-import eu.kanade.tachiyomi.network.ProgressListener
+-import eu.kanade.tachiyomi.network.await
+-import eu.kanade.tachiyomi.network.newCachelessCallWithProgress
+-import eu.kanade.tachiyomi.util.storage.getUriCompat
+-import eu.kanade.tachiyomi.util.storage.saveTo
++import eu.kanade.tachiyomi.util.system.cancelNotification
++import eu.kanade.tachiyomi.util.system.notify
+ import eu.kanade.tachiyomi.util.system.setForegroundSafely
+ import eu.kanade.tachiyomi.util.system.workManager
+-import okhttp3.internal.http2.ErrorCode
+-import okhttp3.internal.http2.StreamResetException
+-import tachiyomi.core.common.i18n.stringResource
+-import tachiyomi.core.common.util.lang.withIOContext
+-import tachiyomi.i18n.MR
++import kotlinx.coroutines.CancellationException
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.currentCoroutineContext
++import kotlinx.coroutines.ensureActive
++import kotlinx.coroutines.flow.map
++import kotlinx.coroutines.withContext
++import tachiyomi.data.release.UpdateHttp
++import tachiyomi.domain.release.model.Release
++import tachiyomi.domain.release.model.UpdateFailure
++import tachiyomi.domain.release.model.UpdateProblem
+ import uy.kohesive.injekt.injectLazy
+-import java.io.File
+-import kotlin.coroutines.cancellation.CancellationException
+-
+-class AppUpdateDownloadJob(private val context: Context, workerParams: WorkerParameters) :
+-    CoroutineWorker(context, workerParams) {
++import java.io.IOException
+ 
++class AppUpdateDownloadJob(private val context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+     private val notifier = AppUpdateNotifier(context)
+     private val network: NetworkHelper by injectLazy()
++    private val updates: AppUpdateChecker by injectLazy()
+ 
+-    override suspend fun doWork(): Result {
+-        val url = inputData.getString(EXTRA_DOWNLOAD_URL)
+-        val title = inputData.getString(EXTRA_DOWNLOAD_TITLE) ?: context.stringResource(MR.strings.app_name)
+-
+-        if (url.isNullOrEmpty()) {
+-            return Result.failure()
+-        }
+-
+-        setForegroundSafely()
+-
+-        withIOContext {
+-            downloadApk(title, url)
+-        }
+-
+-        return Result.success()
+-    }
+-
+-    override suspend fun getForegroundInfo(): ForegroundInfo {
+-        return ForegroundInfo(
+-            Notifications.ID_APP_UPDATER,
+-            notifier.onDownloadStarted().build(),
+-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+-            } else {
+-                0
+-            },
+-        )
+-    }
+-
+-    /**
+-     * Called to start downloading apk of new update
+-     *
+-     * @param url url location of file
+-     */
+-    private suspend fun downloadApk(title: String, url: String) {
+-        // Show notification download starting.
+-        notifier.onDownloadStarted(title)
+-
+-        val progressListener = object : ProgressListener {
+-            // Progress of the download
+-            var savedProgress = 0
+-
+-            // Keep track of the last notification sent to avoid posting too many.
+-            var lastTick = 0L
+-
+-            override fun update(bytesRead: Long, contentLength: Long, done: Boolean) {
+-                val progress = (100 * (bytesRead.toFloat() / contentLength)).toInt()
+-                val currentTime = System.currentTimeMillis()
+-                if (progress > savedProgress && currentTime - 200 > lastTick) {
+-                    savedProgress = progress
+-                    lastTick = currentTime
+-                    notifier.onProgressChange(progress)
+-                }
+-            }
+-        }
++    override suspend fun getForegroundInfo() = ForegroundInfo(
++        Notifications.ID_APP_UPDATER,
++        notifier.downloading(-1),
++        if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
++    )
+ 
++    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
++        val sha = inputData.getString(DIGEST) ?: return@withContext Result.failure()
+         try {
+-            // Download the new update.
+-            val response = network.client.newCachelessCallWithProgress(GET(url), progressListener)
+-                .await()
+-
+-            // File where the apk will be saved.
+-            val apkFile = File(context.externalCacheDir, "update.apk")
+-
+-            if (response.isSuccessful) {
+-                response.body.source().saveTo(apkFile)
+-            } else {
+-                response.close()
+-                throw Exception("Unsuccessful response")
++            setForegroundSafely()
++            val saved = updates.save(sha) { release ->
++                notifier.clearResults()
++                download(release)
+             }
+-            notifier.cancel()
+-            notifier.promptInstall(apkFile.getUriCompat(context))
++            if (saved) Result.success() else Result.failure()
++        } catch (e: CancellationException) {
++            throw e
+         } catch (e: Exception) {
+-            val shouldCancel = e is CancellationException ||
+-                (e is StreamResetException && e.errorCode == ErrorCode.CANCEL)
+-            if (shouldCancel) {
+-                notifier.cancel()
+-            } else {
+-                notifier.onDownloadError(url)
++            currentCoroutineContext().ensureActive()
++            val problem = (e as? UpdateFailure)?.problem ?: UpdateProblem.NETWORK
++            updates.problem(problem)
++            notifier.failed()
++            Result.failure(workDataOf(ERROR to problem.name, DIGEST to sha))
++        } finally {
++            context.cancelNotification(Notifications.ID_APP_UPDATER)
++        }
++    }
++
++    private suspend fun download(release: Release) {
++        var reported = 0L
++        UpdateHttp(network.nonCloudflareClient).open(release.downloadLink).use { response ->
++            val length = response.body.contentLength()
++            if (length >= 0 && length != release.size) throw UpdateFailure(UpdateProblem.HASH)
++            try {
++                updates.files.prune(null)
++                updates.files.save(
++                    release, response.body.byteStream(),
++                    progress = { percent ->
++                        val now = SystemClock.elapsedRealtime()
++                        if (now - reported >= 350 || percent == 100) {
++                            reported = now
++                            setProgress(workDataOf(PROGRESS to percent))
++                            context.notify(Notifications.ID_APP_UPDATER, notifier.downloading(percent))
++                        }
++                    },
++                    inspect = { UpdatePackage.checkAndroid(context, it, release) },
++                )
++            } catch (e: UpdateFailure) {
++                throw e
++            } catch (_: IOException) {
++                throw UpdateFailure(UpdateProblem.STORAGE)
+             }
+         }
+     }
+ 
+     companion object {
+         private const val TAG = "AppUpdateDownload"
++        private const val DIGEST = "release_sha256"
++        private const val PROGRESS = "update_progress"
++        private const val ERROR = "update_error"
+ 
+-        const val EXTRA_DOWNLOAD_URL = "DOWNLOAD_URL"
+-        const val EXTRA_DOWNLOAD_TITLE = "DOWNLOAD_TITLE"
+-
+-        fun start(context: Context, url: String, title: String? = null) {
+-            val constraints = Constraints(
+-                requiredNetworkType = NetworkType.CONNECTED,
+-            )
+-
++        internal fun start(context: Context, release: Release) {
+             val request = OneTimeWorkRequestBuilder<AppUpdateDownloadJob>()
+-                .setConstraints(constraints)
+-                .addTag(TAG)
+-                .setInputData(
+-                    workDataOf(
+-                        EXTRA_DOWNLOAD_URL to url,
+-                        EXTRA_DOWNLOAD_TITLE to title,
+-                    ),
+-                )
++                .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
++                .setInputData(workDataOf(DIGEST to release.sha256))
+                 .build()
++            context.workManager.enqueueUniqueWork(TAG, ExistingWorkPolicy.KEEP, request)
++        }
+ 
+-            context.workManager.enqueueUniqueWork(TAG, ExistingWorkPolicy.REPLACE, request)
++        internal fun observe(context: Context) = context.workManager.getWorkInfosForUniqueWorkFlow(TAG).map { jobs ->
++            jobs.firstOrNull { !it.state.isFinished }?.let { job ->
++                if (job.state == WorkInfo.State.ENQUEUED) -1 else job.progress.getInt(PROGRESS, 0)
++            }
+         }
+ 
+         fun stop(context: Context) {
+diff --git a/app/src/main/java/eu/kanade/tachiyomi/data/updater/AppUpdateNotifier.kt b/app/src/main/java/eu/kanade/tachiyomi/data/updater/AppUpdateNotifier.kt
+index 466ba69..5474022 100644
+--- a/app/src/main/java/eu/kanade/tachiyomi/data/updater/AppUpdateNotifier.kt
++++ b/app/src/main/java/eu/kanade/tachiyomi/data/updater/AppUpdateNotifier.kt
+@@ -1,16 +1,14 @@
+ package eu.kanade.tachiyomi.data.updater
+ 
+-import android.annotation.SuppressLint
+ import android.app.PendingIntent
+ import android.content.Context
+ import android.content.Intent
+-import android.net.Uri
+-import androidx.core.app.NotificationCompat
+-import androidx.core.net.toUri
++import androidx.core.app.NotificationManagerCompat
+ import eu.kanade.tachiyomi.R
+-import eu.kanade.tachiyomi.data.notification.NotificationHandler
+ import eu.kanade.tachiyomi.data.notification.NotificationReceiver
+ import eu.kanade.tachiyomi.data.notification.Notifications
++import eu.kanade.tachiyomi.ui.main.MainActivity
++import eu.kanade.tachiyomi.util.system.cancelNotification
+ import eu.kanade.tachiyomi.util.system.notificationBuilder
+ import eu.kanade.tachiyomi.util.system.notify
+ import tachiyomi.core.common.i18n.stringResource
+@@ -18,151 +16,67 @@ import tachiyomi.domain.release.model.Release
+ import tachiyomi.i18n.MR
+ 
+ internal class AppUpdateNotifier(private val context: Context) {
+-
+-    private val notificationBuilder = context.notificationBuilder(Notifications.CHANNEL_APP_UPDATE)
+-
+-    /**
+-     * Call to show notification.
+-     *
+-     * @param id id of the notification channel.
+-     */
+-    private fun NotificationCompat.Builder.show(id: Int = Notifications.ID_APP_UPDATER) {
+-        context.notify(id, build())
+-    }
+-
+-    fun cancel() {
+-        NotificationReceiver.dismissNotification(context, Notifications.ID_APP_UPDATER)
++    private fun builder() = context.notificationBuilder(Notifications.CHANNEL_APP_UPDATE).apply {
++        val intent = Intent(context, MainActivity::class.java).apply {
++            action = OPEN_UPDATES
++            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
++        }
++        setContentIntent(PendingIntent.getActivity(context, 210, intent, PendingIntent.FLAG_IMMUTABLE))
++        setSmallIcon(android.R.drawable.stat_sys_download_done)
++        setAutoCancel(true)
+     }
+ 
+-    @SuppressLint("LaunchActivityFromNotification")
+-    fun promptUpdate(release: Release) {
+-        val updateIntent = NotificationReceiver.downloadAppUpdatePendingBroadcast(
+-            context,
+-            release.downloadLink,
+-            release.version,
++    fun available(release: Release): Boolean {
++        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
++        context.notify(
++            Notifications.ID_APP_UPDATE_PROMPT,
++            builder().setContentTitle(context.stringResource(MR.strings.update_check_notification_update_available))
++                .setContentText("Orpheus Manga ${release.version}").build(),
+         )
+-
+-        val releaseIntent = Intent(Intent.ACTION_VIEW, release.releaseLink.toUri()).run {
+-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+-            PendingIntent.getActivity(
+-                context,
+-                release.hashCode(),
+-                this,
+-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+-            )
+-        }
+-
+-        with(notificationBuilder) {
+-            setContentTitle(context.stringResource(MR.strings.update_check_notification_update_available))
+-            setContentText(release.version)
+-            setSmallIcon(android.R.drawable.stat_sys_download_done)
+-            setContentIntent(updateIntent)
+-
+-            clearActions()
+-            addAction(
+-                android.R.drawable.stat_sys_download_done,
+-                context.stringResource(MR.strings.action_download),
+-                updateIntent,
+-            )
+-            addAction(
+-                R.drawable.ic_info_24dp,
+-                context.stringResource(MR.strings.whats_new),
+-                releaseIntent,
+-            )
+-        }
+-        notificationBuilder.show()
++        return true
+     }
+ 
+-    /**
+-     * Call when apk download starts.
+-     *
+-     * @param title tile of notification.
+-     */
+-    fun onDownloadStarted(title: String? = null): NotificationCompat.Builder {
+-        with(notificationBuilder) {
+-            title?.let { setContentTitle(title) }
+-            setContentText(context.stringResource(MR.strings.update_check_notification_download_in_progress))
+-            setSmallIcon(android.R.drawable.stat_sys_download)
+-            setOngoing(true)
++    fun downloading(percent: Int) = builder().apply {
++        setContentTitle(context.stringResource(MR.strings.app_name))
++        setContentText(
++            context.stringResource(
++                if (percent == 100) MR.strings.up_verifying else MR.strings.update_check_notification_download_in_progress,
++            ),
++        )
++        setOngoing(true)
++        setAutoCancel(false)
++        setOnlyAlertOnce(true)
++        setSmallIcon(android.R.drawable.stat_sys_download)
++        setProgress(100, percent.coerceIn(0, 100), percent < 0 || percent == 100)
++        addAction(
++            R.drawable.ic_close_24dp,
++            context.stringResource(MR.strings.action_cancel),
++            NotificationReceiver.cancelDownloadAppUpdatePendingBroadcast(context),
++        )
++    }.build()
+ 
+-            clearActions()
+-            addAction(
+-                R.drawable.ic_close_24dp,
+-                context.stringResource(MR.strings.action_cancel),
+-                NotificationReceiver.cancelDownloadAppUpdatePendingBroadcast(context),
+-            )
+-        }
+-        notificationBuilder.show()
+-        return notificationBuilder
++    fun ready(release: Release) {
++        context.notify(
++            Notifications.ID_APP_UPDATE_PROMPT,
++            builder().setContentTitle("Orpheus Manga ${release.version}")
++                .setContentText(context.stringResource(MR.strings.up_ready)).build(),
++        )
+     }
+ 
+-    /**
+-     * Call when apk download progress changes.
+-     *
+-     * @param progress progress of download (xx%/100).
+-     */
+-    fun onProgressChange(progress: Int) {
+-        with(notificationBuilder) {
+-            setProgress(100, progress, false)
+-            setOnlyAlertOnce(true)
+-        }
+-        notificationBuilder.show()
++    fun failed() {
++        context.notify(
++            Notifications.ID_APP_UPDATE_ERROR,
++            builder().setContentTitle(context.stringResource(MR.strings.app_name))
++                .setContentText(context.stringResource(MR.strings.up_download_error)).build(),
++        )
+     }
+ 
+-    /**
+-     * Call when apk download is finished.
+-     *
+-     * @param uri path location of apk.
+-     */
+-    fun promptInstall(uri: Uri) {
+-        val installIntent = NotificationHandler.installApkPendingActivity(context, uri)
+-        with(notificationBuilder) {
+-            setContentText(context.stringResource(MR.strings.update_check_notification_download_complete))
+-            setSmallIcon(android.R.drawable.stat_sys_download_done)
+-            setOnlyAlertOnce(false)
+-            setProgress(0, 0, false)
+-            setContentIntent(installIntent)
+-            setOngoing(true)
+-
+-            clearActions()
+-            addAction(
+-                R.drawable.ic_system_update_alt_white_24dp,
+-                context.stringResource(MR.strings.action_install),
+-                installIntent,
+-            )
+-            addAction(
+-                R.drawable.ic_close_24dp,
+-                context.stringResource(MR.strings.action_cancel),
+-                NotificationReceiver.dismissNotificationPendingBroadcast(context, Notifications.ID_APP_UPDATE_PROMPT),
+-            )
+-        }
+-        notificationBuilder.show(Notifications.ID_APP_UPDATE_PROMPT)
++    fun clearResults() {
++        context.cancelNotification(Notifications.ID_APP_UPDATE_PROMPT)
++        context.cancelNotification(Notifications.ID_APP_UPDATE_ERROR)
+     }
+ 
+-    /**
+-     * Call when apk download throws a error
+-     *
+-     * @param url web location of apk to download.
+-     */
+-    fun onDownloadError(url: String) {
+-        with(notificationBuilder) {
+-            setContentText(context.stringResource(MR.strings.update_check_notification_download_error))
+-            setSmallIcon(R.drawable.ic_warning_white_24dp)
+-            setOnlyAlertOnce(false)
+-            setProgress(0, 0, false)
+-
+-            clearActions()
+-            addAction(
+-                R.drawable.ic_refresh_24dp,
+-                context.stringResource(MR.strings.action_retry),
+-                NotificationReceiver.downloadAppUpdatePendingBroadcast(context, url),
+-            )
+-            addAction(
+-                R.drawable.ic_close_24dp,
+-                context.stringResource(MR.strings.action_cancel),
+-                NotificationReceiver.dismissNotificationPendingBroadcast(context, Notifications.ID_APP_UPDATE_ERROR),
+-            )
+-        }
+-        notificationBuilder.show(Notifications.ID_APP_UPDATE_ERROR)
++    companion object {
++        const val OPEN_UPDATES = "com.kronosera.orpheusmanga.SHOW_APP_UPDATES"
+     }
+ }
+diff --git a/app/src/main/java/eu/kanade/tachiyomi/data/updater/UpdatePackage.kt b/app/src/main/java/eu/kanade/tachiyomi/data/updater/UpdatePackage.kt
+new file mode 100644
+index 0000000..d9ea934
+--- /dev/null
++++ b/app/src/main/java/eu/kanade/tachiyomi/data/updater/UpdatePackage.kt
+@@ -0,0 +1,147 @@
++package eu.kanade.tachiyomi.data.updater
++
++import android.content.Context
++import android.content.pm.PackageInfo
++import android.content.pm.PackageManager
++import android.os.Build
++import androidx.core.content.pm.PackageInfoCompat
++import eu.kanade.tachiyomi.BuildConfig
++import kotlinx.coroutines.currentCoroutineContext
++import kotlinx.coroutines.ensureActive
++import tachiyomi.domain.release.model.Release
++import tachiyomi.domain.release.model.UpdateFailure
++import tachiyomi.domain.release.model.UpdateProblem
++import java.io.File
++import java.io.IOException
++import java.io.InputStream
++import java.security.MessageDigest
++import java.util.zip.ZipFile
++
++internal data class PackageIdentity(
++    val name: String,
++    val version: String?,
++    val code: Long,
++    val minSdk: Int,
++    val signer: String?,
++)
++
++internal object UpdatePackage {
++    const val CERTIFICATE = "937f5e2f7eac4b6ad7e7cc027d55c5647c93e73cb1b68571d659f9d4f8f6afef"
++
++    fun check(
++        installed: PackageIdentity,
++        archive: PackageIdentity,
++        release: Release,
++        sdk: Int,
++        arm64: Boolean,
++    ) {
++        if (installed.name != "com.kronosera.orpheusmanga" || archive.name != installed.name ||
++            archive.version != release.versionName || archive.code <= installed.code ||
++            archive.minSdk > sdk || !arm64 || !release.eligible(installed.version.orEmpty(), true)
++        ) throw UpdateFailure(UpdateProblem.PACKAGE)
++        if (archive.signer != CERTIFICATE || installed.signer != archive.signer) {
++            throw UpdateFailure(UpdateProblem.SIGNER)
++        }
++    }
++
++    @Suppress("DEPRECATION")
++    private fun identity(info: PackageInfo): PackageIdentity {
++        val signatures = if (Build.VERSION.SDK_INT >= 28) info.signingInfo?.apkContentsSigners else info.signatures
++        val signer = signatures?.singleOrNull()?.let {
++            MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).toHexString()
++        }
++        return PackageIdentity(
++            info.packageName, info.versionName, PackageInfoCompat.getLongVersionCode(info),
++            info.applicationInfo?.minSdkVersion ?: Int.MAX_VALUE, signer,
++        )
++    }
++
++    @Suppress("DEPRECATION")
++    fun checkAndroid(context: Context, file: File, release: Release) {
++        val pm = context.packageManager
++        val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
++        val installed = pm.getPackageInfo(BuildConfig.APPLICATION_ID, flags)
++        val update = pm.getPackageArchiveInfo(file.absolutePath, flags) ?: throw UpdateFailure(UpdateProblem.PACKAGE)
++        val arm64 = "arm64-v8a" in Build.SUPPORTED_ABIS && ZipFile(file).use {
++            it.entries().asSequence().any { entry ->
++                entry.name.startsWith("lib/arm64-v8a/") && entry.name.endsWith(".so")
++            }
++        }
++        check(identity(installed), identity(update), release, Build.VERSION.SDK_INT, arm64)
++    }
++}
++
++/** Only a complete, verified file can take the final name. Recheck it on every install attempt. */
++internal class UpdateFiles(private val folder: File) {
++    fun file(release: Release): File {
++        if (!release.sha256.matches(Regex("[0-9a-f]{64}"))) throw UpdateFailure(UpdateProblem.HASH)
++        return File(folder, "${release.sha256}.apk")
++    }
++
++    fun prune(keep: Release?) {
++        val name = keep?.let { file(it).name }
++        folder.listFiles()?.filter { it.name != name && (it.extension == "part" || it.extension == "apk") }
++            ?.forEach { it.delete() }
++    }
++
++    suspend fun verify(file: File, release: Release) {
++        if (file.length() != release.size || release.size !in 1..Release.MAX_BYTES) throw UpdateFailure(UpdateProblem.HASH)
++        val sha = MessageDigest.getInstance("SHA-256")
++        val buffer = ByteArray(64 * 1024)
++        file.inputStream().use { input ->
++            while (true) {
++                currentCoroutineContext().ensureActive()
++                val count = input.read(buffer)
++                if (count < 0) break
++                sha.update(buffer, 0, count)
++            }
++        }
++        if (sha.digest().toHexString() != release.sha256) throw UpdateFailure(UpdateProblem.HASH)
++    }
++
++    suspend fun save(
++        release: Release,
++        input: InputStream,
++        progress: suspend (Int) -> Unit,
++        inspect: (File) -> Unit,
++    ): File {
++        val target = file(release)
++        if (release.size !in 1..Release.MAX_BYTES) throw UpdateFailure(UpdateProblem.HASH)
++        if (!folder.isDirectory && !folder.mkdirs()) throw UpdateFailure(UpdateProblem.STORAGE)
++        val part = File.createTempFile("pending-", ".apk", folder)
++        try {
++            val buffer = ByteArray(64 * 1024)
++            var bytes = 0L
++            var last = 0
++            part.outputStream().use { output ->
++                while (true) {
++                    currentCoroutineContext().ensureActive()
++                    val count = try {
++                        input.read(buffer)
++                    } catch (_: IOException) {
++                        currentCoroutineContext().ensureActive()
++                        throw UpdateFailure(UpdateProblem.NETWORK)
++                    }
++                    if (count < 0) break
++                    bytes += count
++                    if (bytes > release.size) throw UpdateFailure(UpdateProblem.HASH)
++                    output.write(buffer, 0, count)
++                    val percent = (bytes * 100 / release.size).toInt()
++                    if (percent > last) {
++                        last = percent
++                        progress(percent)
++                    }
++                }
++                output.fd.sync()
++            }
++            if (bytes != release.size) throw UpdateFailure(UpdateProblem.HASH)
++            verify(part, release)
++            inspect(part)
++            currentCoroutineContext().ensureActive()
++            if (!part.setReadOnly() || !part.renameTo(target)) throw UpdateFailure(UpdateProblem.STORAGE)
++            return target
++        } finally {
++            part.delete()
++        }
++    }
++}
+diff --git a/app/src/main/java/eu/kanade/tachiyomi/di/AppModule.kt b/app/src/main/java/eu/kanade/tachiyomi/di/AppModule.kt
+index 59f1a2c..1b3d229 100644
+--- a/app/src/main/java/eu/kanade/tachiyomi/di/AppModule.kt
++++ b/app/src/main/java/eu/kanade/tachiyomi/di/AppModule.kt
+@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.data.download.DownloadCache
+ import eu.kanade.tachiyomi.data.download.DownloadManager
+ import eu.kanade.tachiyomi.data.download.DownloadProvider
+ import eu.kanade.tachiyomi.data.saver.ImageSaver
++import eu.kanade.tachiyomi.data.updater.AppUpdateChecker
+ import eu.kanade.tachiyomi.data.track.TrackerManager
+ import eu.kanade.tachiyomi.extension.ExtensionManager
+ import eu.kanade.tachiyomi.network.JavaScriptEngine
+@@ -53,6 +54,7 @@ class AppModule(val app: Application) : InjektModule {
+ 
+     override fun InjektRegistrar.registerInjectables() {
+         addSingleton(app)
++        addSingletonFactory { AppUpdateChecker(app) }
+ 
+         addSingletonFactory<SqlDriver> {
+             synchronized(lock) {
+diff --git a/app/src/main/java/eu/kanade/tachiyomi/ui/main/MainActivity.kt b/app/src/main/java/eu/kanade/tachiyomi/ui/main/MainActivity.kt
+index 6afd730..534b698 100644
+--- a/app/src/main/java/eu/kanade/tachiyomi/ui/main/MainActivity.kt
++++ b/app/src/main/java/eu/kanade/tachiyomi/ui/main/MainActivity.kt
+@@ -65,6 +65,7 @@ import eu.kanade.tachiyomi.data.cache.ChapterCache
+ import eu.kanade.tachiyomi.data.download.DownloadCache
+ import eu.kanade.tachiyomi.data.notification.NotificationReceiver
+ import eu.kanade.tachiyomi.data.updater.AppUpdateChecker
++import eu.kanade.tachiyomi.data.updater.AppUpdateNotifier
+ import eu.kanade.tachiyomi.extension.api.ExtensionApi
+ import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
+ import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
+@@ -92,7 +93,6 @@ import tachiyomi.core.common.Constants
+ import tachiyomi.core.common.util.lang.launchIO
+ import tachiyomi.core.common.util.system.logcat
+ import tachiyomi.domain.library.service.LibraryPreferences
+-import tachiyomi.domain.release.interactor.GetApplicationRelease
+ import tachiyomi.presentation.core.components.material.Scaffold
+ import tachiyomi.presentation.core.components.material.padding
+ import tachiyomi.presentation.core.util.collectAsState
+@@ -283,25 +283,12 @@ class MainActivity : BaseActivity() {
+     @Composable
+     private fun CheckForUpdates() {
+         val context = LocalContext.current
+-        val navigator = LocalNavigator.currentOrThrow
+ 
+-        // App updates
++        // The periodic job checks once when scheduled. It never opens a screen over the reader.
+         LaunchedEffect(Unit) {
+             if (updaterEnabled) {
+-                try {
+-                    val result = AppUpdateChecker().checkForUpdate(context)
+-                    if (result is GetApplicationRelease.Result.NewUpdate) {
+-                        val updateScreen = NewUpdateScreen(
+-                            versionName = result.release.version,
+-                            changelogInfo = result.release.info,
+-                            releaseLink = result.release.releaseLink,
+-                            downloadLink = result.release.downloadLink,
+-                        )
+-                        navigator.push(updateScreen)
+-                    }
+-                } catch (e: Exception) {
+-                    logcat(LogPriority.ERROR, e)
+-                }
++                val updates: AppUpdateChecker by injectLazy()
++                updates.schedule()
+             }
+         }
+ 
+@@ -381,6 +368,10 @@ class MainActivity : BaseActivity() {
+         }
+ 
+         val tabToOpen = when (intent.action) {
++            AppUpdateNotifier.OPEN_UPDATES -> {
++                if (updaterEnabled && navigator.lastItem !is NewUpdateScreen) navigator.push(NewUpdateScreen())
++                null
++            }
+             Constants.SHORTCUT_LIBRARY -> HomeScreen.Tab.Library()
+             Constants.SHORTCUT_MANGA -> {
+                 val idToOpen = intent.extras?.getLong(Constants.MANGA_EXTRA) ?: return false
+diff --git a/app/src/main/java/eu/kanade/tachiyomi/ui/more/NewUpdateScreen.kt b/app/src/main/java/eu/kanade/tachiyomi/ui/more/NewUpdateScreen.kt
+index eae88d8..ab1f7f1 100644
+--- a/app/src/main/java/eu/kanade/tachiyomi/ui/more/NewUpdateScreen.kt
++++ b/app/src/main/java/eu/kanade/tachiyomi/ui/more/NewUpdateScreen.kt
+@@ -1,43 +1,138 @@
+ package eu.kanade.tachiyomi.ui.more
+ 
++import android.content.Intent
++import android.provider.Settings
++import androidx.compose.material3.AlertDialog
++import androidx.compose.material3.Text
++import androidx.compose.material3.TextButton
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.LaunchedEffect
++import androidx.compose.runtime.collectAsState
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.remember
++import androidx.compose.runtime.rememberCoroutineScope
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.runtime.setValue
+ import androidx.compose.ui.platform.LocalContext
++import androidx.core.net.toUri
+ import cafe.adriel.voyager.navigator.LocalNavigator
+ import cafe.adriel.voyager.navigator.currentOrThrow
+-import eu.kanade.presentation.more.NewUpdateScreen
++import eu.kanade.presentation.more.UpdateContent
+ import eu.kanade.presentation.util.Screen
++import eu.kanade.tachiyomi.data.updater.AppUpdateChecker
+ import eu.kanade.tachiyomi.data.updater.AppUpdateDownloadJob
++import eu.kanade.tachiyomi.util.storage.getUriCompat
+ import eu.kanade.tachiyomi.util.system.openInBrowser
++import kotlinx.coroutines.CancellationException
++import kotlinx.coroutines.launch
++import tachiyomi.domain.release.model.Release
++import tachiyomi.domain.release.model.UpdateFailure
++import tachiyomi.domain.release.model.UpdateProblem
++import tachiyomi.i18n.MR
++import tachiyomi.presentation.core.i18n.stringResource
++import uy.kohesive.injekt.Injekt
++import uy.kohesive.injekt.api.get
+ 
+-class NewUpdateScreen(
+-    private val versionName: String,
+-    private val changelogInfo: String,
+-    private val releaseLink: String,
+-    private val downloadLink: String,
+-) : Screen() {
+-
++class NewUpdateScreen(private val refresh: Boolean = false) : Screen() {
+     @Composable
+     override fun Content() {
+-        val navigator = LocalNavigator.currentOrThrow
+         val context = LocalContext.current
+-        val changelogInfoNoChecksum = remember {
+-            changelogInfo.replace("""---(\R|.)*Checksums(\R|.)*""".toRegex(), "")
++        val navigator = LocalNavigator.currentOrThrow
++        val updates = remember { Injekt.get<AppUpdateChecker>() }
++        val status by updates.state.collectAsState()
++        val jobs = remember { AppUpdateDownloadJob.observe(context.applicationContext) }
++        val progress by jobs.collectAsState(initial = null)
++        val scope = rememberCoroutineScope()
++        var entered by rememberSaveable { mutableStateOf(false) }
++        var verifying by remember { mutableStateOf(false) }
++        var askPermission by rememberSaveable { mutableStateOf(false) }
++
++        LaunchedEffect(Unit) {
++            if (!entered) {
++                entered = true
++                if (refresh && !status.ready && !status.checking) updates.check(manual = true)
++            }
++        }
++
++        fun launch(intent: Intent) {
++            try {
++                context.startActivity(intent)
++            } catch (_: Exception) {
++                updates.problem(UpdateProblem.INSTALL)
++            }
+         }
+ 
+-        NewUpdateScreen(
+-            versionName = versionName,
+-            changelogInfo = changelogInfoNoChecksum,
+-            onOpenInBrowser = { context.openInBrowser(releaseLink) },
+-            onRejectUpdate = navigator::pop,
+-            onAcceptUpdate = {
+-                AppUpdateDownloadJob.start(
+-                    context = context,
+-                    url = downloadLink,
+-                    title = versionName,
++        fun install(release: Release) {
++            if (verifying) return
++            verifying = true
++            updates.problem(null)
++            scope.launch {
++                try {
++                    val apk = updates.prepareInstall(release)
++                    if (!context.packageManager.canRequestPackageInstalls()) {
++                        askPermission = true
++                    } else {
++                        launch(
++                            Intent(Intent.ACTION_VIEW)
++                                .setDataAndType(apk.getUriCompat(context), "application/vnd.android.package-archive")
++                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
++                        )
++                    }
++                } catch (e: CancellationException) {
++                    throw e
++                } catch (e: Exception) {
++                    updates.problem((e as? UpdateFailure)?.problem ?: UpdateProblem.INSTALL)
++                } finally {
++                    verifying = false
++                }
++            }
++        }
++
++        UpdateContent(
++            state = status,
++            progress = progress,
++            verifying = verifying,
++            back = { navigator.pop() },
++            automatic = updates::setAutomatic,
++            selectBeta = { beta ->
++                scope.launch {
++                    updates.channel(beta)
++                    updates.check(manual = true)
++                }
++            },
++            check = { scope.launch { updates.check(manual = true) } },
++            download = {
++                updates.problem(null)
++                AppUpdateDownloadJob.start(context, it)
++            },
++            cancel = { AppUpdateDownloadJob.stop(context) },
++            install = ::install,
++            viewRelease = {
++                context.openInBrowser(status.release?.releaseLink ?: "${Release.WEB}/releases")
++            },
++            notifications = {
++                launch(
++                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
++                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                 )
+-                navigator.pop()
+             },
+         )
++        if (askPermission) {
++            AlertDialog(
++                onDismissRequest = { askPermission = false },
++                title = { Text(stringResource(MR.strings.up_permission)) },
++                text = { Text(stringResource(MR.strings.up_permission_hint)) },
++                confirmButton = {
++                    TextButton(onClick = {
++                        askPermission = false
++                        launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri()))
++                    }) { Text(stringResource(MR.strings.action_settings)) }
++                },
++                dismissButton = {
++                    TextButton(onClick = { askPermission = false }) { Text(stringResource(MR.strings.action_cancel)) }
++                },
++            )
++        }
+     }
+ }
+diff --git a/app/src/main/java/eu/kanade/tachiyomi/util/system/BuildConfig.kt b/app/src/main/java/eu/kanade/tachiyomi/util/system/BuildConfig.kt
+index 471f4de..55c9627 100644
+--- a/app/src/main/java/eu/kanade/tachiyomi/util/system/BuildConfig.kt
++++ b/app/src/main/java/eu/kanade/tachiyomi/util/system/BuildConfig.kt
+@@ -8,7 +8,7 @@ val telemetryIncluded: Boolean
+     inline get() = BuildConfig.TELEMETRY_INCLUDED
+ 
+ val updaterEnabled: Boolean
+-    inline get() = BuildConfig.UPDATER_ENABLED
++    inline get() = BuildConfig.UPDATER_ENABLED && isReleaseBuildType
+ 
+ val isDebugBuildType: Boolean
+     inline get() = BuildConfig.BUILD_TYPE == "debug"
+diff --git a/app/src/test/java/eu/kanade/tachiyomi/data/updater/ReleaseCatalogTest.kt b/app/src/test/java/eu/kanade/tachiyomi/data/updater/ReleaseCatalogTest.kt
+new file mode 100644
+index 0000000..7f0f8b0
+--- /dev/null
++++ b/app/src/test/java/eu/kanade/tachiyomi/data/updater/ReleaseCatalogTest.kt
+@@ -0,0 +1,141 @@
++package eu.kanade.tachiyomi.data.updater
++
++import kotlinx.coroutines.runBlocking
++import kotlinx.serialization.json.Json
++import okhttp3.OkHttpClient
++import okhttp3.Protocol
++import okhttp3.Response
++import okhttp3.ResponseBody.Companion.toResponseBody
++import org.junit.jupiter.api.Assertions.assertEquals
++import org.junit.jupiter.api.Assertions.assertFalse
++import org.junit.jupiter.api.Assertions.assertNull
++import org.junit.jupiter.api.Assertions.assertTrue
++import org.junit.jupiter.api.Test
++import org.junit.jupiter.api.assertThrows
++import tachiyomi.data.release.GitHubAsset
++import tachiyomi.data.release.GithubRelease
++import tachiyomi.data.release.ReleaseCatalog
++import tachiyomi.data.release.UpdateHttp
++import tachiyomi.domain.release.interactor.GetApplicationRelease.Arguments
++import tachiyomi.domain.release.model.Release
++import tachiyomi.domain.release.model.UpdateFailure
++import tachiyomi.domain.release.model.UpdateProblem
++import java.util.concurrent.TimeUnit
++
++class ReleaseCatalogTest {
++    private val hash = "ecdd476f80340465c77cf5a9e50cc1c49c945579bf6d0de96c3153cfa1df3b04"
++    private val stable = Arguments("2.0.7", false)
++    private val beta = stable.copy(includeBeta = true)
++
++    private fun entry(tag: String, preview: Boolean = false): GithubRelease {
++        val name = Release.apkName(tag)
++        return GithubRelease(
++            tag, false, preview, "Notes $tag",
++            listOf(GitHubAsset(name, "uploaded", 26673317, "sha256:$hash", Release.assetUrl(tag, name))),
++        )
++    }
++
++    private fun choose(items: List<GithubRelease>, args: Arguments = stable, sums: String? = null) = runBlocking {
++        ReleaseCatalog.select(items, args) { sums ?: error("Unexpected checksum request") }
++    }
++
++    @Test
++    fun publishedApkIsNewerThan207AndOlderThan210() {
++        val current = entry("v2.0.8")
++        val found = choose(listOf(current))!!
++        assertEquals("OrpheusManga-2.0.8-arm64-v8a.apk", found.fileName)
++        assertEquals("https://github.com/KRONOSERA/OrpheusReader/releases/download/v2.0.8/${found.fileName}", found.downloadLink)
++        assertEquals(hash, found.sha256)
++        assertNull(choose(listOf(current), Arguments("2.1.0", false)))
++        assertEquals(found, Json.decodeFromString<Release>(Json.encodeToString(found)))
++    }
++
++    @Test
++    fun ignoresDraftsAndSortsTagsNumerically() {
++        val entries = listOf(
++            entry("v2.1.0-beta.10", true), entry("v3.1.0").copy(draft = true),
++            entry("v2.0.8"), entry("v2.1.0-beta.2", true), entry("v2.0.19"),
++            entry("v5.0.1-beta.2"), entry("v2.0.100", true), entry("v2.1"),
++        )
++        assertEquals("v2.0.19", choose(entries)?.version)
++        assertEquals("v2.1.0-beta.10", choose(entries, beta)?.version)
++        assertEquals("v2.1.0", choose(entries + entry("v2.1.0"), beta)?.version)
++    }
++
++    @Test
++    fun failsClosedOnIncompatibleOrAmbiguousAssets() {
++        val release = entry("v2.0.8")
++        val apk = release.assets.single()
++        val bad = listOf(
++            listOf(apk.copy(name = "other-arm64-v8a.apk")), listOf(apk, apk), listOf(apk.copy(state = "open")),
++            listOf(apk.copy(downloadLink = "https://github.com/other/repo/releases/download/v2.0.8/x.apk")),
++            listOf(apk.copy(downloadLink = apk.downloadLink.replace("https:", "http:"))),
++            listOf(apk.copy(digest = "sha1:$hash")), listOf(apk.copy(digest = null)),
++            listOf(apk.copy(size = 0)), listOf(apk.copy(size = Release.MAX_BYTES + 1)), emptyList(),
++        )
++        for (assets in bad) {
++            assertEquals(
++                UpdateProblem.CATALOG,
++                assertThrows<UpdateFailure> { choose(listOf(release.copy(assets = assets))) }.problem,
++            )
++        }
++    }
++
++    @Test
++    fun checksumFileMustNameExactlyOneMatchingAsset() {
++        val release = entry("v2.0.8")
++        val apk = release.assets.single().copy(digest = null)
++        val sums = GitHubAsset("SHA256SUMS.txt", "uploaded", 250, null, Release.assetUrl(release.version, "SHA256SUMS.txt"))
++        val feed = listOf(release.copy(assets = listOf(sums, apk)))
++        val valid = "$hash  ${apk.name}\r\n"
++        assertEquals(hash, choose(feed, sums = "$hash  another.apk\n$valid")?.sha256)
++        assertThrows<UpdateFailure> { choose(feed, sums = valid + valid) }
++        assertThrows<UpdateFailure> { choose(feed, sums = "$hash  ${apk.name}.exe") }
++        assertThrows<UpdateFailure> { choose(feed, sums = "$hash  ../${apk.name}") }
++    }
++
++    @Test
++    fun automaticChecksAreOptionalAndRespectTheDailyInterval() {
++        val now = TimeUnit.DAYS.toMillis(31)
++        assertFalse(automaticCheckDue(false, 0, now))
++        assertTrue(automaticCheckDue(true, 0, now))
++        assertFalse(automaticCheckDue(true, now - 100, now))
++        assertTrue(automaticCheckDue(true, now - TimeUnit.DAYS.toMillis(1), now))
++        assertTrue(automaticCheckDue(true, now + 100, now))
++    }
++
++    private fun response(status: Int, location: String? = null): UpdateHttp = UpdateHttp(
++        OkHttpClient.Builder().addInterceptor { chain ->
++            val download = chain.request().url.host == "release-assets.githubusercontent.com"
++            Response.Builder()
++                .request(chain.request()).protocol(Protocol.HTTP_1_1)
++                .message("test").body("ok".toResponseBody()).code(if (download) 200 else status)
++                .apply { location?.let { header("Location", it) } }
++                .build()
++        }.build(),
++    )
++
++    @Test
++    fun assetRedirectsAreLimitedToGithubHttps() {
++        val url = entry("v2.0.8").assets.single().downloadLink
++        val cdn = "https://release-assets.githubusercontent.com/123/file.apk?signature=abc"
++        assertEquals("ok", runBlocking { response(302, cdn).text(url, 2) })
++        for (unsafe in listOf(
++            cdn.replace("https:", "http:"), cdn.replace(".com/", ".com.evil.example/"),
++            cdn.replace(".com/", ".com:8080/"), cdn.replace("://", "://who@"), url,
++        )) {
++            assertThrows<UpdateFailure> { runBlocking { response(302, unsafe).text(url, 20) } }
++        }
++        assertThrows<UpdateFailure> { runBlocking { response(200).text("https://example.org", 20) } }
++    }
++
++    @Test
++    fun rejectsRateLimitAndOversizedMetadata() {
++        val url = "${Release.API}/latest"
++        assertEquals(
++            UpdateProblem.RATE_LIMIT,
++            assertThrows<UpdateFailure> { runBlocking { response(429).text(url, 5) } }.problem,
++        )
++        assertThrows<UpdateFailure> { runBlocking { response(200).text(url, 1) } }
++    }
++}
+diff --git a/app/src/test/java/eu/kanade/tachiyomi/data/updater/UpdatePackageTest.kt b/app/src/test/java/eu/kanade/tachiyomi/data/updater/UpdatePackageTest.kt
+new file mode 100644
+index 0000000..d7e9b55
+--- /dev/null
++++ b/app/src/test/java/eu/kanade/tachiyomi/data/updater/UpdatePackageTest.kt
+@@ -0,0 +1,114 @@
++package eu.kanade.tachiyomi.data.updater
++
++import kotlinx.coroutines.CancellationException
++import kotlinx.coroutines.runBlocking
++import org.junit.jupiter.api.Assertions.assertEquals
++import org.junit.jupiter.api.Assertions.assertFalse
++import org.junit.jupiter.api.Assertions.assertTrue
++import org.junit.jupiter.api.Test
++import org.junit.jupiter.api.assertThrows
++import org.junit.jupiter.api.io.TempDir
++import tachiyomi.domain.release.model.Release
++import tachiyomi.domain.release.model.UpdateFailure
++import tachiyomi.domain.release.model.UpdateProblem
++import java.io.File
++import java.io.IOException
++import java.io.InputStream
++import java.security.MessageDigest
++
++class UpdatePackageTest {
++    @TempDir lateinit var root: File
++    private val files get() = UpdateFiles(root)
++    private val original = ByteArray(141_137) { it.toByte() }
++    private val hash = MessageDigest.getInstance("SHA-256").digest(original).toHexString()
++    private val release = Release("v2.1.1", "", original.size.toLong(), hash)
++    private val current = PackageIdentity("com.kronosera.orpheusmanga", "2.1.0", 20100, 26, UpdatePackage.CERTIFICATE)
++    private val next = current.copy(version = "2.1.1", code = 20101)
++
++    @Test
++    fun originalSignerAndNewerBuildAreAccepted() {
++        UpdatePackage.check(current, next, release, 26, true)
++    }
++
++    @Test
++    fun rejectsWrongOrMissingSignerOnEitherPackage() {
++        for (signer in listOf(null, "cd".repeat(32))) {
++            assertEquals(UpdateProblem.SIGNER, assertThrows<UpdateFailure> {
++                UpdatePackage.check(current, next.copy(signer = signer), release, 37, true)
++            }.problem)
++            assertThrows<UpdateFailure> {
++                UpdatePackage.check(current.copy(signer = signer), next, release, 37, true)
++            }
++        }
++    }
++
++    @Test
++    fun identityCodeVersionSdkAndAbiMustMatch() {
++        listOf(
++            next.copy(name = "com.other.reader"), next.copy(code = 20100), next.copy(code = 20009),
++            next.copy(version = "2.1.2"), next.copy(version = null), next.copy(minSdk = 38),
++        ).forEach { archive ->
++            assertEquals(UpdateProblem.PACKAGE, assertThrows<UpdateFailure> {
++                UpdatePackage.check(current, archive, release, 37, true)
++            }.problem)
++        }
++        assertThrows<UpdateFailure> { UpdatePackage.check(current, next, release, 37, false) }
++    }
++
++    @Test
++    fun progressCompletesAndSubsequentTamperingBlocksInstallation() {
++        val values = mutableListOf<Int>()
++        val target = runBlocking {
++            files.save(release, original.inputStream(), { values += it }) {
++                assertTrue(it.readBytes().contentEquals(original))
++                assertFalse(files.file(release).exists())
++            }
++        }
++        assertEquals(100, values.last())
++        assertTrue(values.zipWithNext().all { (a, b) -> a < b })
++        assertEquals(listOf(target), root.listFiles()!!.toList())
++        target.setWritable(true)
++        target.writeBytes(original.reversedArray())
++        assertEquals(UpdateProblem.HASH, assertThrows<UpdateFailure> {
++            runBlocking { files.verify(target, release) }
++        }.problem)
++    }
++
++    @Test
++    fun badDataNeverReachesPackageInspection() {
++        for (bytes in listOf(original.copyOf(80), original + 0.toByte(), original.reversedArray())) {
++            val error = assertThrows<UpdateFailure> {
++                runBlocking { files.save(release, bytes.inputStream(), {}) { error("Inspected invalid input") } }
++            }
++            assertEquals(UpdateProblem.HASH, error.problem)
++            assertTrue(root.listFiles()!!.isEmpty())
++        }
++    }
++
++    @Test
++    fun cancellationOrNetworkFailureLeavesNoPartialApk() {
++        assertThrows<CancellationException> {
++            runBlocking { files.save(release, original.inputStream(), { throw CancellationException() }) {} }
++        }
++        assertTrue(root.listFiles()!!.isEmpty())
++        val interrupted = object : InputStream() {
++            override fun read(): Int = throw IOException("reset")
++        }
++        assertEquals(UpdateProblem.NETWORK, assertThrows<UpdateFailure> {
++            runBlocking { files.save(release, interrupted, {}) {} }
++        }.problem)
++        assertTrue(root.listFiles()!!.isEmpty())
++    }
++
++    @Test
++    fun packageRejectionDoesNotReplaceAnExistingFile() {
++        val old = files.file(release).apply { writeText("old") }
++        assertThrows<UpdateFailure> {
++            runBlocking {
++                files.save(release, original.inputStream(), {}) { throw UpdateFailure(UpdateProblem.SIGNER) }
++            }
++        }
++        assertEquals("old", old.readText())
++        assertEquals(listOf(old), root.listFiles()!!.toList())
++    }
++}
+diff --git a/data/src/main/java/tachiyomi/data/release/GithubRelease.kt b/data/src/main/java/tachiyomi/data/release/GithubRelease.kt
+index 9a08f7f..3841a4e 100644
+--- a/data/src/main/java/tachiyomi/data/release/GithubRelease.kt
++++ b/data/src/main/java/tachiyomi/data/release/GithubRelease.kt
+@@ -2,28 +2,71 @@ package tachiyomi.data.release
+ 
+ import kotlinx.serialization.SerialName
+ import kotlinx.serialization.Serializable
++import tachiyomi.domain.release.interactor.GetApplicationRelease.Arguments
++import tachiyomi.domain.release.model.Release
++import tachiyomi.domain.release.model.ReleaseVersion
++import tachiyomi.domain.release.model.UpdateFailure
++import tachiyomi.domain.release.model.UpdateProblem
+ 
+-/**
+- * Contains information about the latest release from GitHub.
+- */
+ @Serializable
+ data class GithubRelease(
+-    @SerialName("tag_name")
+-    val version: String,
+-    @SerialName("body")
+-    val info: String,
+-    @SerialName("html_url")
+-    val releaseLink: String,
+-    @SerialName("assets")
++    @SerialName("tag_name") val version: String,
++    val draft: Boolean,
++    val prerelease: Boolean,
++    @SerialName("body") val info: String? = null,
+     val assets: List<GitHubAsset>,
+ )
+ 
+-/**
+- * Asset class containing asset name and download url.
+- */
+ @Serializable
+ data class GitHubAsset(
+     val name: String,
+-    @SerialName("browser_download_url")
+-    val downloadLink: String,
++    val state: String,
++    val size: Long,
++    val digest: String? = null,
++    @SerialName("browser_download_url") val downloadLink: String,
+ )
++
++internal fun invalid(): Nothing = throw UpdateFailure(UpdateProblem.CATALOG)
++
++object ReleaseCatalog {
++    private val digestFormat = Regex("sha256:([0-9a-fA-F]{64})")
++    private val sumFormat = Regex("""([0-9a-fA-F]{64})[ \t]+\*?([^ \t]+)""")
++
++    fun checksum(text: String, fileName: String): String = text.lineSequence()
++        .mapNotNull { sumFormat.matchEntire(it.trim())?.destructured }
++        .filter { (_, name) -> name == fileName }
++        .map { (sum, _) -> sum.lowercase() }
++        .singleOrNull() ?: invalid()
++
++    suspend fun select(
++        feed: List<GithubRelease>,
++        args: Arguments,
++        fetchSums: suspend (String) -> String,
++    ): Release? {
++        val installed = ReleaseVersion.parse(args.versionName) ?: invalid()
++        val candidate = feed.mapNotNull { item ->
++            if (!item.version.startsWith('v') || item.draft) return@mapNotNull null
++            val version = ReleaseVersion.parse(item.version) ?: return@mapNotNull null
++            if (item.prerelease != version.preview || (version.preview && !args.includeBeta)) return@mapNotNull null
++            version to item
++        }.maxByOrNull { it.first } ?: invalid()
++        if (candidate.first <= installed) return null
++
++        val entry = candidate.second
++        fun asset(name: String): GitHubAsset {
++            val file = entry.assets.singleOrNull { it.name == name } ?: invalid()
++            if (file.state != "uploaded" || file.downloadLink != Release.assetUrl(entry.version, name)) invalid()
++            return file
++        }
++        val apk = asset(Release.apkName(entry.version))
++        if (apk.size !in 1..Release.MAX_BYTES) invalid()
++        val sha = if (apk.digest != null) {
++            digestFormat.matchEntire(apk.digest)?.groupValues?.get(1)?.lowercase() ?: invalid()
++        } else {
++            val sums = asset("SHA256SUMS.txt")
++            if (sums.size !in 1..65536) invalid()
++            checksum(fetchSums(sums.downloadLink), apk.name)
++        }
++        return Release(entry.version, entry.info.orEmpty().take(32000).trim(), apk.size, sha)
++    }
++}
+diff --git a/data/src/main/java/tachiyomi/data/release/ReleaseServiceImpl.kt b/data/src/main/java/tachiyomi/data/release/ReleaseServiceImpl.kt
+index 247dc22..eac797a 100644
+--- a/data/src/main/java/tachiyomi/data/release/ReleaseServiceImpl.kt
++++ b/data/src/main/java/tachiyomi/data/release/ReleaseServiceImpl.kt
+@@ -1,67 +1,97 @@
+ package tachiyomi.data.release
+ 
+-import android.os.Build
+-import eu.kanade.tachiyomi.network.GET
+ import eu.kanade.tachiyomi.network.NetworkHelper
+-import eu.kanade.tachiyomi.network.awaitSuccess
+-import eu.kanade.tachiyomi.network.parseAs
++import eu.kanade.tachiyomi.network.await
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.withContext
++import kotlinx.serialization.SerializationException
+ import kotlinx.serialization.json.Json
++import okhttp3.CookieJar
++import okhttp3.HttpUrl.Companion.toHttpUrl
++import okhttp3.OkHttpClient
++import okhttp3.Request
++import okhttp3.Response
+ import tachiyomi.domain.release.interactor.GetApplicationRelease
+ import tachiyomi.domain.release.model.Release
++import tachiyomi.domain.release.model.UpdateFailure
++import tachiyomi.domain.release.model.UpdateProblem
+ import tachiyomi.domain.release.service.ReleaseService
++import java.util.concurrent.TimeUnit
+ 
+-class ReleaseServiceImpl(
+-    private val networkService: NetworkHelper,
+-    private val json: Json,
+-) : ReleaseService {
+-
+-    override suspend fun latest(arguments: GetApplicationRelease.Arguments): Release? {
+-        val release = with(json) {
+-            networkService.client
+-                .newCall(GET("https://api.github.com/repos/${arguments.repository}/releases/latest"))
+-                .awaitSuccess()
+-                .parseAs<GithubRelease>()
+-        }
+-
+-        val downloadLink = getDownloadLink(release = release, isFoss = arguments.isFoss) ?: return null
++/** All update requests start on this repository. Only assets may follow GitHub CDN redirects. */
++class UpdateHttp(base: OkHttpClient) {
++    private val client = base.newBuilder()
++        .apply { networkInterceptors().clear() }
++        .followRedirects(false)
++        .followSslRedirects(false)
++        .cookieJar(CookieJar.NO_COOKIES)
++        .cache(null)
++        .callTimeout(8, TimeUnit.MINUTES)
++        .readTimeout(30, TimeUnit.SECONDS)
++        .build()
+ 
+-        return Release(
+-            version = release.version,
+-            info = release.info.substringBeforeLast("<!-->").replace(gitHubUsernameMentionRegex) { mention ->
+-                "[${mention.value}](https://github.com/${mention.value.substring(1)})"
+-            },
+-            releaseLink = release.releaseLink,
+-            downloadLink = downloadLink,
+-        )
+-    }
++    private val hosts = setOf(
++        "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com",
++        "github-releases.githubusercontent.com",
++    )
+ 
+-    private fun getDownloadLink(release: GithubRelease, isFoss: Boolean): String? {
+-        val map = release.assets.associate { asset ->
+-            BUILD_TYPES.find { "-$it" in asset.name } to asset.downloadLink
++    suspend fun open(url: String): Response {
++        val api = url == "${Release.API}/latest" || url == "${Release.API}?per_page=50"
++        var target = url.toHttpUrl()
++        if (!api && (!url.startsWith("${Release.WEB}/releases/download/") ||
++                !target.encodedPath.startsWith("/${Release.REPO}/releases/download/"))
++        ) invalid()
++        repeat(5) {
++            if (!target.isHttps || target.port != 443 || target.username.isNotEmpty() || target.password.isNotEmpty() ||
++                target.fragment != null || (if (api) target.host != "api.github.com" else target.host !in hosts)
++            ) invalid()
++            val request = Request.Builder().url(target)
++                .header("User-Agent", "OrpheusManga-Updater (+${Release.WEB})")
++                .header("Accept", if (api) "application/vnd.github+json" else "application/octet-stream")
++                .header("Cache-Control", "no-cache")
++                .build()
++            val response = client.newCall(request).await()
++            if (response.code == 200) return response
++            response.use {
++                if (it.code == 429 || (it.code == 403 && it.header("X-RateLimit-Remaining") == "0")) {
++                    throw UpdateFailure(UpdateProblem.RATE_LIMIT)
++                }
++                if (api || !it.isRedirect) {
++                    throw UpdateFailure(if (it.code == 404) UpdateProblem.CATALOG else UpdateProblem.NETWORK)
++                }
++                target = target.resolve(it.header("Location") ?: invalid()) ?: invalid()
++            }
+         }
++        invalid()
++    }
+ 
+-        return if (!isFoss) {
+-            map[Build.SUPPORTED_ABIS[0]] ?: map[null]
+-        } else {
+-            map[FOSS]
+-        }
++    suspend fun text(url: String, limit: Long): String = open(url).use {
++        val source = it.body.source()
++        if (it.body.contentLength() > limit || source.request(limit + 1)) invalid()
++        source.readUtf8()
+     }
++}
+ 
+-    companion object {
+-        private const val FOSS = "foss"
+-        private val BUILD_TYPES = listOf(FOSS, "arm64-v8a", "armeabi-v7a", "x86_64", "x86")
++class ReleaseServiceImpl(
++    network: NetworkHelper,
++    json: Json,
++) : ReleaseService {
++    private val http = UpdateHttp(network.nonCloudflareClient)
++    private val parser = Json(json) { ignoreUnknownKeys = true }
+ 
+-        /**
+-         * Regular expression that matches a mention to a valid GitHub username, like it's
+-         * done in GitHub Flavored Markdown. It follows these constraints:
+-         *
+-         * - Alphanumeric with single hyphens (no consecutive hyphens)
+-         * - Cannot begin or end with a hyphen
+-         * - Max length of 39 characters
+-         *
+-         * Reference: https://stackoverflow.com/a/30281147
+-         */
+-        private val gitHubUsernameMentionRegex = """\B@([a-z0-9](?:-(?=[a-z0-9])|[a-z0-9]){0,38}(?<=[a-z0-9]))"""
+-            .toRegex(RegexOption.IGNORE_CASE)
++    override suspend fun latest(arguments: GetApplicationRelease.Arguments): Release? = withContext(Dispatchers.IO) {
++        try {
++            val stable = parser.decodeFromString<GithubRelease>(http.text("${Release.API}/latest", 1_000_000))
++            if (stable.draft || stable.prerelease) invalid()
++            val releases = if (arguments.includeBeta) {
++                val entries = http.text("${Release.API}?per_page=50", 6_000_000)
++                listOf(stable) + parser.decodeFromString<List<GithubRelease>>(entries)
++            } else {
++                listOf(stable)
++            }
++            ReleaseCatalog.select(releases, arguments) { http.text(it, 65536) }
++        } catch (_: SerializationException) {
++            invalid()
++        }
+     }
+ }
+diff --git a/domain/src/main/java/tachiyomi/domain/release/interactor/GetApplicationRelease.kt b/domain/src/main/java/tachiyomi/domain/release/interactor/GetApplicationRelease.kt
+index b951736..086c9df 100644
+--- a/domain/src/main/java/tachiyomi/domain/release/interactor/GetApplicationRelease.kt
++++ b/domain/src/main/java/tachiyomi/domain/release/interactor/GetApplicationRelease.kt
+@@ -1,89 +1,16 @@
+ package tachiyomi.domain.release.interactor
+ 
+-import tachiyomi.core.common.preference.Preference
+-import tachiyomi.core.common.preference.PreferenceStore
+ import tachiyomi.domain.release.model.Release
++import tachiyomi.domain.release.model.ReleaseVersion
++import tachiyomi.domain.release.model.UpdateFailure
++import tachiyomi.domain.release.model.UpdateProblem
+ import tachiyomi.domain.release.service.ReleaseService
+-import java.time.Instant
+-import java.time.temporal.ChronoUnit
+ 
+-class GetApplicationRelease(
+-    private val service: ReleaseService,
+-    private val preferenceStore: PreferenceStore,
+-) {
++class GetApplicationRelease(private val service: ReleaseService) {
++    data class Arguments(val versionName: String, val includeBeta: Boolean)
+ 
+-    private val lastChecked: Preference<Long> by lazy {
+-        preferenceStore.getLong(Preference.appStateKey("last_app_check"), 0)
+-    }
+-
+-    suspend fun await(arguments: Arguments): Result {
+-        val now = Instant.now()
+-
+-        // Limit checks to once every 3 days at most
+-        val nextCheckTime = Instant.ofEpochMilli(lastChecked.get()).plus(3, ChronoUnit.DAYS)
+-        if (!arguments.forceCheck && now.isBefore(nextCheckTime)) {
+-            return Result.NoNewUpdate
+-        }
+-
+-        val release = service.latest(arguments) ?: return Result.NoNewUpdate
+-
+-        lastChecked.set(now.toEpochMilli())
+-
+-        // Check if latest version is different from current version
+-        val isNewVersion = isNewVersion(
+-            arguments.isPreview,
+-            arguments.commitCount,
+-            arguments.versionName,
+-            release.version,
+-        )
+-        return when {
+-            isNewVersion -> Result.NewUpdate(release)
+-            else -> Result.NoNewUpdate
+-        }
+-    }
+-
+-    private fun isNewVersion(
+-        isPreview: Boolean,
+-        commitCount: Int,
+-        versionName: String,
+-        versionTag: String,
+-    ): Boolean {
+-        // Removes prefixes like "r" or "v"
+-        val newVersion = versionTag.replace("[^\\d.]".toRegex(), "")
+-        return if (isPreview) {
+-            // Preview builds: based on releases in "mihonapp/mihon-preview" repo
+-            // tagged as something like "r1234"
+-            newVersion.toInt() > commitCount
+-        } else {
+-            // Release builds: based on releases in "mihonapp/mihon" repo
+-            // tagged as something like "v0.1.2"
+-            val oldVersion = versionName.replace("[^\\d.]".toRegex(), "")
+-
+-            val newSemVer = newVersion.split(".").map { it.toInt() }
+-            val oldSemVer = oldVersion.split(".").map { it.toInt() }
+-
+-            oldSemVer.mapIndexed { index, i ->
+-                if (newSemVer[index] > i) {
+-                    return true
+-                }
+-            }
+-
+-            false
+-        }
+-    }
+-
+-    data class Arguments(
+-        val isFoss: Boolean,
+-        val isPreview: Boolean,
+-        val commitCount: Int,
+-        val versionName: String,
+-        val repository: String,
+-        val forceCheck: Boolean = false,
+-    )
+-
+-    sealed interface Result {
+-        data class NewUpdate(val release: Release) : Result
+-        data object NoNewUpdate : Result
+-        data object OsTooOld : Result
++    suspend fun await(arguments: Arguments): Release? {
++        if (ReleaseVersion.parse(arguments.versionName) == null) throw UpdateFailure(UpdateProblem.PACKAGE)
++        return service.latest(arguments)?.takeIf { it.eligible(arguments.versionName, arguments.includeBeta) }
+     }
+ }
+diff --git a/domain/src/main/java/tachiyomi/domain/release/model/Release.kt b/domain/src/main/java/tachiyomi/domain/release/model/Release.kt
+index d7001d9..99a491e 100644
+--- a/domain/src/main/java/tachiyomi/domain/release/model/Release.kt
++++ b/domain/src/main/java/tachiyomi/domain/release/model/Release.kt
+@@ -1,11 +1,63 @@
+ package tachiyomi.domain.release.model
+ 
+-/**
+- * Contains information about the latest release.
+- */
+-data class Release(
+-    val version: String,
+-    val info: String,
+-    val releaseLink: String,
+-    val downloadLink: String,
+-)
++import kotlinx.serialization.Serializable
++import java.io.IOException
++
++/** GitHub uses vX.Y.Z, vX.Y.Z-beta.N or vX.Y.Z-rc.N. The Android versionName omits v. */
++data class ReleaseVersion private constructor(
++    private val major: Int,
++    private val minor: Int,
++    private val patch: Int,
++    private val phase: Int,
++    private val sequence: Int,
++) : Comparable<ReleaseVersion> {
++    val preview: Boolean get() = phase < 2
++
++    override fun compareTo(other: ReleaseVersion): Int = compareValuesBy(
++        this, other, { it.major }, { it.minor }, { it.patch }, { it.phase }, { it.sequence },
++    )
++
++    companion object {
++        private const val NUMBER = "(0|[1-9][0-9]{0,7})"
++        private val pattern = Regex("""v?$NUMBER\.$NUMBER\.$NUMBER(?:-(beta|rc)\.([1-9][0-9]{0,7}))?""")
++
++        fun parse(value: String): ReleaseVersion? {
++            val (x, y, z, label, n) = pattern.matchEntire(value)?.destructured ?: return null
++            val phase = when (label) {
++                "beta" -> 0
++                "rc" -> 1
++                else -> 2
++            }
++            return ReleaseVersion(x.toInt(), y.toInt(), z.toInt(), phase, n.toIntOrNull() ?: 0)
++        }
++    }
++}
++
++@Serializable
++data class Release(val version: String, val info: String, val size: Long, val sha256: String) {
++    val versionName: String get() = version.removePrefix("v")
++    val fileName: String get() = apkName(version)
++    val releaseLink: String get() = "$WEB/releases/tag/$version"
++    val downloadLink: String get() = assetUrl(version, fileName)
++
++    fun eligible(installed: String, includeBeta: Boolean): Boolean {
++        val current = ReleaseVersion.parse(installed) ?: return false
++        val next = ReleaseVersion.parse(version) ?: return false
++        return version.startsWith("v") && next > current && (includeBeta || !next.preview) &&
++            size in 1..MAX_BYTES && sha256.matches(hex)
++    }
++
++    companion object {
++        const val REPO = "KRONOSERA/OrpheusReader"
++        const val WEB = "https://github.com/$REPO"
++        const val API = "https://api.github.com/repos/$REPO/releases"
++        const val MAX_BYTES = 160L * 1024 * 1024
++        private val hex = Regex("[0-9a-f]{64}")
++        fun apkName(tag: String) = "OrpheusManga-${tag.removePrefix("v")}-arm64-v8a.apk"
++        fun assetUrl(tag: String, name: String) = "$WEB/releases/download/$tag/$name"
++    }
++}
++
++enum class UpdateProblem { NETWORK, RATE_LIMIT, CATALOG, STORAGE, HASH, PACKAGE, SIGNER, INSTALL }
++
++class UpdateFailure(val problem: UpdateProblem) : IOException(problem.name)
+diff --git a/domain/src/test/java/tachiyomi/domain/release/interactor/GetApplicationReleaseTest.kt b/domain/src/test/java/tachiyomi/domain/release/interactor/GetApplicationReleaseTest.kt
+index 757ed8e..a51b6da 100644
+--- a/domain/src/test/java/tachiyomi/domain/release/interactor/GetApplicationReleaseTest.kt
++++ b/domain/src/test/java/tachiyomi/domain/release/interactor/GetApplicationReleaseTest.kt
+@@ -1,145 +1,53 @@
+ package tachiyomi.domain.release.interactor
+ 
+-import io.kotest.matchers.shouldBe
+-import io.mockk.coEvery
+-import io.mockk.coVerify
+-import io.mockk.every
+-import io.mockk.mockk
+ import kotlinx.coroutines.test.runTest
+-import org.junit.jupiter.api.BeforeEach
++import org.junit.jupiter.api.Assertions.assertEquals
++import org.junit.jupiter.api.Assertions.assertNull
++import org.junit.jupiter.api.Assertions.assertTrue
+ import org.junit.jupiter.api.Test
+-import tachiyomi.core.common.preference.Preference
+-import tachiyomi.core.common.preference.PreferenceStore
+ import tachiyomi.domain.release.model.Release
++import tachiyomi.domain.release.model.ReleaseVersion
+ import tachiyomi.domain.release.service.ReleaseService
+-import java.time.Instant
+ 
+ class GetApplicationReleaseTest {
+-
+-    private lateinit var getApplicationRelease: GetApplicationRelease
+-    private lateinit var releaseService: ReleaseService
+-    private lateinit var preference: Preference<Long>
+-
+-    @BeforeEach
+-    fun beforeEach() {
+-        val preferenceStore = mockk<PreferenceStore>()
+-        preference = mockk()
+-        every { preferenceStore.getLong(any(), any()) } returns preference
+-        releaseService = mockk()
+-
+-        getApplicationRelease = GetApplicationRelease(releaseService, preferenceStore)
++    private suspend fun check(tag: String, beta: Boolean = false, installed: String = "2.1.0"): Release? {
++        val source = object : ReleaseService {
++            override suspend fun latest(arguments: GetApplicationRelease.Arguments) =
++                Release(tag, "", 100, "ab".repeat(32))
++        }
++        return GetApplicationRelease(source).await(GetApplicationRelease.Arguments(installed, beta))
+     }
+ 
+     @Test
+-    fun `When has update but is preview expect new update`() = runTest {
+-        every { preference.get() } returns 0
+-        every { preference.set(any()) }.answers { }
+-
+-        val release = Release(
+-            "r2000",
+-            "info",
+-            "http://example.com/release_link",
+-            "http://example.com/release_link.apk",
+-        )
+-
+-        coEvery { releaseService.latest(any()) } returns release
+-
+-        val result = getApplicationRelease.await(
+-            GetApplicationRelease.Arguments(
+-                isFoss = false,
+-                isPreview = true,
+-                commitCount = 1000,
+-                versionName = "",
+-                repository = "test",
+-            ),
+-        )
+-
+-        (result as GetApplicationRelease.Result.NewUpdate).release shouldBe GetApplicationRelease.Result.NewUpdate(
+-            release,
+-        ).release
++    fun stableAcceptsNewerVersions() = runTest {
++        assertEquals("v2.1.1", check("v2.1.1")?.version)
++        assertEquals("v2.10.0", check("v2.10.0", installed = "2.9.10")?.version)
++        assertEquals("v3.0.0", check("v3.0.0")?.version)
+     }
+ 
+     @Test
+-    fun `When has update expect new update`() = runTest {
+-        every { preference.get() } returns 0
+-        every { preference.set(any()) }.answers { }
+-
+-        val release = Release(
+-            "v2.0.0",
+-            "info",
+-            "http://example.com/release_link",
+-            "http://example.com/release_link.apk",
+-        )
+-
+-        coEvery { releaseService.latest(any()) } returns release
+-
+-        val result = getApplicationRelease.await(
+-            GetApplicationRelease.Arguments(
+-                isFoss = false,
+-                isPreview = false,
+-                commitCount = 0,
+-                versionName = "v1.0.0",
+-                repository = "test",
+-            ),
+-        )
+-
+-        (result as GetApplicationRelease.Result.NewUpdate).release shouldBe GetApplicationRelease.Result.NewUpdate(
+-            release,
+-        ).release
++    fun neverOfferADowngradeOrReinstall() = runTest {
++        for (old in listOf("v2.0.8", "v2.1.0", "v1.99.99", "v2.1.0-rc.4")) assertNull(check(old, true))
+     }
+ 
+     @Test
+-    fun `When has no update expect no new update`() = runTest {
+-        every { preference.get() } returns 0
+-        every { preference.set(any()) }.answers { }
+-
+-        val release = Release(
+-            "v1.0.0",
+-            "info",
+-            "http://example.com/release_link",
+-            "http://example.com/release_link.apk",
+-        )
+-
+-        coEvery { releaseService.latest(any()) } returns release
+-
+-        val result = getApplicationRelease.await(
+-            GetApplicationRelease.Arguments(
+-                isFoss = false,
+-                isPreview = false,
+-                commitCount = 0,
+-                versionName = "v2.0.0",
+-                repository = "test",
+-            ),
+-        )
+-
+-        result shouldBe GetApplicationRelease.Result.NoNewUpdate
++    fun channelChoiceIsIndependentOfInstalledVersion() = runTest {
++        assertNull(check("v2.2.0-beta.1"))
++        assertEquals("v2.2.0-beta.1", check("v2.2.0-beta.1", true)?.version)
++        assertNull(check("v2.1.8", installed = "2.2.0-beta.1"))
++        assertEquals("v2.2.0", check("v2.2.0", installed = "2.2.0-beta.1")?.version)
+     }
+ 
+     @Test
+-    fun `When now is before three days expect no new update`() = runTest {
+-        every { preference.get() } returns Instant.now().toEpochMilli()
+-        every { preference.set(any()) }.answers { }
+-
+-        val release = Release(
+-            "v1.0.0",
+-            "info",
+-            "http://example.com/release_link",
+-            "http://example.com/release_link.apk",
+-        )
+-
+-        coEvery { releaseService.latest(any()) } returns release
+-
+-        val result = getApplicationRelease.await(
+-            GetApplicationRelease.Arguments(
+-                isFoss = false,
+-                isPreview = false,
+-                commitCount = 0,
+-                versionName = "v2.0.0",
+-                repository = "test",
+-            ),
+-        )
++    fun previewsUseNumericPrecedence() {
++        val versions = listOf("2.0.9", "2.1.0-beta.2", "2.1.0-beta.11", "2.1.0-rc.1", "2.1.0", "2.1.1-beta.1")
++            .map { ReleaseVersion.parse(it)!! }
++        assertTrue(versions.zipWithNext().all { (a, b) -> a < b })
++    }
+ 
+-        coVerify(exactly = 0) { releaseService.latest(any()) }
+-        result shouldBe GetApplicationRelease.Result.NoNewUpdate
++    @Test
++    fun malformedVersionsNeverBecomeDownloads() = runTest {
++        listOf("v3", "v3.0", "v03.0.0", "3.0.0", "r9999", "v3.1.2-rc.0", "v3.1.0+extra", "v999999999999.1.1")
++            .forEach { assertNull(check(it, true)) }
+     }
+ }
+diff --git a/gradle/build-logic/src/main/kotlin/mihon/gradle/BuildConfig.kt b/gradle/build-logic/src/main/kotlin/mihon/gradle/BuildConfig.kt
+index 1be7b50..caedbe9 100644
+--- a/gradle/build-logic/src/main/kotlin/mihon/gradle/BuildConfig.kt
++++ b/gradle/build-logic/src/main/kotlin/mihon/gradle/BuildConfig.kt
+@@ -11,7 +11,7 @@ interface BuildConfig {
+ 
+ val Project.Config: BuildConfig get() = object : BuildConfig {
+     override val includeTelemetry: Boolean = project.hasProperty("include-telemetry")
+-    override val enableUpdater: Boolean = false
++    override val enableUpdater: Boolean = !project.hasProperty("disable-updater")
+     override val enableCodeShrink: Boolean = !project.hasProperty("disable-code-shrink")
+     override val includeDependencyInfo: Boolean = project.hasProperty("include-dependency-info")
+ }
+diff --git a/i18n/src/commonMain/moko-resources/ar/strings.xml b/i18n/src/commonMain/moko-resources/ar/strings.xml
+index 28cffdb..be89904 100644
+--- a/i18n/src/commonMain/moko-resources/ar/strings.xml
++++ b/i18n/src/commonMain/moko-resources/ar/strings.xml
+@@ -1289,4 +1289,38 @@
+     <string name="or8_gone">تعذّر فتح الصفحات المحفوظة. ارجع إلى التنزيلات وتحقّق من الفصل.</string>
+     <string name="or8_changed">تغيّرت قائمة الصفحات. افتح الفصل بالطريقة المعتادة للتحقّق منه.</string>
+     <string name="or8_help">افتح إحدى الصفحات المفقودة عبر الإنترنت. إذا ظهرت، ارجع وأعد المحاولة. سيتم استخدام الصفحات المحفوظة مسبقًا.</string>
++    <string name="up_notes">يمكنك الآن البحث عن تحديثات أورفيوس على GitHub، واختيار الإصدارات المستقرة أو التجريبية، وقراءة ملاحظات الإصدار وتنزيل التحديث. يتحقّق أورفيوس من الملف وتوقيعه قبل موافقتك على التثبيت.</string>
++    <string name="up_privacy">تبقى مكتبتك وإعداداتك على هذا الجهاز. يتصل التطبيق بموقع GitHub للتحقّق من التحديثات دون إرسال بيانات المكتبة. يمكنك تعطيل التحقّق التلقائي من «تحديثات التطبيق». قد تتلقى الإضافات وخدمات التتبّع والخدمات عبر الإنترنت طلبات عند استخدامها. قد تتضمّن النسخ الاحتياطية سجلّ قراءة غير مشفّر، فراجعها قبل مشاركتها.</string>
++    <string name="up_installed">الإصدار المثبّت</string>
++    <string name="up_automatic">التحقّق التلقائي</string>
++    <string name="up_schedule">التحقّق من GitHub يوميًا عند الاتصال بالإنترنت. يتطلّب التنزيل موافقتك دائمًا.</string>
++    <string name="up_channel">قناة التحديثات</string>
++    <string name="up_stable">مستقر</string>
++    <string name="up_beta">تجريبي</string>
++    <string name="up_stable_hint">الإصدارات المستقرة فقط.</string>
++    <string name="up_beta_hint">تشمل إصدارات مبكرة قد تحتوي على أخطاء. عند العودة إلى القناة المستقرة، سينتظر التطبيق صدور نسخة مستقرة أحدث.</string>
++    <string name="up_checked">آخر تحقّق في %1$s</string>
++    <string name="up_checking">جارٍ التحقّق من GitHub…</string>
++    <string name="up_current">لديك أحدث إصدار</string>
++    <string name="up_available">يتوفّر تحديث</string>
++    <string name="up_waiting">في انتظار بدء التنزيل…</string>
++    <string name="up_verifying">جارٍ التحقّق من الملف والتوقيع…</string>
++    <string name="up_ready">التحديث جاهز. افتح «تحديثات التطبيق» لتثبيته.</string>
++    <string name="up_verified">تمّ التحقّق من التنزيل</string>
++    <string name="up_download_error">تعذّر تنزيل التحديث. اضغط لعرض التفاصيل.</string>
++    <string name="up_network">تعذّر الاتصال بموقع GitHub. تحقّق من اتصالك وأعد المحاولة.</string>
++    <string name="up_limit">فرض GitHub حدًا مؤقتًا على الطلبات. أعد المحاولة لاحقًا.</string>
++    <string name="up_catalog">لم يوفّر GitHub إصدارًا مناسبًا لمعالجات ARM64 مع قيمة التحقّق. أعد المحاولة لاحقًا.</string>
++    <string name="up_storage">تعذّر حفظ التحديث. تحقّق من المساحة المتاحة على الجهاز.</string>
++    <string name="up_hash">الملف غير مكتمل أو أنّ قيمة SHA-256 غير مطابقة. أعد تنزيله.</string>
++    <string name="up_package">ملف APK لا يطابق التطبيق أو الإصدار أو الجهاز المطلوب. أُوقف التثبيت.</string>
++    <string name="up_signer">شهادة التوقيع لا تطابق شهادة أورفيوس مانغا. أُوقف التثبيت.</string>
++    <string name="up_install_error">تعذّر فتح أداة التثبيت في أندرويد. تحقّق من إذن التثبيت وأعد المحاولة.</string>
++    <string name="up_permission">السماح بتثبيت التحديثات</string>
++    <string name="up_permission_hint">اسمح لأورفيوس مانغا بتثبيت التطبيقات من إعدادات أندرويد. ثم عُد إلى هنا واضغط على «تثبيت» لمراجعة التحديث.</string>
++    <string name="up_retry">إعادة التحقّق</string>
++    <string name="up_release_notes">ملاحظات الإصدار</string>
++    <string name="up_alerts">إشعارات التحديثات متوقفة. يمكنك التحقّق من التحديثات وتثبيتها هنا.</string>
++    <string name="up_notify_settings">إعدادات الإشعارات</string>
++    <string name="up_source">الإصدارات الرسمية على GitHub</string>
+ </resources>
+diff --git a/i18n/src/commonMain/moko-resources/base/strings.xml b/i18n/src/commonMain/moko-resources/base/strings.xml
+index db4fec3..d8aa35a 100644
+--- a/i18n/src/commonMain/moko-resources/base/strings.xml
++++ b/i18n/src/commonMain/moko-resources/base/strings.xml
+@@ -1443,4 +1443,38 @@
+     <string name="or8_gone">Saved pages are unavailable. Return to Downloads and check the chapter.</string>
+     <string name="or8_changed">The page list changed. Open the chapter normally to check it.</string>
+     <string name="or8_help">Open a missing page online. If it loads, go back and retry. Already saved pages will be reused.</string>
++    <string name="up_notes">Orpheus can now check GitHub for new releases. Choose Stable or Beta, read the release notes and download an update here. Orpheus checks the file and its signature before you approve installation.</string>
++    <string name="up_privacy">Your library and settings stay on this device. Update checks contact GitHub without sending library data. You can turn off automatic checks in App updates. Extensions, trackers and online services can receive requests when used. Backups can contain unencrypted reading history. Review them before sharing.</string>
++    <string name="up_installed">Installed version</string>
++    <string name="up_automatic">Check automatically</string>
++    <string name="up_schedule">Check GitHub daily when connected. Downloads always need your approval.</string>
++    <string name="up_channel">Release channel</string>
++    <string name="up_stable">Stable</string>
++    <string name="up_beta">Beta</string>
++    <string name="up_stable_hint">Only stable releases.</string>
++    <string name="up_beta_hint">Includes early builds that may have issues. Switching back to Stable waits for a newer stable release.</string>
++    <string name="up_checked">Last checked %1$s</string>
++    <string name="up_checking">Checking GitHub…</string>
++    <string name="up_current">You’re up to date</string>
++    <string name="up_available">Update available</string>
++    <string name="up_waiting">Waiting to download…</string>
++    <string name="up_verifying">Verifying the file and signature…</string>
++    <string name="up_ready">Update ready. Open App updates to install.</string>
++    <string name="up_verified">Download verified</string>
++    <string name="up_download_error">The update could not be downloaded. Tap for details.</string>
++    <string name="up_network">Could not reach GitHub. Check your connection and try again.</string>
++    <string name="up_limit">GitHub has temporarily limited requests. Try again later.</string>
++    <string name="up_catalog">GitHub did not provide a usable ARM64 release and checksum. Try again later.</string>
++    <string name="up_storage">Could not save the update. Check free space on this device.</string>
++    <string name="up_hash">The file is incomplete or its SHA-256 does not match. Download it again.</string>
++    <string name="up_package">The APK does not match the expected app, version or device. Installation stopped.</string>
++    <string name="up_signer">The signing certificate does not match Orpheus Manga. Installation stopped.</string>
++    <string name="up_install_error">Could not open the Android installer. Check installation permissions and try again.</string>
++    <string name="up_permission">Allow app updates</string>
++    <string name="up_permission_hint">In Android settings, allow Orpheus Manga to install apps. Return here and tap Install to review the update.</string>
++    <string name="up_retry">Check again</string>
++    <string name="up_release_notes">Release notes</string>
++    <string name="up_alerts">Update notifications are off. You can still check and install updates here.</string>
++    <string name="up_notify_settings">Notification settings</string>
++    <string name="up_source">Official releases on GitHub</string>
+ </resources>
+diff --git a/tools/update-test.gradle b/tools/update-test.gradle
+new file mode 100644
+index 0000000..3671b78
+--- /dev/null
++++ b/tools/update-test.gradle
+@@ -0,0 +1,11 @@
++allprojects {
++    if (it.path == ':app') {
++        plugins.withId("com.android.application") {
++            android.sourceSets.test.java.srcDir(new File(rootDir, "tools/update-test"))
++        }
++        tasks.withType(Test).configureEach {
++            systemProperty "orpheus.metadata", System.getenv("ORPHEUS_METADATA")
++            systemProperty "orpheus.apk", System.getenv("ORPHEUS_APK")
++        }
++    }
++}
+diff --git a/tools/update-test/PublishedUpdateTest.kt b/tools/update-test/PublishedUpdateTest.kt
+new file mode 100644
+index 0000000..becbb69
+--- /dev/null
++++ b/tools/update-test/PublishedUpdateTest.kt
+@@ -0,0 +1,69 @@
++package eu.kanade.tachiyomi.data.updater
++
++import kotlinx.coroutines.runBlocking
++import kotlinx.serialization.json.Json
++import org.junit.jupiter.api.Assertions.assertEquals
++import org.junit.jupiter.api.Assertions.assertNull
++import org.junit.jupiter.api.Assertions.assertTrue
++import org.junit.jupiter.api.Test
++import org.junit.jupiter.api.io.TempDir
++import tachiyomi.data.release.GithubRelease
++import tachiyomi.data.release.ReleaseCatalog
++import tachiyomi.domain.release.interactor.GetApplicationRelease.Arguments
++import java.io.File
++
++/** Optional integration check. Reads a downloaded GitHub API response and APK, without publishing a release. */
++class PublishedUpdateTest {
++    @TempDir lateinit var folder: File
++
++    private val parser = Json { ignoreUnknownKeys = true }
++
++    private fun runTool(tool: String, vararg args: String): String {
++        val executable = File(System.getenv("ANDROID_HOME"), "build-tools/36.0.0/$tool")
++        val process = ProcessBuilder(executable.path, *args).redirectErrorStream(true).start()
++        val output = process.inputStream.bufferedReader().use { it.readText() }
++        check(process.waitFor() == 0) { output }
++        return output
++    }
++
++    @Test
++    fun transferInspectAndRecheckPublishedPackage() {
++        val response = File(requireNotNull(System.getProperty("orpheus.metadata"))).readText()
++        val apk = File(requireNotNull(System.getProperty("orpheus.apk")))
++        val release = parser.decodeFromString<GithubRelease>(response)
++        val currentVersion = release.version.removePrefix("v")
++        val previous = when (currentVersion) {
++            "2.0.8" -> "2.0.7"
++            "2.1.0" -> "2.0.8"
++            else -> error("Expected v2.0.8 or v2.1.0 fixture")
++        }
++        val current = PackageIdentity(
++            "com.kronosera.orpheusmanga", previous, if (previous == "2.0.8") 20008 else 20007,
++            26, UpdatePackage.CERTIFICATE,
++        )
++        runBlocking {
++            val feed = listOf(release)
++            assertNull(ReleaseCatalog.select(feed, Arguments("2.1.0", false)) { error("Unexpected request") })
++            val candidate = requireNotNull(ReleaseCatalog.select(feed, Arguments(previous, false)) { error("Missing digest") })
++            val store = UpdateFiles(folder)
++            val percentages = mutableListOf<Int>()
++            val result = apk.inputStream().use { stream ->
++                store.save(candidate, stream, { percentages += it }) { temp ->
++                    val cert = runTool("apksigner", "verify", "--verbose", "--print-certs", temp.path)
++                    check(cert.contains("Number of signers: 1"))
++                    val signer = Regex("Signer #1 certificate SHA-256 digest: ([0-9a-f]{64})")
++                        .find(cert)!!.groupValues[1]
++                    val info = runTool("aapt2", "dump", "badging", temp.path)
++                    val (name, code, version) = Regex("""package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'""")
++                        .find(info)!!.destructured
++                    val minSdk = Regex("minSdkVersion:'([0-9]+)'").find(info)!!.groupValues[1].toInt()
++                    val actual = PackageIdentity(name, version, code.toLong(), minSdk, signer)
++                    UpdatePackage.check(current, actual, candidate, 37, info.contains("native-code: 'arm64-v8a'"))
++                }
++            }
++            store.verify(result, candidate)
++            assertEquals(100, percentages.last())
++            assertTrue(result.exists())
++        }
++    }
++}
+diff --git a/tools/verify_release.py b/tools/verify_release.py
+index 01e895c..3c99a76 100644
+--- a/tools/verify_release.py
++++ b/tools/verify_release.py
+@@ -1,4 +1,4 @@
+-"""Verify the signed Orpheus Manga 2.0.8 ARM64 package. No signing secrets needed."""
++"""Verify the signed Orpheus Manga 2.1.0 ARM64 package. No signing secrets needed."""
+ import argparse
+ import hashlib
+ import os
+@@ -75,21 +75,23 @@ def main():
+     run("zipalign", "-c", "-P", "16", "4", apk)
+     info = run("aapt2", "dump", "badging", apk)
+     for fragment in (
+-        "name='com.kronosera.orpheusmanga' versionCode='20008' versionName='2.0.8'",
++        "name='com.kronosera.orpheusmanga' versionCode='20100' versionName='2.1.0'",
+         "minSdkVersion:'26'", "targetSdkVersion:'37'", "native-code: 'arm64-v8a'",
+         "application-label:'Orpheus Manga'", "application-label-ar:'Orpheus Manga'",
+         "launchable-activity: name='eu.kanade.tachiyomi.ui.main.MainActivity'",
+     ):
+         require(fragment in info, fragment)
++    require("android.permission.REQUEST_INSTALL_PACKAGES" in info, "update installation permission")
+     require("application-debuggable" not in info, "debug build")
+     manifest = run("aapt2", "dump", "xmltree", apk, "--file", "AndroidManifest.xml")
+     require(re.search(r"supportsRtl\(.*?\)=true", manifest), "RTL support")
+     require(re.search(r"allowBackup\(.*?\)=false", manifest), "system backup")
+     resources = run("aapt2", "dump", "resources", apk)
+     strings = Path(__file__).resolve().parents[1] / "i18n/src/commonMain/moko-resources/base/strings.xml"
+-    required = re.findall(r'<string name="(or[78]_[a-z_]+)"', strings.read_text()) if strings.exists() else [
++    required = re.findall(r'<string name="((?:or[78]|up)_[a-z_]+)"', strings.read_text()) if strings.exists() else [
+         "or7_mode", "or7_limits", "or7_wait", "or7_legacy", "or7_done", "or7_developer", "or7_credits"
+     ]
++    require(len([k for k in required if k.startswith("up_")]) >= 34, "missing updater strings")
+     require(len(required) >= 7, "release translations")
+     for key in (
+         *required,
+@@ -118,13 +120,19 @@ def main():
+             b"https://www.instagram.com/cronos_661",
+             b"https://github.com/KRONOSERA",
+             b"CRONOS",
++            b"https://api.github.com/repos/KRONOSERA/OrpheusReader/releases/latest",
++            b"com.kronosera.orpheusmanga.SHOW_APP_UPDATES",
++            b"AppUpdateCheckJob",
++            b"AppUpdateDownloadJob",
++            EXPECTED.encode(),
++
+         }
+         for name in package.namelist():
+             if re.fullmatch(r"classes[0-9]*\.dex", name):
+                 image = package.read(name)
+                 profiles = {value for value in profiles if value not in image}
+-        require(not profiles, "missing developer name or profile links")
+-        print("Verified CRONOS profile links and", len(required), "localized 2.0.8 strings")
++        require(not profiles, "missing profiles or update contract")
++        print("Verified updater endpoints, pinned certificate, CRONOS profile links and", len(required), "localized 2.1.0 strings")
+         libs = sorted(path for path in package.namelist() if path.endswith(".so"))
+         require(any(lib.endswith("libimagedecoder.so") for lib in libs), "missing image decoder")
+         for lib in libs:
+diff --git a/RELEASE-2.1.0.md b/RELEASE-2.1.0.md
+new file mode 100644
+index 0000000..d58bf0b
+--- /dev/null
++++ b/RELEASE-2.1.0.md
+@@ -0,0 +1,61 @@
++# Orpheus Manga 2.1.0
++
++16 December 2026 · ARM64 · Android 8.0+ · Version code 20100
++
++## Updating from 2.0.8
++
++Back up the library and pause active downloads. Open **OrpheusManga-2.1.0-arm64-v8a.apk** and choose **Update** over the signed 2.0.8 installation. Keep the same download folder, queue and app data. If Android reports a signing conflict, keep the installed app and check the original package and certificate.
++
++This first update is manual because 2.0.8 shipped with its update checker disabled. Android normally blocks installing a lower version code over a newer one. Returning to the Stable channel waits for a later stable version.
++
++## App updates
++
++Go to **More → About → App updates**. Opening the screen from About checks GitHub, unless a downloaded package is ready. **Check again** performs a fresh check. If GitHub still lists 2.0.8 as the latest release, 2.1.0 should show **You’re up to date**.
++
++- **Stable** is the default. **Beta** includes beta and release-candidate builds as well as stable releases. You can switch back at any time.
++- The automatic check runs on a roughly daily schedule with a network connection. Android controls the exact timing. Turn **Check automatically** off for manual checks only.
++- New releases show their version, size and notes. Tap **Download** when you want the APK. Mobile data may be used. You can cancel a transfer from the screen or notification.
++- Once verified, tap **Install** to open the Android installer. If Android asks for permission, grant it for Orpheus Manga, return to the app and tap **Install** again. The installer asks for approval.
++- If notifications are disabled, the update screen still shows progress and the installation action. A failed checksum or signer check prevents installation.
++
++### التحديث من الإصدار 2.0.8
++
++احتفظ بنسخة احتياطية من مكتبتك وأوقف التنزيلات مؤقتًا. افتح ملف APK واختر «تحديث» مع الاحتفاظ بالتطبيق وبياناته ومجلد التنزيل. هذا التحديث الأول يدوي.
++
++انتقل إلى «المزيد ← حول التطبيق ← تحديثات التطبيق». القناة المستقرة هي الخيار الافتراضي، ويمكنك اختيار القناة التجريبية. يمكنك إيقاف التحقّق التلقائي أو البحث عن تحديث يدويًا. لا يبدأ تنزيل ملف APK إلا عند الضغط على «تنزيل». بعد التحقّق من الملف والتوقيع، اضغط على «تثبيت» وأكّد العملية في أندرويد.
++
++## Publishing compatible releases
++
++Use [KRONOSERA/OrpheusReader](https://github.com/KRONOSERA/OrpheusReader) and the existing Orpheus signing key. The Android package remains `com.kronosera.orpheusmanga`. Each release needs a strictly increasing Android version code, including builds between a beta and its final stable release.
++
++| Release type | Example GitHub tag | Android version name | GitHub prerelease |
++| --- | --- | --- | --- |
++| Stable | v2.1.1 | 2.1.1 | Off |
++| Beta | v2.2.0-beta.1 | 2.2.0-beta.1 | On |
++| Release candidate | v2.2.0-rc.1 | 2.2.0-rc.1 | On |
++
++The ARM64 asset must use the exact form `OrpheusManga-<versionName>-arm64-v8a.apk`. Include one matching entry in `SHA256SUMS.txt`. The updater prefers the GitHub asset SHA-256 digest and reads the checksum file only when the digest is absent. The APK limit is 160 MiB. Publish complete releases with notes. GitHub drafts stay hidden. Stable checks GitHub’s latest stable release and Beta additionally considers the first 50 published entries, ordered locally by version.
++
++The app validates the package ID, Android version requirements, ARM64 libraries, version name, increasing version code and signing certificate. It compares the certificate with the installed package and the pinned Orpheus fingerprint. Files are written in private cache storage, checked after saving, and checked again before opening the system installer. The checker sends requests to GitHub without library data. The code does not contain the signing key.
++
++## Verification
++
++See [the test report](docs/tests-2.1.0.tsv) and [the build guide](GUIDE.md#release-build-and-verification). The optional package test reads a local GitHub release JSON fixture, streams the matching APK through the updater and inspects the saved bytes with Android build tools. It supports the 2.0.8 and 2.1.0 fixtures.
++
++```sh
++export ORPHEUS_METADATA="$PWD/release.json"
++export ORPHEUS_APK="$PWD/OrpheusManga-2.0.8-arm64-v8a.apk"
++./gradlew -I tools/update-test.gradle :app:testReleaseUnitTest --tests '*PublishedUpdateTest'
++```
++
++The offline test uses real APK files. Android’s on-device package manager, notification delivery, WorkManager timing and the installation prompt still need a phone or emulator.
++
++The optimized build completed with the existing Android Gradle Plugin warning about compile SDK 37, optional AndroidX Window classes, a Glance stack trace mapping warning and two delicate coroutine API warnings in the notification receiver. Check widgets and window resizing on the target phone.
++
++### On-device checklist
++
++1. Update in place, open a saved chapter in airplane mode and confirm that the library and queued chapters remain intact.
++2. Check for updates offline and confirm a localized error. Go online and retry. Confirm that 2.0.8 is never offered over 2.1.0.
++3. Enable Beta, disable automatic checks, close the app, reopen and verify both settings. Restore Stable if preferred.
++4. Check English and Arabic screens with large text. With notifications off, verify the shortcut to Android notification settings.
++5. With a future higher signed release, test cancellation, a completed download, rejecting the Android confirmation and then installing from the verified copy.

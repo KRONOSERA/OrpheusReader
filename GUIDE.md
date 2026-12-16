@@ -1,12 +1,16 @@
-# Orpheus Manga 2.0.8
+# Orpheus Manga 2.1.0
 
-**15 December 2026 · ARM64 · Android 8.0 or newer**
+**16 December 2026 · ARM64 · Android 8.0 or newer**
 
-Package `com.kronosera.orpheusmanga`, version code `20008`. This release targets Android 17 (API 37) and uses the same signing certificate as 2.0.0. Orpheus Manga is an independent fork of Mihon 0.19.9. The upstream updater and automatic publishing workflows remain disabled.
+Package `com.kronosera.orpheusmanga`, version code `20100`. This release targets Android 17 (API 37) and uses the same signing certificate as 2.0.0. Orpheus Manga is an independent fork of Mihon 0.19.9. Orpheus checks the KRONOSERA/OrpheusReader GitHub repository for updates. Automatic publishing remains disabled.
 
-[Release notes, installation and upgrade advice](RELEASE-2.0.8.md) · [License](LICENSE) · [Mihon credits](MIHON-README.md)
+[Release notes, installation and upgrade advice](RELEASE-2.1.0.md) · [License](LICENSE) · [Mihon credits](MIHON-README.md)
 
-## Downloading chapters in 2.0.8
+## App updates in 2.1.0
+
+Open **More → About → App updates** to check GitHub, switch channels, manage daily checks and read release notes. See the [upgrade guide](RELEASE-2.1.0.md) for installation instructions, package tests and publishing conventions. Extension updates remain separate.
+
+## Downloading chapters
 
 Pause the queue before updating. Keep the existing folder, queue and cache. After installation, choose **Resume**. Allow the app to verify saved pages and finish saving the chapter before opening it offline.
 
@@ -190,17 +194,17 @@ The download queue uses [FlexibleAdapter](https://github.com/arkon/FlexibleAdapt
 Run from the project root with JDK 17 and ANDROID_HOME configured. The Android build produces unsigned release archives. Use an owner-controlled signing key in a private directory outside the repository. Enter the password at the prompt. On hosts that restrict Java agent attachment, configure the Gradle test worker to preload the Byte Buddy agent resolved by MockK.
 
 ```sh
-./gradlew :app:testReleaseUnitTest :data:verifySqlDelightMigration
+./gradlew :app:testReleaseUnitTest :domain:testReleaseUnitTest :data:verifySqlDelightMigration
 ./gradlew --max-workers=2 --no-parallel --no-daemon :app:assembleRelease
-"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ORPHEUS_KEYSTORE" --ks-key-alias orpheus --out OrpheusManga-2.0.8-arm64-v8a.apk app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
-python3 tools/verify_release.py OrpheusManga-2.0.8-arm64-v8a.apk
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ORPHEUS_KEYSTORE" --ks-key-alias orpheus --out OrpheusManga-2.1.0-arm64-v8a.apk app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
+python3 tools/verify_release.py OrpheusManga-2.1.0-arm64-v8a.apk
 ```
 
 The verification script expects the public 2.0.0 certificate. For an independently signed fork use its own certificate fingerprint with `--certificate`. The script reads the packaged manifest and network config, checks the signed artifact, and verifies the alignment of every native ARM64 library. It needs Python 3 and Android build tools 36.0.0.
 
 ## Verification and limits
 
-The [2.0.8 JVM test report](docs/tests-2.0.8.tsv) records 205 passing tests across 31 suites, including 90 downloader tests. The APK checks cover the signature, package, version, ABI, native alignment, network configuration and English and Arabic download messages.
+The [2.1.0 JVM test report](docs/tests-2.1.0.tsv) covers the app and domain suites, including downloader and updater tests. The optional package test uses the installed Android build tools to inspect a saved APK. The APK checks cover the signature, package, version, ABI, native alignment, network configuration and English and Arabic download and update messages.
 
 The JVM results do not cover every Android storage provider or live extension. Verify installation, offline reading, widgets, notifications and accessibility on target devices.
 

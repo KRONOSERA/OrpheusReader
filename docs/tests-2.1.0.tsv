@@ -1,0 +1,281 @@
+suite	test	result	duration_seconds
+eu.kanade.domain.source.interactor.SiteVisibilityTest	appliesPinLanguageAndHiddenRulesBeforeCustomOrder()	PASS	1.387
+eu.kanade.domain.ui.ThemeFoundationTest	rejectsEqualTimesAndFallsBackOnDamagedBackups()	PASS	0.009
+eu.kanade.domain.ui.ThemeFoundationTest	defaultsAndBoundariesUseLocalTime()	PASS	0.001
+eu.kanade.domain.ui.ThemeFoundationTest	legacySelectionMigratesInPlaceAndRetainsOtherChoices()	PASS	0.457
+eu.kanade.domain.ui.ThemeFoundationTest	selectionsSurviveRebuildingPreferenceStore()	PASS	0.026
+eu.kanade.domain.ui.ThemeFoundationTest	supportsInvertedSchedulesAndOneMinuteRanges()	PASS	0.002
+eu.kanade.domain.ui.ThemeFoundationTest	legacyBackupCanBeRestoredAfterProcessInitialization()	PASS	0.015
+eu.kanade.presentation.theme.ThemeRegistryTest	dynamicColorIsGatedAndUnknownIdsHaveAStableFallback()	PASS	0.02
+eu.kanade.presentation.theme.ThemeRegistryTest	allExistingThemesMigrateToRegisteredIds()	PASS	0.002
+eu.kanade.presentation.theme.ThemeRegistryTest	amoledDoesNotMutateNormalPaletteOrLightMode()	PASS	0.019
+eu.kanade.presentation.theme.ThemeRegistryTest	allMaterialRolesAndExtraTokensAreDefined()	PASS	0.003
+eu.kanade.presentation.theme.ThemeRegistryTest	rejectsUnusableEffectParameters()	PASS	0.001
+eu.kanade.presentation.theme.ThemeRegistryTest	allPairedTextRolesMeetAAInBothModesAndAmoled()	PASS	0.021
+eu.kanade.presentation.theme.ThemeStudioTest	strictThemesAndAAAText()	PASS	0.003
+eu.kanade.presentation.theme.ThemeStudioTest	warnsAndCorrectsInsufficientContrast()	PASS	0.001
+eu.kanade.presentation.theme.ThemeStudioTest	mapsBothTintedFamiliesIncludingBase24ExtendedKeys()	PASS	0.138
+eu.kanade.presentation.theme.ThemeStudioTest	communityAnchorsMatchTheSourceData()	PASS	0.001
+eu.kanade.presentation.theme.ThemeStudioTest	allSixEffectsHaveFallbacksAndShareOneBudget()	PASS	0.005
+eu.kanade.presentation.theme.ThemeStudioTest	staticFallbackIsUsedForPowerSaverLowMemoryAndReducedMotion()	PASS	0.001
+eu.kanade.presentation.theme.ThemeStudioTest	seedGeneratorProducesDifferentModesAndIdenticalResultsForSameSeed()	PASS	0.022
+eu.kanade.presentation.theme.ThemeStudioTest	customEffectsAndArabicSurvivePersistence()	PASS	0.023
+eu.kanade.presentation.theme.ThemeStudioTest	importRejectsNonPublicDestinationsWithoutNetworkAccess()	PASS	0.001
+eu.kanade.presentation.theme.ThemeStudioTest	rejectsUntrustedAndOversizedInput()	PASS	0.002
+eu.kanade.presentation.theme.ThemeStudioTest	anyGradientStopAtTheBackgroundLimitPreservesAA()	PASS	0.004
+eu.kanade.presentation.theme.ThemeStudioTest	everyCatalogFileRoundTrips()	PASS	0.008
+eu.kanade.presentation.theme.ThemeViewParityTest	viewResourcesMatchCompose()	PASS	0.016
+eu.kanade.tachiyomi.OrpheusReleaseTest	noEtaFromMissingOrStaleData()	PASS	0.001
+eu.kanade.tachiyomi.OrpheusReleaseTest	repeatingOldBackupKeepsInsightsIdempotent()	PASS	0.014
+eu.kanade.tachiyomi.OrpheusReleaseTest	scheduleUsesNextLocalTime()	PASS	0.005
+eu.kanade.tachiyomi.OrpheusReleaseTest	shelvesAreDisjointForReadingProgressAndSupportMetadataSearch()	PASS	0.015
+eu.kanade.tachiyomi.OrpheusReleaseTest	estimateRoundsUpAndIncludesCurrentPage()	PASS	0.001
+eu.kanade.tachiyomi.OrpheusReleaseTest	arabicDiacriticsAndPresentationFormsAreSearchable()	PASS	0.001
+eu.kanade.tachiyomi.OrpheusReleaseTest	scheduleSurvivesDstGap()	PASS	0.004
+eu.kanade.tachiyomi.OrpheusReleaseTest	frameRateIndependentScroll()	PASS	0.001
+eu.kanade.tachiyomi.OrpheusReleaseTest	rollingReportHasExactWindowAndCountsGoals()	PASS	0.004
+eu.kanade.tachiyomi.OrpheusReleaseTest	inactiveDaysBreakStreakAndFutureDataIsIgnored()	PASS	0.0
+eu.kanade.tachiyomi.OrpheusReleaseTest	recommendationsWeightRecentGenresAndCollapseRepeatedTitles()	PASS	0.004
+eu.kanade.tachiyomi.OrpheusReleaseTest	directoryChecksCompareOnlyMatchingLanguages()	PASS	0.002
+eu.kanade.tachiyomi.OrpheusReleaseTest	stallCannotSkipAnEntireScreen()	PASS	0.001
+eu.kanade.tachiyomi.OrpheusReleaseTest	duplicateShelfDoesNotMatchTwoCategoriesOfTheSameBook()	PASS	0.001
+eu.kanade.tachiyomi.OrpheusReleaseTest	transferRateAndPartialResume()	PASS	0.0
+eu.kanade.tachiyomi.data.backup.ReadingBackupTest	oldWorkRequestsDoNotOptIn()	PASS	0.011
+eu.kanade.tachiyomi.data.backup.ReadingBackupTest	legacyWireDataAndUnknownFieldsRemainReadable()	PASS	0.018
+eu.kanade.tachiyomi.data.backup.ReadingBackupTest	rejectsMalformedOrOversizedReadingRecords()	PASS	0.001
+eu.kanade.tachiyomi.data.backup.ReadingBackupTest	repeatedRestoreCombinesPagesWithoutAddingDailyTotalsTwice()	PASS	0.001
+eu.kanade.tachiyomi.data.backup.ReadingBackupTest	onlyRestoresTheRetentionWindow()	PASS	0.001
+eu.kanade.tachiyomi.data.download.ChapterResumeTest	failedRenameIsNotSuccess()	PASS	0.242
+eu.kanade.tachiyomi.data.download.ChapterResumeTest	failedArchiveWritePreservesOriginalsForLocalRetry()	PASS	0.35
+eu.kanade.tachiyomi.data.download.ChapterResumeTest	pauseDuringPackingCanResumeFromDisk()	PASS	0.099
+eu.kanade.tachiyomi.data.download.ChapterResumeTest	splitPagesAreCountedOnceAndStrayFilesAreExcluded()	PASS	0.069
+eu.kanade.tachiyomi.data.download.ChapterResumeTest	existingArchiveIsNeverOverwritten()	PASS	0.07
+eu.kanade.tachiyomi.data.download.ChapterResumeTest	resumeOnlyTheMissingPageAfterRestart()	PASS	0.083
+eu.kanade.tachiyomi.data.download.ChapterResumeTest	liveProgressFollowsRetryAndIgnoresUncommittedBytes()	PASS	0.113
+eu.kanade.tachiyomi.data.download.ChapterTransferTest	persistentLastPageFailureIsBounded()	PASS	0.089
+eu.kanade.tachiyomi.data.download.ChapterTransferTest	storageFailureStopsAssigningNewPages()	PASS	0.07
+eu.kanade.tachiyomi.data.download.ChapterTransferTest	storageWriteFailureDoesNotTriggerImageRefresh()	PASS	0.069
+eu.kanade.tachiyomi.data.download.ChapterTransferTest	lateLocalFailureAllowsInflightSiblingsToCheckpoint()	PASS	0.075
+eu.kanade.tachiyomi.data.download.ChapterTransferTest	lastPageRefreshKeepsEarlierPagesReady()	PASS	0.076
+eu.kanade.tachiyomi.data.download.ChapterTransferTest	failedWholeChapterHasNoSecondPass()	PASS	0.076
+eu.kanade.tachiyomi.data.download.ChapterTransferTest	staleListingAfterProcessDeathNeedsNoImageOrListRequests()	PASS	0.083
+eu.kanade.tachiyomi.data.download.ChapterTransferTest	staleDirectoryCannotRestartFifteenPageChapter()	PASS	0.115
+eu.kanade.tachiyomi.data.download.ChapterTransferTest	interruptAtFiveThenResumeWithoutRequestingTheFirstFive()	PASS	0.079
+eu.kanade.tachiyomi.data.download.ChapterTransferTest	elevenOfFifteenRefusedPageAndArchiveRenamesFinishWithoutRefetch()	PASS	0.078
+eu.kanade.tachiyomi.data.download.ChapterTransferTest	missingRecordedFileStopsWithoutNetworkOrDeletion()	PASS	0.084
+eu.kanade.tachiyomi.data.download.DownloadNotifierTest	expandedChapterFailureReplacesPreviousWifiWarning()	PASS	0.642
+eu.kanade.tachiyomi.data.download.DownloadRestoreTest	missingSourceDoesNotEraseQueueAndCanReturn()	PASS	0.414
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	providerReadErrorIsDistinctFromAMalformedProof()	PASS	0.1
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	absentMarkerAllowsTheSameFolderToFinishByCopying()	PASS	0.093
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	interruptedReceiptWriteCanBeRecoveredWithoutDownloading()	PASS	0.129
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	onlyOfferUniqueLegacyFolderAndWaitForConfirmation()	PASS	0.191
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	scanlatorChangeKeepsTheCheckpointWithItsFiles()	PASS	0.082
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	refuseSavedFolderWhenChapterIdentityChanges()	PASS	0.08
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	serialRefreshStopsAt429AndReportsItBefore503()	PASS	0.08
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	titleChangeKeepsTheCheckpointWithItsFiles()	PASS	0.074
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	pageAndArchiveDropEmptyReceiptsWithNoDestination()	PASS	0.067
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	differentFullProofStaysAConflict()	PASS	0.062
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	first429StopsWaitingPagesAndSavesInflightSiblings()	PASS	0.098
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	neverChooseBetweenAmbiguousLegacyFolders()	PASS	0.06
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	emptyFolderReceiptIsRebuilt()	PASS	0.06
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	scatteredGapsAreChosenByNumber()	PASS	0.064
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	existingFolderBlocksRepairEvenIfMarkerIsShort()	PASS	0.063
+eu.kanade.tachiyomi.data.download.DownloaderRegressionTest	shortFolderReceiptIsRebuilt()	PASS	0.063
+eu.kanade.tachiyomi.data.download.MissingImagesTest	readerHintsRequireTheSameEditionAndUncommittedPage()	PASS	0.001
+eu.kanade.tachiyomi.data.download.MissingImagesTest	bulkRetryOnlyTargetsImage404sAndRespectsHolds()	PASS	0.001
+eu.kanade.tachiyomi.data.download.MissingImagesTest	chapter10ReaderImageArrivesWhileTheDownloaderIsWaiting()	PASS	0.01
+eu.kanade.tachiyomi.data.download.MissingImagesTest	chapter12RecoversFourGapsWithoutReplaying146Pages()	PASS	0.01
+eu.kanade.tachiyomi.data.download.MissingImagesTest	persistentMissingPageIsContactedOnlyOnceOnExplicitRetry()	PASS	0.004
+eu.kanade.tachiyomi.data.download.MissingImagesTest	revalidationCannotBleedIntoAnotherChapter()	PASS	0.004
+eu.kanade.tachiyomi.data.download.MissingImagesTest	throttlingDuringFourGapRefreshStopsAllRemainingRetries()	PASS	0.007
+eu.kanade.tachiyomi.data.download.MissingImagesTest	real404StaysIncompleteWithCorrectPositionsAndNoLoop()	PASS	0.007
+eu.kanade.tachiyomi.data.download.MissingImagesTest	mass404DoesNotTriggerASecondPassOverTheChapter()	PASS	0.003
+eu.kanade.tachiyomi.data.download.MissingImagesTest	entire404ChapterDoesNotRetry()	PASS	0.002
+eu.kanade.tachiyomi.data.download.MissingImagesTest	retryAfterRestartUsesOnlyUncachedGapsAndOneRevalidation()	PASS	0.004
+eu.kanade.tachiyomi.data.download.MissingImagesTest	changedManifestCannotShiftSavedPositions()	PASS	0.001
+eu.kanade.tachiyomi.data.download.MissingImagesTest	manualRepairUsesTheReaderBeforeAnyNetworkCall()	PASS	0.003
+eu.kanade.tachiyomi.data.download.MissingImagesTest	anIdleQueueOf321ChaptersOnlySelectsTheEligible404s()	PASS	0.003
+eu.kanade.tachiyomi.data.download.PageRecoveryTest	mismatchedCountOrIndexCannotSupplyReaderImage()	PASS	0.075
+eu.kanade.tachiyomi.data.download.PageRecoveryTest	storageErrorNeverTriggersNetworkRetry()	PASS	0.073
+eu.kanade.tachiyomi.data.download.PageRecoveryTest	resetWhileReadingBodyCanRecover()	PASS	0.072
+eu.kanade.tachiyomi.data.download.PageRecoveryTest	unusableReaderEntryFallsBackToOneImage()	PASS	0.103
+eu.kanade.tachiyomi.data.download.PageRecoveryTest	httpRateLimitStopsAndReportOmitsUrl()	PASS	0.083
+eu.kanade.tachiyomi.data.download.PageRecoveryTest	shortResponseRetriesOnlyTheMissingPage()	PASS	0.078
+eu.kanade.tachiyomi.data.download.PageRecoveryTest	persistentTruncationRetainsFourteenAndIdentifiesRealPage()	PASS	0.072
+eu.kanade.tachiyomi.data.download.PageRecoveryTest	nonImageResponseCannotBecomeACompleteChapter()	PASS	0.079
+eu.kanade.tachiyomi.data.download.PageRecoveryTest	fourteenOfFifteenReusesReaderCopyEvenWhenLinksChange()	PASS	0.075
+eu.kanade.tachiyomi.data.download.QueueDiagnosticsTest	exportExcludesRawExceptions()	PASS	0.0
+eu.kanade.tachiyomi.data.download.QueueDiagnosticsTest	failurePersistsWithItsOriginalOrder()	PASS	0.001
+eu.kanade.tachiyomi.data.download.QueueDiagnosticsTest	queueGroupsAreDisjoint()	PASS	0.001
+eu.kanade.tachiyomi.data.download.QueueDiagnosticsTest	acceptsExistingQueueRecords()	PASS	0.0
+eu.kanade.tachiyomi.data.download.QueueDiagnosticsTest	mapsNetworkAndStorageErrors()	PASS	0.0
+eu.kanade.tachiyomi.data.download.ReaderRepairTest	savedChapter10HasAVisibleGapAndAllLaterPages()	PASS	0.005
+eu.kanade.tachiyomi.data.download.ReaderRepairTest	savedPreviewRetainsSplitImagesAndLabelsOriginalPageNumber()	PASS	0.001
+eu.kanade.tachiyomi.data.download.ReaderRepairTest	cachedManifestRevalidatesOnceAndOnlyTheBrokenImageIsRequestedAgain()	PASS	0.19
+eu.kanade.tachiyomi.data.download.TransferPolicyTest	sourceCooldownSurvivesRestartAndOtherSitesKeepWorking()	PASS	0.004
+eu.kanade.tachiyomi.data.download.TransferPolicyTest	cancellingAWaiterAndAnOwnerReturnsEveryPermit()	PASS	0.005
+eu.kanade.tachiyomi.data.download.TransferPolicyTest	independentSitesRespectBothConcurrentRequestCaps()	PASS	0.048
+eu.kanade.tachiyomi.data.download.TransferPolicyTest	secondsAndHttpDatesUseTheServerDeadline()	PASS	0.002
+eu.kanade.tachiyomi.data.download.TransferPolicyTest	inFlightJobsUseSlotsBeforeNewWork()	PASS	0.001
+eu.kanade.tachiyomi.data.download.TransferPolicyTest	bothSitesShareTheQueueWithoutDuplicateChapters()	PASS	0.0
+eu.kanade.tachiyomi.data.download.TransferPolicyTest	throttlingStopsOtherChaptersWaitingForTheSameSource()	PASS	0.003
+eu.kanade.tachiyomi.data.download.TransferPolicyTest	afterThrottlingRequestsRecoverGradually()	PASS	0.002
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	cancellingRenameNeverStartsFallback()	PASS	0.065
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	unverifiedTempIsNeverPromoted()	PASS	0.06
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	existingIdenticalPageIsIdempotent()	PASS	0.065
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	filenameAliasFromProviderIsKeptInCheckpoint()	PASS	0.073
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	providerWithoutFolderRenamePreservesPagesAndMetadata()	PASS	0.071
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	truncatedDestinationAndRestartRepairLocally()	PASS	0.075
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	pageFifteenSurvivesProviderWithoutRename()	PASS	0.066
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	providerWithoutRenameCanSaveAndReopenArchive()	PASS	0.068
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	mismatchedProofDoesNotPublishOrOverwriteAnything()	PASS	0.068
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	networkPolicyAllowsMobileOnlyWhenSelected()	PASS	0.07
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	providerThatMovedButReportedFailureDoesNotCreateDuplicate()	PASS	0.079
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	interruptedFolderCopyRepairsOnlyThePartialPage()	PASS	0.07
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	interruptedArchiveCopyHiddenUntilLocallyRecovered()	PASS	0.073
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	distinctPageWithSameSizeIsNeverOverwritten()	PASS	0.072
+eu.kanade.tachiyomi.data.download.VerifiedStorageTest	pauseDuringFallbackRemainsResumable()	PASS	0.082
+eu.kanade.tachiyomi.data.sync.ReadingSyncServiceTest	privateModeBlocksAccessBeforeFolderListing()	PASS	0.007
+eu.kanade.tachiyomi.data.sync.ReadingSyncServiceTest	failedWriteLeavesLocalProgressAlone()	PASS	0.64
+eu.kanade.tachiyomi.data.sync.ReadingSyncServiceTest	syncPublishesMergedProgressAndSkipsPrivateSources()	PASS	0.565
+eu.kanade.tachiyomi.data.sync.ReadingSyncTest	rejectsInvalidOrOversizedContent()	PASS	0.001
+eu.kanade.tachiyomi.data.sync.ReadingSyncTest	encryptedRoundTripAndRandomizedOutput()	PASS	0.409
+eu.kanade.tachiyomi.data.sync.ReadingSyncTest	wrongPassphraseTamperAndRenameFail()	PASS	0.557
+eu.kanade.tachiyomi.data.sync.ReadingSyncTest	updateNeverRewindsOrRemovesBookmarks()	PASS	0.0
+eu.kanade.tachiyomi.data.sync.ReadingSyncTest	onlyMatchingChaptersMergeAndReplaysAreIdempotent()	PASS	0.001
+eu.kanade.tachiyomi.data.sync.ReadingSyncTest	choosesNewestPerDeviceAndIgnoresOtherFiles()	PASS	0.001
+eu.kanade.tachiyomi.data.updater.PublishedUpdateTest	transferInspectAndRecheckPublishedPackage()	PASS	0.712
+eu.kanade.tachiyomi.data.updater.ReleaseCatalogTest	assetRedirectsAreLimitedToGithubHttps()	PASS	0.015
+eu.kanade.tachiyomi.data.updater.ReleaseCatalogTest	publishedApkIsNewerThan207AndOlderThan210()	PASS	0.002
+eu.kanade.tachiyomi.data.updater.ReleaseCatalogTest	failsClosedOnIncompatibleOrAmbiguousAssets()	PASS	0.001
+eu.kanade.tachiyomi.data.updater.ReleaseCatalogTest	automaticChecksAreOptionalAndRespectTheDailyInterval()	PASS	0.0
+eu.kanade.tachiyomi.data.updater.ReleaseCatalogTest	ignoresDraftsAndSortsTagsNumerically()	PASS	0.001
+eu.kanade.tachiyomi.data.updater.ReleaseCatalogTest	checksumFileMustNameExactlyOneMatchingAsset()	PASS	0.002
+eu.kanade.tachiyomi.data.updater.ReleaseCatalogTest	rejectsRateLimitAndOversizedMetadata()	PASS	0.003
+eu.kanade.tachiyomi.data.updater.UpdatePackageTest	originalSignerAndNewerBuildAreAccepted()	PASS	0.001
+eu.kanade.tachiyomi.data.updater.UpdatePackageTest	progressCompletesAndSubsequentTamperingBlocksInstallation()	PASS	0.004
+eu.kanade.tachiyomi.data.updater.UpdatePackageTest	identityCodeVersionSdkAndAbiMustMatch()	PASS	0.001
+eu.kanade.tachiyomi.data.updater.UpdatePackageTest	badDataNeverReachesPackageInspection()	PASS	0.002
+eu.kanade.tachiyomi.data.updater.UpdatePackageTest	cancellationOrNetworkFailureLeavesNoPartialApk()	PASS	0.002
+eu.kanade.tachiyomi.data.updater.UpdatePackageTest	rejectsWrongOrMissingSignerOnEitherPackage()	PASS	0.001
+eu.kanade.tachiyomi.data.updater.UpdatePackageTest	packageRejectionDoesNotReplaceAnExistingFile()	PASS	0.002
+eu.kanade.tachiyomi.extension.SourceNetworkTest	sameTitleQueuesAcrossScreensWhileOtherTitlesProceed()	PASS	0.007
+eu.kanade.tachiyomi.extension.SourceNetworkTest	defaultGzipAndExtensionBrotliDecodeOnce()	PASS	0.438
+eu.kanade.tachiyomi.extension.SourceNetworkTest	loggingDoesNotInstallCompressionHandlers()	PASS	0.178
+eu.kanade.tachiyomi.extension.api.RepoCatalogTest	rejectsMalformedLinksAndCredentials()	PASS	0.001
+eu.kanade.tachiyomi.extension.api.RepoCatalogTest	addSavesMetadataAndRechecksSignerOnRefresh()	PASS	0.19
+eu.kanade.tachiyomi.extension.api.RepoCatalogTest	replayOperatorSuppliedCatalogIfPresent()	PASS	0.001
+eu.kanade.tachiyomi.extension.api.RepoCatalogTest	legacyRowsRetainTheirDirectory()	PASS	0.0
+eu.kanade.tachiyomi.extension.api.RepoCatalogTest	rejectsTruncatedBodiesAndChangedKeys()	PASS	0.001
+eu.kanade.tachiyomi.extension.api.RepoCatalogTest	screenshotAndOldLinksIdentifyOneRepo()	PASS	0.001
+eu.kanade.tachiyomi.extension.api.RepoCatalogTest	combinedSourceApiDrivesBothLegacyActions()	PASS	0.005
+eu.kanade.tachiyomi.extension.api.RepoCatalogTest	entriesUseCompatibleVersionsSecureUrlsAndContentFilters()	PASS	0.005
+eu.kanade.tachiyomi.extension.api.RepoCatalogTest	compressedAndDecodedBodiesProduceSameRows()	PASS	0.001
+eu.kanade.tachiyomi.ui.browse.SiteApplicationTest	applyingReviewUpdatesOrderAndVisibilityInTheDirectory()	PASS	0.019
+eu.kanade.tachiyomi.ui.browse.SiteApplicationTest	removedSourceInvalidatesReviewBeforeAnyWrite()	PASS	0.007
+eu.kanade.tachiyomi.ui.browse.SiteDirectoryTest	dragDoesNotDuplicateOrDropRows()	PASS	0.001
+eu.kanade.tachiyomi.ui.browse.SiteDirectoryTest	retainsMissingExtensionPositionsAndAppendsNewSources()	PASS	0.0
+eu.kanade.tachiyomi.ui.browse.SiteDirectoryTest	movesSitesWithLongIdentifiersInEitherDirection()	PASS	0.0
+eu.kanade.tachiyomi.ui.browse.SiteDirectoryTest	acceptsNamesLanguagesAndFullAddresses()	PASS	0.001
+eu.kanade.tachiyomi.ui.browse.SiteHostTest	normalizesWebAddresses()	PASS	0.0
+eu.kanade.tachiyomi.ui.browse.SiteHostTest	rejectsCredentialsAndMalformedUrls()	PASS	0.0
+eu.kanade.tachiyomi.ui.browse.SiteHostTest	rejectsNonWebSchemesAndNonstandardPorts()	PASS	0.004
+eu.kanade.tachiyomi.ui.browse.SiteHostTest	keepsDistinctSourcesSeparate()	PASS	0.0
+eu.kanade.tachiyomi.ui.browse.SiteHostTest	discardsPathsAndPrivateParameters()	PASS	0.001
+eu.kanade.tachiyomi.ui.browse.SiteHostTest	ignoresEmbeddedUrlsInBareDomainPathsAndQueries()	PASS	0.0
+eu.kanade.tachiyomi.ui.browse.SiteHostTest	rejectsLocalAndOversizedAddresses()	PASS	0.001
+eu.kanade.tachiyomi.ui.browse.SiteLookupTest	normalRepositoryBrowsingKeepsLanguageFilters()	PASS	0.004
+eu.kanade.tachiyomi.ui.browse.SiteLookupTest	exactLookupIncludesOnlyMatchingLanguagesWithoutChangingFilters()	PASS	0.009
+eu.kanade.tachiyomi.ui.browse.SiteTransferTest	rejectsOversizeInputAndDuplicateSourceIds()	PASS	0.038
+eu.kanade.tachiyomi.ui.browse.SiteTransferTest	rejectsMalformedOrFutureLists()	PASS	0.005
+eu.kanade.tachiyomi.ui.browse.SiteTransferTest	normalizesTextAndNeverRetainsPathOrQuery()	PASS	0.012
+eu.kanade.tachiyomi.ui.browse.SiteTransferTest	exportsOnlyDomainAndPreferencesInDirectoryOrder()	PASS	0.001
+eu.kanade.tachiyomi.ui.browse.SiteTransferTest	ambiguousHostsRequireExplicitChoice()	PASS	0.0
+eu.kanade.tachiyomi.ui.browse.SiteTransferTest	restoresPinsAndDisabledStateWithoutEnablingAHiddenLanguage()	PASS	0.001
+eu.kanade.tachiyomi.ui.browse.SiteTransferTest	rejectsSelectionOutsideReviewedMatches()	PASS	0.0
+eu.kanade.tachiyomi.ui.browse.SiteTransferTest	jsonRequiresMatchingIdLanguageAndHost()	PASS	0.001
+eu.kanade.tachiyomi.ui.browse.SiteTransferTest	onlySelectedSitesBecomeVisibleAndPinsSurviveTextImport()	PASS	0.0
+eu.kanade.tachiyomi.ui.browse.SiteTransferTest	refusesCredentialsAndLookalikes()	PASS	0.001
+eu.kanade.tachiyomi.ui.home.ReadingShelfTest	emptyShelfHasNoSampleTitles()	PASS	0.001
+eu.kanade.tachiyomi.ui.home.ReadingShelfTest	updatesAreUnreadAndNewerThanTheLibraryEntry()	PASS	0.0
+eu.kanade.tachiyomi.ui.home.ReadingShelfTest	noHistoryMeansNoPersonalizedRows()	PASS	0.001
+eu.kanade.tachiyomi.ui.home.ReadingShelfTest	recommendationsPrioritizeSharedGenresAndExcludeStartedTitles()	PASS	0.001
+eu.kanade.tachiyomi.ui.reader.ReadingJournalTest	clearingDailyTimeKeepsPageBookmarksAndGoals()	PASS	0.004
+eu.kanade.tachiyomi.ui.reader.ReadingJournalTest	recordingCanBeDisabledWithoutErasingEarlierDays()	PASS	0.002
+eu.kanade.tachiyomi.ui.reader.ReadingJournalTest	pruningKeepsTheLast365LocalDates()	PASS	0.001
+eu.kanade.tachiyomi.ui.reader.ReadingJournalTest	restoringTwicePreservesLocalMarksAndRecordingOptOut()	PASS	0.004
+eu.kanade.tachiyomi.ui.reader.ReadingMetricsTest	pageEntryUsesOneBasedNumbersAndArabicDigits()	PASS	0.001
+eu.kanade.tachiyomi.ui.reader.ReadingMetricsTest	midnightSplitsOnlyTheIntervalActuallyRead()	PASS	0.001
+eu.kanade.tachiyomi.ui.reader.ReadingMetricsTest	goalProgressIsBoundedAndEmptyHistoryShowsZeros()	PASS	0.001
+eu.kanade.tachiyomi.ui.reader.ReadingMetricsTest	inactivityStopsTheClockAndTouchRestartsIt()	PASS	0.001
+eu.kanade.tachiyomi.ui.reader.ReadingMetricsTest	privateTimeCanTriggerReminderButNeverAddsToJournal()	PASS	0.001
+eu.kanade.tachiyomi.ui.reader.ReadingMetricsTest	weeklyTotalsUseSevenLocalDatesAndRetainYesterdayStreak()	PASS	0.001
+eu.kanade.tachiyomi.ui.reader.ReadingMetricsTest	savedPageKeysSeparateSourcesAndDifferentPaths()	PASS	0.0
+eu.kanade.tachiyomi.ui.reader.ReadingMetricsTest	invalidPagesNeverSelectAnotherPage()	PASS	0.001
+eu.kanade.tachiyomi.ui.reader.ReadingMetricsTest	timerExcludesHiddenIntervalsAndDoesNotBackfillAfterResume()	PASS	0.0
+mihon.core.migration.MigratorTest	withinRangeMigration()	PASS	0.187
+mihon.core.migration.MigratorTest	largeMigration()	PASS	0.004
+mihon.core.migration.MigratorTest	sameVersion()	PASS	0.003
+mihon.core.migration.MigratorTest	smallMigration()	PASS	0.003
+mihon.core.migration.MigratorTest	noMigrations()	PASS	0.001
+mihon.core.migration.MigratorTest	initialVersion()	PASS	0.004
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Basic Ch prefix with decimal()	PASS	0.08
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Basic Ch prefix()	PASS	0.005
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Number after unwanted tag()	PASS	0.0
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapter title containing special and vol()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Name containing one number and decimal()	PASS	0.0
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapter containing dot v2()	PASS	0.004
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapters ending with s()	PASS	0.0
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Unparseable chapter()	PASS	0.0
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapters containing season()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapter containing manga title and number decimal()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Extreme case()	PASS	0.0
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Number in manga title()	PASS	0.0
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapters containing ordinals()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapter title containing hyphens()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapter with version before number()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapter title containing extra and vol()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Basic Ch prefix with alpha postfix()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Name containing one number and alpha()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Extreme case with alpha()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Space between ch x()	PASS	0.0
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Version attached to chapter number()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapter title with ch substring()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapter containing manga title and number alpha()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapter with alpha without dot()	PASS	0.0
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapter title containing commas()	PASS	0.0
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapter containing manga title and number()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Basic Ch prefix with space after period()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapter title containing omake (japanese extra) and vol()	PASS	0.0
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Name containing one number()	PASS	0.0
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Number after manga title with chapter in chapter title case()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapter with time in title()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Extreme case with decimal()	PASS	0.0
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapters in format sx - chapter xx()	PASS	0.001
+tachiyomi.domain.chapter.service.ChapterRecognitionTest	Chapter containing multiple zeros()	PASS	0.0
+tachiyomi.domain.chapter.service.MissingChaptersTest	missingChaptersCount returns number of missing chapters()	PASS	0.002
+tachiyomi.domain.chapter.service.MissingChaptersTest	missingChaptersCount returns 0 when all unknown chapter numbers()	PASS	0.001
+tachiyomi.domain.chapter.service.MissingChaptersTest	calculateChapterGap returns 0 if either are not valid chapter numbers()	PASS	0.001
+tachiyomi.domain.chapter.service.MissingChaptersTest	calculateChapterGap returns difference()	PASS	0.001
+tachiyomi.domain.chapter.service.MissingChaptersTest	missingChaptersCount handles repeated base chapter numbers()	PASS	0.0
+tachiyomi.domain.chapter.service.MissingChaptersTest	missingChaptersCount returns 0 when empty list()	PASS	0.0
+tachiyomi.domain.library.model.LibraryFlagsTest	Test Flag plus operator (LibrarySort)()	PASS	0.002
+tachiyomi.domain.library.model.LibraryFlagsTest	Test Flag plus operator with old flag as base()	PASS	0.002
+tachiyomi.domain.library.model.LibraryFlagsTest	Test Flag plus operator()	PASS	0.0
+tachiyomi.domain.library.model.LibraryFlagsTest	Check the amount of flags()	PASS	0.003
+tachiyomi.domain.library.model.LibraryFlagsTest	Test default flags()	PASS	0.0
+tachiyomi.domain.manga.interactor.FetchIntervalTest	returns interval of 1 day when chapters are released every 1 day()	PASS	0.014
+tachiyomi.domain.manga.interactor.FetchIntervalTest	returns interval based on more recent chapters()	PASS	0.001
+tachiyomi.domain.manga.interactor.FetchIntervalTest	returns interval based on smaller subset of recent chapters if very few chapters()	PASS	0.001
+tachiyomi.domain.manga.interactor.FetchIntervalTest	returns interval of 2 days when chapters are released just below every 2 days()	PASS	0.001
+tachiyomi.domain.manga.interactor.FetchIntervalTest	returns interval of 2 days when chapters are released every 2 days()	PASS	0.001
+tachiyomi.domain.manga.interactor.FetchIntervalTest	returns interval of 1 day when delta is less than 1 day()	PASS	0.001
+tachiyomi.domain.manga.interactor.FetchIntervalTest	returns interval of 7 days when multiple chapters in 2 days()	PASS	0.001
+tachiyomi.domain.manga.interactor.FetchIntervalTest	returns interval with floored value when interval is decimal()	PASS	0.0
+tachiyomi.domain.manga.interactor.FetchIntervalTest	returns interval of 7 days when multiple chapters in 1 day()	PASS	0.001
+tachiyomi.domain.manga.interactor.FetchIntervalTest	returns default interval of 7 days when not enough distinct days()	PASS	0.002
+tachiyomi.domain.release.interactor.GetApplicationReleaseTest	channelChoiceIsIndependentOfInstalledVersion()	PASS	0.074
+tachiyomi.domain.release.interactor.GetApplicationReleaseTest	previewsUseNumericPrecedence()	PASS	0.001
+tachiyomi.domain.release.interactor.GetApplicationReleaseTest	neverOfferADowngradeOrReinstall()	PASS	0.002
+tachiyomi.domain.release.interactor.GetApplicationReleaseTest	stableAcceptsNewerVersions()	PASS	0.002
+tachiyomi.domain.release.interactor.GetApplicationReleaseTest	malformedVersionsNeverBecomeDownloads()	PASS	0.003

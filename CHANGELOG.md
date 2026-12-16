@@ -12,6 +12,13 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+## Orpheus Manga 2.1.0 · 2026-12-16
+
+- Check GitHub daily or manually under More → About → App updates. Choose Stable or Beta and review notes before downloading.
+- Compare numeric versions in order. A later patch number on an older minor release cannot trigger a downgrade.
+- Download to private storage with progress and cancellation. Check the APK digest, package, version and signer before asking Android to install.
+- Add an English and Arabic update screen with in-app controls when notifications are off. See the [upgrade guide](RELEASE-2.1.0.md).
+
 ## Orpheus Manga 2.0.8 · 2026-12-15
 
 Changes since the previous public release, 2.0.2

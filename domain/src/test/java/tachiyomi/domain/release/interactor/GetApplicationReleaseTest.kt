@@ -1,145 +1,53 @@
 package tachiyomi.domain.release.interactor
 
-import io.kotest.matchers.shouldBe
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import tachiyomi.core.common.preference.Preference
-import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.domain.release.model.Release
+import tachiyomi.domain.release.model.ReleaseVersion
 import tachiyomi.domain.release.service.ReleaseService
-import java.time.Instant
 
 class GetApplicationReleaseTest {
-
-    private lateinit var getApplicationRelease: GetApplicationRelease
-    private lateinit var releaseService: ReleaseService
-    private lateinit var preference: Preference<Long>
-
-    @BeforeEach
-    fun beforeEach() {
-        val preferenceStore = mockk<PreferenceStore>()
-        preference = mockk()
-        every { preferenceStore.getLong(any(), any()) } returns preference
-        releaseService = mockk()
-
-        getApplicationRelease = GetApplicationRelease(releaseService, preferenceStore)
+    private suspend fun check(tag: String, beta: Boolean = false, installed: String = "2.1.0"): Release? {
+        val source = object : ReleaseService {
+            override suspend fun latest(arguments: GetApplicationRelease.Arguments) =
+                Release(tag, "", 100, "ab".repeat(32))
+        }
+        return GetApplicationRelease(source).await(GetApplicationRelease.Arguments(installed, beta))
     }
 
     @Test
-    fun `When has update but is preview expect new update`() = runTest {
-        every { preference.get() } returns 0
-        every { preference.set(any()) }.answers { }
-
-        val release = Release(
-            "r2000",
-            "info",
-            "http://example.com/release_link",
-            "http://example.com/release_link.apk",
-        )
-
-        coEvery { releaseService.latest(any()) } returns release
-
-        val result = getApplicationRelease.await(
-            GetApplicationRelease.Arguments(
-                isFoss = false,
-                isPreview = true,
-                commitCount = 1000,
-                versionName = "",
-                repository = "test",
-            ),
-        )
-
-        (result as GetApplicationRelease.Result.NewUpdate).release shouldBe GetApplicationRelease.Result.NewUpdate(
-            release,
-        ).release
+    fun stableAcceptsNewerVersions() = runTest {
+        assertEquals("v2.1.1", check("v2.1.1")?.version)
+        assertEquals("v2.10.0", check("v2.10.0", installed = "2.9.10")?.version)
+        assertEquals("v3.0.0", check("v3.0.0")?.version)
     }
 
     @Test
-    fun `When has update expect new update`() = runTest {
-        every { preference.get() } returns 0
-        every { preference.set(any()) }.answers { }
-
-        val release = Release(
-            "v2.0.0",
-            "info",
-            "http://example.com/release_link",
-            "http://example.com/release_link.apk",
-        )
-
-        coEvery { releaseService.latest(any()) } returns release
-
-        val result = getApplicationRelease.await(
-            GetApplicationRelease.Arguments(
-                isFoss = false,
-                isPreview = false,
-                commitCount = 0,
-                versionName = "v1.0.0",
-                repository = "test",
-            ),
-        )
-
-        (result as GetApplicationRelease.Result.NewUpdate).release shouldBe GetApplicationRelease.Result.NewUpdate(
-            release,
-        ).release
+    fun neverOfferADowngradeOrReinstall() = runTest {
+        for (old in listOf("v2.0.8", "v2.1.0", "v1.99.99", "v2.1.0-rc.4")) assertNull(check(old, true))
     }
 
     @Test
-    fun `When has no update expect no new update`() = runTest {
-        every { preference.get() } returns 0
-        every { preference.set(any()) }.answers { }
-
-        val release = Release(
-            "v1.0.0",
-            "info",
-            "http://example.com/release_link",
-            "http://example.com/release_link.apk",
-        )
-
-        coEvery { releaseService.latest(any()) } returns release
-
-        val result = getApplicationRelease.await(
-            GetApplicationRelease.Arguments(
-                isFoss = false,
-                isPreview = false,
-                commitCount = 0,
-                versionName = "v2.0.0",
-                repository = "test",
-            ),
-        )
-
-        result shouldBe GetApplicationRelease.Result.NoNewUpdate
+    fun channelChoiceIsIndependentOfInstalledVersion() = runTest {
+        assertNull(check("v2.2.0-beta.1"))
+        assertEquals("v2.2.0-beta.1", check("v2.2.0-beta.1", true)?.version)
+        assertNull(check("v2.1.8", installed = "2.2.0-beta.1"))
+        assertEquals("v2.2.0", check("v2.2.0", installed = "2.2.0-beta.1")?.version)
     }
 
     @Test
-    fun `When now is before three days expect no new update`() = runTest {
-        every { preference.get() } returns Instant.now().toEpochMilli()
-        every { preference.set(any()) }.answers { }
+    fun previewsUseNumericPrecedence() {
+        val versions = listOf("2.0.9", "2.1.0-beta.2", "2.1.0-beta.11", "2.1.0-rc.1", "2.1.0", "2.1.1-beta.1")
+            .map { ReleaseVersion.parse(it)!! }
+        assertTrue(versions.zipWithNext().all { (a, b) -> a < b })
+    }
 
-        val release = Release(
-            "v1.0.0",
-            "info",
-            "http://example.com/release_link",
-            "http://example.com/release_link.apk",
-        )
-
-        coEvery { releaseService.latest(any()) } returns release
-
-        val result = getApplicationRelease.await(
-            GetApplicationRelease.Arguments(
-                isFoss = false,
-                isPreview = false,
-                commitCount = 0,
-                versionName = "v2.0.0",
-                repository = "test",
-            ),
-        )
-
-        coVerify(exactly = 0) { releaseService.latest(any()) }
-        result shouldBe GetApplicationRelease.Result.NoNewUpdate
+    @Test
+    fun malformedVersionsNeverBecomeDownloads() = runTest {
+        listOf("v3", "v3.0", "v03.0.0", "3.0.0", "r9999", "v3.1.2-rc.0", "v3.1.0+extra", "v999999999999.1.1")
+            .forEach { assertNull(check(it, true)) }
     }
 }

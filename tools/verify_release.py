@@ -1,4 +1,4 @@
-"""Verify the signed Orpheus Manga 2.0.8 ARM64 package. No signing secrets needed."""
+"""Verify the signed Orpheus Manga 2.1.0 ARM64 package. No signing secrets needed."""
 import argparse
 import hashlib
 import os
@@ -75,21 +75,23 @@ def main():
     run("zipalign", "-c", "-P", "16", "4", apk)
     info = run("aapt2", "dump", "badging", apk)
     for fragment in (
-        "name='com.kronosera.orpheusmanga' versionCode='20008' versionName='2.0.8'",
+        "name='com.kronosera.orpheusmanga' versionCode='20100' versionName='2.1.0'",
         "minSdkVersion:'26'", "targetSdkVersion:'37'", "native-code: 'arm64-v8a'",
         "application-label:'Orpheus Manga'", "application-label-ar:'Orpheus Manga'",
         "launchable-activity: name='eu.kanade.tachiyomi.ui.main.MainActivity'",
     ):
         require(fragment in info, fragment)
+    require("android.permission.REQUEST_INSTALL_PACKAGES" in info, "update installation permission")
     require("application-debuggable" not in info, "debug build")
     manifest = run("aapt2", "dump", "xmltree", apk, "--file", "AndroidManifest.xml")
     require(re.search(r"supportsRtl\(.*?\)=true", manifest), "RTL support")
     require(re.search(r"allowBackup\(.*?\)=false", manifest), "system backup")
     resources = run("aapt2", "dump", "resources", apk)
     strings = Path(__file__).resolve().parents[1] / "i18n/src/commonMain/moko-resources/base/strings.xml"
-    required = re.findall(r'<string name="(or[78]_[a-z_]+)"', strings.read_text()) if strings.exists() else [
+    required = re.findall(r'<string name="((?:or[78]|up)_[a-z_]+)"', strings.read_text()) if strings.exists() else [
         "or7_mode", "or7_limits", "or7_wait", "or7_legacy", "or7_done", "or7_developer", "or7_credits"
     ]
+    require(len([k for k in required if k.startswith("up_")]) >= 34, "missing updater strings")
     require(len(required) >= 7, "release translations")
     for key in (
         *required,
@@ -118,13 +120,19 @@ def main():
             b"https://www.instagram.com/cronos_661",
             b"https://github.com/KRONOSERA",
             b"CRONOS",
+            b"https://api.github.com/repos/KRONOSERA/OrpheusReader/releases/latest",
+            b"com.kronosera.orpheusmanga.SHOW_APP_UPDATES",
+            b"AppUpdateCheckJob",
+            b"AppUpdateDownloadJob",
+            EXPECTED.encode(),
+
         }
         for name in package.namelist():
             if re.fullmatch(r"classes[0-9]*\.dex", name):
                 image = package.read(name)
                 profiles = {value for value in profiles if value not in image}
-        require(not profiles, "missing developer name or profile links")
-        print("Verified CRONOS profile links and", len(required), "localized 2.0.8 strings")
+        require(not profiles, "missing profiles or update contract")
+        print("Verified updater endpoints, pinned certificate, CRONOS profile links and", len(required), "localized 2.1.0 strings")
         libs = sorted(path for path in package.namelist() if path.endswith(".so"))
         require(any(lib.endswith("libimagedecoder.so") for lib in libs), "missing image decoder")
         for lib in libs:

@@ -26,6 +26,7 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
 | Theme studio | Preview 26 palettes in light and dark mode, use AMOLED black, or create and share a custom palette. |
 | Reading statistics | Check active days, streaks and goals over 30 days. Export a CSV without book titles or source URLs. |
 | Downloads | Run chapters in parallel, schedule the queue and retry missing images while keeping saved pages. |
+| App updates | Choose Stable or Beta and review signed updates under More → About → App updates. |
 | Arabic support | Use the right-to-left interface, search enabled Arabic catalogues and jump to a page with Arabic digits. |
 
 ## Install
@@ -38,7 +39,7 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
 > Back up your library before upgrading. Pause active downloads and choose **Update** over your signed 2.0.x installation. Keep your queue, cache and download folder. The old 0.2.3 build has a different signature and database. Uninstalling it can erase reading data.
 
 > [!TIP]
-> For an HTTP 404 in 2.0.8, use **Download queue → ⋮ → Retry missing pages**. You can also open the missing page online or preview saved pages offline. [Report a download problem](https://github.com/KRONOSERA/OrpheusReader/issues/new/choose) with the app version, Android version and steps to reproduce.
+> For an HTTP 404, use **Download queue → ⋮ → Retry missing pages**. You can also open the missing page online or preview saved pages offline. [Report a download problem](https://github.com/KRONOSERA/OrpheusReader/issues/new/choose) with the app version, Android version and steps to reproduce.
 
 ## دليل سريع
 
@@ -49,10 +50,13 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
 - لمراجعة وقت القراءة والأهداف، افتح «المزيد ← الإحصاءات».
 - إذا ظهر الخطأ 404، افتح قائمة انتظار التنزيلات واختر «إعادة محاولة تنزيل الصفحات المفقودة». يمكنك أيضًا قراءة الصفحات المحفوظة دون اتصال.
 
+- للتحقّق من وجود تحديثات، افتح «المزيد ← حول التطبيق ← تحديثات التطبيق» واختر القناة المستقرة أو التجريبية.
+
 ## Release history
 
 | Version | Highlights |
 | --- | --- |
+| [2.1.0](RELEASE-2.1.0.md) | Checks for releases on GitHub, displays notes and verifies updates before installation. |
 | [2.0.8](RELEASE-2.0.8.md) | Adds parallel downloads, verified resume, missing image recovery and offline previews of incomplete chapters. |
 | [2.0.2](RELEASE-2.0.2.md) | Fixes the compression conflict when opening compatible sources and combines requests for details and chapters. |
 | [2.0.1](RELEASE-2.0.1.md) | Adds repository shortcuts and support for newer extension catalogues. |
@@ -61,7 +65,7 @@ Android 8.0+　 /　 ARM64　 /　 Kotlin & Jetpack Compose　 /　 [Apache 2.0]
 <details>
 <summary>Build, verify and contribute</summary>
 
-The [guide](GUIDE.md) includes Gradle build commands and instructions for checking APKs. The [2.0.8 test report](docs/tests-2.0.8.tsv) records 205 passing JVM tests, including 90 downloader tests. Live site behavior depends on the extension and device.
+The [guide](GUIDE.md) includes Gradle build commands and instructions for checking APKs. The [2.1.0 test report](docs/tests-2.1.0.tsv) covers the app, the domain layer and APK verification. Live site behavior depends on the extension and device.
 
 The package is `com.kronosera.orpheusmanga`. Verify the release file against its SHA256SUMS.txt asset. The signing certificate SHA-256 fingerprint is
 

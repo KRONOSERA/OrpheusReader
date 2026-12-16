@@ -1,0 +1,11 @@
+allprojects {
+    if (it.path == ':app') {
+        plugins.withId("com.android.application") {
+            android.sourceSets.test.java.srcDir(new File(rootDir, "tools/update-test"))
+        }
+        tasks.withType(Test).configureEach {
+            systemProperty "orpheus.metadata", System.getenv("ORPHEUS_METADATA")
+            systemProperty "orpheus.apk", System.getenv("ORPHEUS_APK")
+        }
+    }
+}
